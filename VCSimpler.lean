@@ -11,3 +11,4 @@ public import VCSimpler.TerminalCount
 public import VCSimpler.TerminalCovers
 public import VCSimpler.ProjectedJoin
 public import VCSimpler.DonorRigidity
+public import VCSimpler.ResolvedReception
