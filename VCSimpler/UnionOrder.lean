@@ -12,6 +12,9 @@ structure BinaryJoin (X : Type) [DecidableEq X] [Fintype X] where
   left : Piece X
   right : Piece X
   cover : left.points ∪ right.points = Finset.univ
+  left_step : left.points.card + 1 = Fintype.card X
+  right_step : right.points.card + 1 = Fintype.card X
+  protectLeft : Prop
   agree : left.AgreeOn right (left.points ∩ right.points)
 
 namespace BinaryJoin

@@ -39,7 +39,7 @@ theorem piece_grade_trace (c : Chart C ξ) (e : C ↪ X) {S B}
 namespace Placement
 
 variable {f : A ↪ C} {g : A ↪ D} (p : Placement f g X)
-  {a : Chart A (Order.succ ξ)} {c : Chart C (Order.succ ξ)} {d : Chart D (Order.succ ξ)}
+  {a : Chart A ξ} {c : Chart C ξ} {d : Chart D ξ}
   (hc : a.Embeds c f) (hd : a.Embeds d g)
 
 theorem grade_start (β : Ordinal.{0}) :
@@ -52,26 +52,23 @@ theorem grade_start (β : Ordinal.{0}) :
   rw [BinaryJoin.tables_grade]
   exact congrArg₂ max (c.piece_grade_trace p.left (hl.trace_start β)) (d.piece_grade_trace p.right (hr.trace_start β))
 
-theorem minimal_start_of_low
-    (full : d.tables.grade (startingMask d.label ξ) ≤ c.tables.grade (startingMask c.label ξ))
+end Placement
+
+theorem Embeds.minimal_start_of_low {c : Chart C (Order.succ ξ)} {G : Chart X (Order.succ ξ)}
+    {f : C ↪ X} (hl : c.Embeds G f)
+    (grade : G.tables.grade (startingMask G.label ξ) = c.tables.grade (startingMask c.label ξ))
     {x : C} (present : x ∈ startingMask c.label ξ)
     (low : (c.label x).offset ξ < c.tables.grade (startingMask c.label ξ)) :
-    (p.input hc hd).amalgam.tables.MinimalOver (startingMask (p.input hc hd).amalgam.label ξ) (carrier p.left) := by
-  let u := p.input hc hd
-  let G := u.amalgam
+    G.tables.MinimalOver (startingMask G.label ξ) (carrier f) := by
   let B := startingMask G.label ξ
-  have hl : c.Embeds G p.left := embeds_of_exact _ _ _ u.exact_left
-  have grade : G.tables.grade B = c.tables.grade (startingMask c.label ξ) :=
-    (p.grade_start hc hd ξ).trans (max_eq_left full)
   have trace := hl.trace_start ξ
-  have gx : p.left x ∈ B ∩ carrier p.left := trace ▸ Finset.mem_map_of_mem _ present
-  have lx : (G.label (p.left x)).offset ξ < G.tables.grade B := by rw [← hl.label,grade]; exact low
+  have gx : f x ∈ B ∩ carrier f := trace ▸ Finset.mem_map_of_mem _ present
+  have lx : (G.label (f x)).offset ξ < G.tables.grade B := by rw [← hl.label,grade]; exact low
   have row := G.tables.low_forces_row (G.blocks ξ (Order.lt_succ ξ)) (Finset.mem_inter.mp gx).1 lx
   by_contra hn
-  have ef : G.tables.grade (B ∩ carrier p.left) = G.tables.grade B := by
+  have ef : G.tables.grade (B ∩ carrier f) = G.tables.grade B := by
     rw [trace,← hl.grade_map,grade]
   have eq := G.legal.nonminimal ((hl.closed _).mp c.tables.univ_closed) hn ef _ gx
   exact lx.ne ((min_eq_left lx.le).symm.trans ((row _ (Finset.mem_inter.mp gx).1).trans (congrArg Nat.cast eq)))
 
-end Placement
 end VCSimpler.Chart

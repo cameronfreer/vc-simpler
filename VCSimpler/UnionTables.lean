@@ -71,6 +71,7 @@ def tables (m : J.Marks) (rows : J.Rows) : Tables X where
   univ_closed := Or.inl rfl
   singleton_closed := J.closed_singleton
   inter_closed := J.closed_inter
+  binary := J.binary
   order := J.order m
   row := rows.entry
   row_pos := rows.entry_pos

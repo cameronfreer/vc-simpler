@@ -62,6 +62,7 @@ theorem successor_unique (u : Receiver (Order.succ ξ) l) (v : Receiver (Order.s
   apply ENat.eq_of_forall_natCast_le_iff
   intro t
   let d : ℕ+ := ⟨t+2, by omega⟩
+  let : Subsingleton (Fin (0+1)) := inferInstanceAs (Subsingleton (Fin 1))
   obtain ⟨zs, named, hz⟩ := realizes_departing u (Order.lt_succ ξ) d 1
   let pts : Fin 4 → M := ![a,b,y,zs 0]
   obtain ⟨n, D, ys, f, hd, hpts⟩ := common_cover u.1 pts

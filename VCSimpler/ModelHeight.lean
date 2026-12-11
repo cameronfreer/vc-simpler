@@ -1,6 +1,7 @@
 module
 
 public import VCSimpler.LastStage
+public import VCSimpler.OnePoint
 public import TauCeti.ModelTheory.Infinitary.Equiv
 
 /-! # The last stage as an ordinal on TauCeti's model isomorphism classes -/

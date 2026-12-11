@@ -7,7 +7,7 @@ public import Mathlib.Data.ENat.Lattice
 
 @[expose] public section
 
-/-! # Finite profile systems (v146, §1)
+/-! # Finite profile systems
 
 Rows are totalized by zero away from their mask. The thinning order is a field
 so that the ordinary inclusion order on finsets remains available.
@@ -17,12 +17,20 @@ namespace VCSimpler
 
 variable {α : Type} [DecidableEq α] [Fintype α]
 
+/-- The proper closed subsets of a nontrivial chart are covered by two
+distinct closed subcharts obtained by deleting one point each. -/
+def Splits {X : Type} (closed : Finset X → Prop) (U : Finset X) : Prop :=
+  ∃ C D, C ⊆ U ∧ D ⊆ U ∧ closed C ∧ closed D ∧ C ≠ D ∧
+    C.card + 1 = U.card ∧ D.card + 1 = U.card ∧
+    ∀ V, closed V → V ⊂ U → V ⊆ C ∨ V ⊆ D
+
 structure Tables (α : Type) [DecidableEq α] [Fintype α] where
   closed : Finset α → Prop
   empty_closed : closed ∅
   univ_closed : closed Finset.univ
   singleton_closed (x : α) : closed {x}
   inter_closed {U V} : closed U → closed V → closed (U ∩ V)
+  binary {U} : closed U → 1 < U.card → Splits closed U
   order : PartialOrder (Finset α)
   row : Finset α → α → ℕ
   row_pos {B x} : x ∈ B → 0 < row B x

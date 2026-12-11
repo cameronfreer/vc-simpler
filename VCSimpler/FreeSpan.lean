@@ -15,6 +15,9 @@ variable {A C D X : Type} [DecidableEq A] [Fintype A] [DecidableEq C] [Fintype C
 structure Placement (f : A ↪ C) (g : A ↪ D) (X : Type) [DecidableEq X] [Fintype X] where
   left : C ↪ X
   right : D ↪ X
+  left_step : Fintype.card C + 1 = Fintype.card X
+  right_step : Fintype.card D + 1 = Fintype.card X
+  protectLeft : Prop
   commute : f.trans left = g.trans right
   cover : carrier left ∪ carrier right = Finset.univ
   meet : carrier left ∩ carrier right = carrier (f.trans left)
@@ -58,6 +61,9 @@ noncomputable def join {a : Chart A ξ} {c : Chart C ξ} {d : Chart D ξ} (hc : 
   left := c.piece p.left
   right := d.piece p.right
   cover := p.cover
+  left_step := by simpa [piece,carrier] using p.left_step
+  right_step := by simpa [piece,carrier] using p.right_step
+  protectLeft := p.protectLeft
   agree := p.agree hc hd
 
 noncomputable def input {a : Chart A ξ} {c : Chart C ξ} {d : Chart D ξ}

@@ -23,9 +23,10 @@ theorem canonical_receives (rec : Receiver ξ l) (unbounded : gradeBound ξ l = 
   classical
   let s := canonical ξ l
   have law : Lawful (Order.succ ξ) s := canonical_lawful rec.1
-  refine ⟨law,?_⟩
-  intro n a k D fit minimal xs named root
-  let A := law.namedChart a xs named
+  refine ⟨law,receives_of_one law ?_⟩
+  intro n A D dEmbed minimal _ xs occA
+  let a := A.base
+  have named := occA.1
   let A₀ : Context ξ l := ⟨n,rec.1.namedChart a xs named,xs,named,fun _ => rfl⟩
   let h := D.tables.grade (startingMask D.label ξ)
   let bound := max h (max (limiting ξ l x).toNat
@@ -56,10 +57,8 @@ theorem canonical_receives (rec : Receiver ξ l) (unbounded : gradeBound ξ l = 
     rw [off,grade,← ENat.natCast_toNat resolves]
     exact_mod_cast (le_max_left .. |>.trans (le_max_right ..) : (limiting ξ l x).toNat ≤ bound).trans_lt large
   have acEmbed : A.Embeds U f := (chart_fits rec.1 ac).embeds_of_labels (A := A) (D := U)
-    (fun j => congrArg s (point_inclusion ac j).symm)
-  have dEmbed : A.Embeds D (Fin.castAddEmb k) := fit.embeds_of_labels root
-  have hm : D.tables.MinimalOver (finalTop D.label) (carrier (Fin.castAddEmb k)) := by
-    simpa only [carrier,Finset.map_eq_image,Fin.coe_castAddEmb] using minimal
+    (fun j => (occA.2 j).symm.trans (congrArg s (point_inclusion ac j).symm))
+  have hm := minimal trivial
   have above : ∀ j ∈ startingMask D.label ξ, (D.label j).offset ξ ≠ ⊤ →
       (D.label j).offset ξ < U.tables.grade (startingMask U.label ξ) := by
     intro j _ finite

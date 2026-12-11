@@ -66,6 +66,10 @@ theorem exact_of_limiting (rec : Receiver ξ l)
   · rintro ⟨ys,found⟩
     exact (⟨_,D,Fin.append xs ys,found⟩ : Context ξ l).grade_le_bound
   · intro allowed
+    suffices p : OnePoint ξ l False (gradeBound ξ l) from
+      p.finite rec.1 (fit.embeds_of_labels labels) False.elim allowed occ
+    intro n a D hd _ allowed xs occ
+    let j := D.topGrade
     let A : Context ξ l := ⟨_,a,xs,occ⟩
     obtain ⟨B,ab,hn⟩ := exists_nonminimal (noSeed A)
     obtain ⟨E,be,high⟩ := grade_witness rec.1 B (j := j) allowed
@@ -83,12 +87,12 @@ theorem exact_of_limiting (rec : Receiver ξ l)
       have point : C.point (f i) = xs i := point_inclusion ac i
       rw [limit _ ((occ.2 i).trans (mem_finalTop.mp hi)),min_eq_right allowed,← point,C.local_point rec.1] at eq
       exact ENat.natCast_le_natCast.mp (min_eq_right_iff.mp eq)
-    obtain ⟨G,hC,hD,hm⟩ := fit_over_context emb (fit.embeds_of_labels labels) full (map ▸ nm) shared
+    obtain ⟨G,hC,hD,hm⟩ := fit_over_context emb hd full (map ▸ nm) shared
     obtain ⟨ys,named,lab⟩ := rec.2 _ C.chart.base _ G hC.fits
       (by simpa only [carrier,Finset.map_eq_image,Fin.coe_castAddEmb] using hm)
       C.point C.occurs.1 (fun i => (C.occurs.2 i).trans (hC.label i))
     let zs := Fin.append C.point ys
-    have tuple : zs ∘ donorInclusion f k = Fin.append xs ys := by
+    have tuple : zs ∘ donorInclusion f 1 = Fin.append xs ys := by
       funext i
       induction i using Fin.addCases with
       | left i => simp only [Function.comp_apply,donor_left,zs,Fin.append_left]; exact point_inclusion ac i

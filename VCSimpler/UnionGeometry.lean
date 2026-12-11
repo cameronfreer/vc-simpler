@@ -92,5 +92,44 @@ theorem closed_right_iff {V} (hv : V ⊆ J.right.points) : J.closed V ↔ J.righ
   · exact (J.agree.geometry (Finset.subset_inter h.1 hv)).mp h
   · exact h
 
+private theorem splits_in (C : Piece X)
+    (same : ∀ {V}, V ⊆ C.points → (J.closed V ↔ C.closed V))
+    {U} (h : C.closed U) (size : 1 < U.card) : Splits J.closed U := by
+  let e : C.points ↪ X := Function.Embedding.subtype _
+  have back {V : Finset X} (hv : V ⊆ C.points) : (C.cut V).map e = V := by
+    ext x
+    constructor
+    · rintro hx
+      obtain ⟨i,hi,rfl⟩ := Finset.mem_map.mp hx
+      exact C.mem_cut.mp hi
+    · intro hx
+      exact Finset.mem_map.mpr ⟨⟨x,hv hx⟩,C.mem_cut.mpr hx,rfl⟩
+  rw [← back h.1]
+  refine (Tables.splits_map e (P := C.tables.closed) ?_).mp (C.tables.binary h.2 ?_)
+  · intro V _
+    have sub : V.map e ⊆ C.points := by
+      intro x hx; obtain ⟨i,_,rfl⟩ := Finset.mem_map.mp hx; exact i.property
+    rw [same sub,Piece.closed, and_iff_right sub, Finset.map_injective e (back sub)]
+  · rw [← back h.1,Finset.card_map] at size; exact size
+
+theorem distinct : J.left.points ≠ J.right.points := by
+  intro h
+  have eq := J.cover
+  rw [← h,Finset.union_self] at eq
+  have bad := J.left_step
+  rw [eq,Finset.card_univ] at bad
+  omega
+
+theorem binary {U} (hu : J.closed U) (size : 1 < U.card) : Splits J.closed U := by
+  rcases hu with rfl | hl | hr
+  · refine ⟨_,_,Finset.subset_univ _,Finset.subset_univ _,Or.inr (.inl J.left.closed_points),
+      Or.inr (.inr J.right.closed_points),J.distinct,by simpa using J.left_step,by simpa using J.right_step,?_⟩
+    rintro V (rfl | h | h) sub
+    · exact (sub.2 (Finset.Subset.refl _)).elim
+    · exact Or.inl h.1
+    · exact Or.inr h.1
+  · exact J.splits_in _ (fun h => J.closed_left_iff h) hl size
+  · exact J.splits_in _ (fun h => J.closed_right_iff h) hr size
+
 end BinaryJoin
 end VCSimpler

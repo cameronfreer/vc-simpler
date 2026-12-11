@@ -24,23 +24,23 @@ theorem lawful : @Lawful ℕ T.structureOn ξ T.label := by
   rw [eq,← src.subchart_tables]
   simpa only [Function.comp_apply, ← eq] using src.subchart.blocks β hb
 
-theorem realizes {n k : ℕ} (a : BaseChart n) (D : Chart (Fin (n+k)) ξ)
-    (fits : a.Fits D.base (Fin.castAdd k)) (xs : Fin n → ℕ) (hn : @Names ℕ T.structureOn n a xs)
-    (hr : ∀ i, T.label (xs i) = D.label (Fin.castAdd k i)) :
-    ∃ ys : Fin k → ℕ, @Names ℕ T.structureOn _ D.base (Fin.append xs ys) ∧
+theorem realizes {n : ℕ} (a : BaseChart n) (D : Chart (Fin (n+1)) ξ)
+    (fits : a.Fits D.base (Fin.castAdd 1)) (xs : Fin n → ℕ) (hn : @Names ℕ T.structureOn n a xs)
+    (hr : ∀ i, T.label (xs i) = D.label (Fin.castAdd 1 i)) :
+    ∃ ys : Fin 1 → ℕ, @Names ℕ T.structureOn _ D.base (Fin.append xs ys) ∧
       ∀ i, T.label (Fin.append xs ys i) = D.label i := by
   obtain ⟨j,f,hf,he⟩ := hn
   have src : a.Fits (T.stageChart j).base f := hf
   let A := src.subchart
   have eq : A.base = a := Subtype.ext src.subchart_tables
-  let q : Request ξ := ⟨n,k,D,xs⟩
+  let q : Request ξ := ⟨n,D,xs⟩
   have ready : q.Ready (T.node j) := by
     refine ⟨A,⟨f,hf.1⟩,(T.stageChart j).restrict_embeds ..,?_,he⟩
     apply BaseChart.Fits.embeds_of_labels (eq ▸ fits)
     intro i
     exact (T.label_at j (f i)).symm.trans ((congrArg T.label (he i)).trans (hr i))
   obtain ⟨z,g,hg,root⟩ := T.receives j q ready
-  let ys (i : Fin k) := (g (Fin.natAdd n i)).val
+  let ys (i : Fin 1) := (g (Fin.natAdd n i)).val
   have tuple : Fin.append xs ys = fun i => (g i).val := by
     funext i
     induction i using Fin.addCases with
@@ -50,7 +50,11 @@ theorem realizes {n k : ℕ} (a : BaseChart n) (D : Chart (Fin (n+k)) ξ)
     rw [tuple]; exact (T.label_at z (g i)).trans (hg.label i).symm⟩
 
 theorem receiver : @Receiver ℕ T.structureOn ξ T.label :=
-  ⟨T.lawful, fun _ a _ D h _ => T.realizes a D h⟩
+  by
+  let := T.structureOn
+  refine ⟨T.lawful, receives_of_one T.lawful ?_⟩
+  intro n a D h _ _ xs hx
+  exact T.realizes a.base D h.fits xs hx.1 (fun i => (hx.2 i).trans (h.label i))
 
 end VCSimpler.Generic.Chain
 

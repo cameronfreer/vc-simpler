@@ -50,8 +50,8 @@ def Fits {m n} (a : BaseChart m) (d : BaseChart n) (f : Fin m → Fin n) : Prop 
   (∀ W B, a.val.Thin W B ↔ d.val.Thin (W.image f) (B.image f)) ∧
   (∀ B, ∀ x ∈ B, a.val.row B x = d.val.row (B.image f) (f x))
 
-def Requested {n k} (a : BaseChart n) (d : BaseChart (n+k)) : Prop :=
-  a.Fits d (Fin.castAdd k) ∧ d.val.MinimalOver Finset.univ (Finset.univ.image (Fin.castAdd k))
+def Requested {n} (a : BaseChart n) (d : BaseChart (n+1)) : Prop :=
+  a.Fits d (Fin.castAdd 1) ∧ d.val.MinimalOver Finset.univ (Finset.univ.image (Fin.castAdd 1))
 
 end BaseChart
 
@@ -83,8 +83,8 @@ noncomputable def covers : chartLanguage.Sentenceω :=
 
 noncomputable def requests : chartLanguage.Sentenceω := by
   classical
-  exact .iInf fun n => allOf fun a : BaseChart n => .iInf fun k =>
-    allOf fun d : BaseChart (n + k) => if a.Requested d then
+  exact .iInf fun n => allOf fun a : BaseChart n =>
+    allOf fun d : BaseChart (n + 1) => if a.Requested d then
       ((atom a id).imp ((atom d id).exsLast)).alls else ⊤
 
 noncomputable def sentence : chartLanguage.Sentenceω :=

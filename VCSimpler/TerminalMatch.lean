@@ -14,9 +14,6 @@ open Coding TauCeti FirstOrder
 
 variable {M N : Type*} [chartLanguage.Structure M] [chartLanguage.Structure N] {ξ : Ordinal.{0}}
 
-def Occurs (l : M → Stamp) {n} (C : Chart (Fin n) ξ) (xs : Fin n → M) :=
-  Names C.base xs ∧ ∀ i, l (xs i) = C.label i
-
 def RequestClass (ξ : Ordinal.{0}) := ∀ n, Chart (Fin n) ξ → ∀ k, Chart (Fin (n+k)) ξ → Prop
 
 /-- Above a finite seed, each occurring extension belongs to the indicated

@@ -27,7 +27,7 @@ def uniform (B : Finset X) := ∀ x ∈ B, a.offset B x = J.height B
 def mark (T : Finset X) (C : Piece X) (B : Finset X) : Prop :=
   (¬ J.left.minimal B J.overlap ∧ ¬ J.right.minimal B J.overlap) ∧
   C.grade B = J.height B ∧ (C.HasLow B (a.offset B) (J.height B) ∨
-    B = T ∧ a.uniform B ∧ C.CopiesRow B (a.offset B))
+    B = T ∧ a.uniform B ∧ C.CopiesRow B (a.offset B) ∧ (J.protectLeft ∨ C.points = J.right.points))
 
 def marks (T : Finset X) : J.Marks where
   left := a.mark T J.left
@@ -56,7 +56,7 @@ private theorem laws (T : Finset X) (C D : Piece X)
         rcases mark.2.2 with low | protect
         · apply copies_of_low (compatible B).1 (mark.2.1 ▸ low)
           simpa only [← grade, ← mark.2.1] using (compatible B).2.2
-        · exact protect.2.2
+        · exact protect.2.2.1
       intro x hx hs
       exact ENat.natCast_inj.mp ((a.toRows.entry_on hx).trans (copies x hx hs))
   · intro B hn full x hx hs

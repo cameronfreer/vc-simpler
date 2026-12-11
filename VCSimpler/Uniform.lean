@@ -12,12 +12,16 @@ variable {α : Type} [Fintype α] [DecidableEq α]
 
 namespace Uniform
 
-def tables (α : Type) [Fintype α] [DecidableEq α] (d : ℕ+) : Tables α where
+variable [Subsingleton α]
+
+def tables (α : Type) [Fintype α] [DecidableEq α] [Subsingleton α] (d : ℕ+) : Tables α where
   closed _ := True
   empty_closed := trivial
   univ_closed := trivial
   singleton_closed _ := trivial
   inter_closed _ _ := trivial
+  binary {U} _ size := False.elim ((not_lt_of_ge (Finset.card_le_one.mpr
+    (fun _ _ _ _ => Subsingleton.elim ..))) size)
   order := inferInstance
   row B x := if x ∈ B then d.val else 0
   row_pos hx := by simp [hx]
@@ -61,7 +65,7 @@ theorem legal (d : ℕ+) : (tables α d).Legal := by
     simp [tables, hb]
 
 /-- A finite homogeneous chart may depart as a whole at any specified block. -/
-noncomputable def departing (α : Type) [DecidableEq α] [Fintype α] (d : ℕ+)
+noncomputable def departing (α : Type) [DecidableEq α] [Fintype α] [Subsingleton α] (d : ℕ+)
     {β ξ : Ordinal.{0}} (hβ : β < ξ) : Chart α ξ where
   tables := tables α d
   legal := legal d
@@ -107,10 +111,9 @@ theorem names_empty {ξ : Ordinal.{0}} {l : M → Stamp} (h : Lawful ξ l) :
   have hn := (hd 0 emptyChart f).mpr (empty_fits _ _)
   exact Subsingleton.elim (Fin.append Fin.elim0 ys ∘ f) Fin.elim0 ▸ hn
 
-/-- A receiving stage realizes the grade-d homogeneous chart, of each finite
-size, resolving at offset d in each earlier block. -/
+/-- A receiving stage realizes the grade-d singleton, resolving at offset d in each earlier block. -/
 theorem realizes_departing {ξ β : Ordinal.{0}} {l : M → Stamp} (h : Receiver ξ l)
-    (hb : β < ξ) (d : ℕ+) (n : ℕ) :
+    (hb : β < ξ) (d : ℕ+) (n : ℕ) [Subsingleton (Fin (0+n))] :
     ∃ ys : Fin (0+n) → M, Names (departing (Fin (0+n)) d hb).base ys ∧
       ∀ i, l (ys i) = some (β,d) := by
   let D := departing (Fin (0+n)) d hb
@@ -124,6 +127,7 @@ theorem realizes_departing {ξ β : Ordinal.{0}} {l : M → Stamp} (h : Receiver
 
 theorem successor_departs {ξ : Ordinal.{0}} {l : M → Stamp} (h : Receiver (Order.succ ξ) l)
     (d : ℕ+) : ∃ x, l x = some (ξ,d) := by
+  let : Subsingleton (Fin (0+1)) := inferInstanceAs (Subsingleton (Fin 1))
   obtain ⟨ys, _, hl⟩ := realizes_departing h (Order.lt_succ ξ) d 1
   exact ⟨ys 0, hl 0⟩
 
