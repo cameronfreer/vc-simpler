@@ -5,5 +5,5 @@ public import VCSimpler.ReceivingLimit
 public import VCSimpler.LimitingOffset
 public import VCSimpler.JoinInput
 public import VCSimpler.Pullback
-public import VCSimpler.Successor
+public import VCSimpler.Append
 public import VCSimpler.HeightSpectrum
