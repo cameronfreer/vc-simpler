@@ -14,15 +14,8 @@ variable {α β : Type} [DecidableEq α] [Fintype α] [DecidableEq β] [Fintype 
 omit [Fintype α] [Fintype β] [DecidableEq β] in
 theorem exists_map_of_subset {B : Finset β} {W : Finset α} (hw : W ⊆ B.map e) :
     ∃ R : Finset β, R.map e = W := by
-  refine ⟨B.filter fun x => e x ∈ W, ?_⟩
-  ext y
-  constructor
-  · rintro hy
-    obtain ⟨x, hx, rfl⟩ := Finset.mem_map.mp hy
-    exact (Finset.mem_filter.mp hx).2
-  · intro hy
-    obtain ⟨x, hx, rfl⟩ := Finset.mem_map.mp (hw hy)
-    exact Finset.mem_map_of_mem _ (Finset.mem_filter.mpr ⟨hx, hy⟩)
+  refine ⟨B.filter ((· ∈ W) ∘ e), ?_⟩
+  rw [← Finset.filter_map, Finset.filter_mem_eq_inter, Finset.inter_eq_right.mpr hw]
 
 omit [Fintype α] [Fintype β] [DecidableEq β] in
 theorem splits_map {U : Finset β} {P : Finset β → Prop} {Q : Finset α → Prop}
@@ -83,13 +76,7 @@ theorem minimal_pullback_iff (h : p.Legal) (B V : Finset β) :
 omit [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β] in
 theorem map_threshold (B : Finset β) (r : α → ℕ∞) (t : ℕ∞) :
     (threshold B (r ∘ e) t).map e = threshold (B.map e) r t := by
-  ext y
-  simp only [Finset.mem_map, mem_threshold, Function.comp_apply]
-  constructor
-  · rintro ⟨x, ⟨hx, ht⟩, rfl⟩
-    exact ⟨⟨x, hx, rfl⟩, ht⟩
-  · rintro ⟨⟨x, hx, rfl⟩, ht⟩
-    exact ⟨x, ⟨hx, ht⟩, rfl⟩
+  simp only [threshold,Finset.filter_map,Function.comp_def]
 
 theorem lawful_pullback {B : Finset β} {r : α → ℕ∞} (hr : p.Lawful (B.map e) r) :
     (p.pullback e hc).Lawful B (r ∘ e) := by

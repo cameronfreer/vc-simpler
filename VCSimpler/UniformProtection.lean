@@ -73,17 +73,13 @@ theorem Embeds.fixed_flat (h : a.Embeds c f) (m : c.Fixed f) : a.Flat ↔ c.Flat
       (h.trace_top ▸ Finset.mem_map_of_mem _ hi), h.trace_top, ← h.row _ _ hi]
   constructor
   · intro flat i hi
-    have law := Tables.permitted_lawful (B := finalTop c.label) (e := fun j => ↑(c.tables.row (finalTop c.label) j))
-      c.legal (Or.inl fun _ _ => rfl)
-    have retain : Tables.threshold (finalTop c.label) (fun j => ↑(c.tables.row (finalTop c.label) j))
-        c.topGrade ∩ carrier f = finalTop c.label ∩ carrier f := by
-      ext j
-      simp only [Finset.mem_inter, Tables.mem_threshold,ENat.natCast_le_natCast]
-      refine ⟨fun z => ⟨z.1.1,z.2⟩,fun z => ⟨⟨z.1,?_⟩,z.2⟩⟩
-      obtain ⟨t,ht,rfl⟩ := Finset.mem_map.mp (h.trace_top ▸ Finset.mem_inter.mpr z)
-      exact ((eq t ht).trans ((flat t ht).trans (h.fixed_grade m))).ge
-    exact le_antisymm (c.tables.row_le_grade hi) (ENat.natCast_le_natCast.mp
-      (Tables.mem_threshold (r := fun j => ↑(c.tables.row (finalTop c.label) j)) (x := i) |>.mp ((m _ law.start retain).symm ▸ hi)).2)
+    by_contra ne
+    have low := ENat.natCast_lt_natCast.mpr (lt_of_le_of_ne (c.tables.row_le_grade hi) ne)
+    obtain ⟨x,hx,lt⟩ := Tables.minimal_trace_sees_low m
+      (Tables.permitted_lawful (e := fun j => ↑(c.tables.row (finalTop c.label) j))
+        c.legal (Or.inl fun _ _ => rfl)) le_rfl ⟨i,hi,low⟩
+    obtain ⟨t,ht,rfl⟩ := Finset.mem_map.mp (h.trace_top ▸ hx)
+    exact (ENat.natCast_lt_natCast.mp lt).ne ((eq t ht).trans ((flat t ht).trans (h.fixed_grade m)))
   · intro flat i hi
     have mem := (Finset.mem_inter.mp (h.trace_top ▸ Finset.mem_map_of_mem _ hi)).1
     exact (eq i hi).symm.trans ((flat _ mem).trans (h.fixed_grade m).symm)

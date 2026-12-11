@@ -16,18 +16,6 @@ variable {M : Type*} [chartLanguage.Structure M] {ξ : Ordinal.{0}} {l : M → S
 
 namespace Context
 
-theorem grade_witness (law : Lawful ξ l) (C : Context ξ l) {j : ℕ} (hj : (j : ℕ∞) ≤ gradeBound ξ l) :
-    ∃ D ≥ C, j ≤ D.topGrade := by
-  cases eq : gradeBound ξ l using ENat.recTopCoe with
-  | top =>
-    obtain ⟨B,gt⟩ := iSup_eq_top.mp eq (j : ℕ∞) (ENat.natCast_lt_top _)
-    have := directed law
-    obtain ⟨D,hc,hb⟩ := exists_ge_ge C B
-    exact ⟨D,hc,(ENat.natCast_lt_natCast.mp gt).le.trans (grade_mono law hb)⟩
-  | coe K =>
-    obtain ⟨D,hc,gd⟩ := exists_full_grade law C eq
-    exact ⟨D,hc,gd ▸ ENat.natCast_le_natCast.mp (hj.trans_eq eq)⟩
-
 def Fixed (B A : Context ξ l) :=
   B.chart.tables.MinimalOver (finalTop B.chart.label) (indices B.point (Set.range A.point))
 
@@ -113,14 +101,16 @@ theorem ForcesLow.coherence (law : Lawful ξ l) {A C B : Context ξ l} {j}
 theorem ForcesLow.resolves (law : Lawful ξ l) {A : Context ξ l} {j}
     (om : A.ForcesLow j) (bound : gradeBound ξ l = ⊤) :
     ∃ x, l x = none ∧ limiting ξ l x ≠ ⊤ := by
-  obtain ⟨C,ac,lc⟩ := grade_witness law A (j := max j A.topGrade + 1) (by rw [bound]; exact le_top)
+  obtain ⟨B,gt⟩ := iSup_eq_top.mp bound (↑(max j A.topGrade)) (ENat.natCast_lt_top _)
+  have := directed law
+  obtain ⟨C,ac,bc⟩ := exists_ge_ge A B
+  have lc := (ENat.natCast_lt_natCast.mp gt).trans_le (grade_mono law bc)
   have high := (le_max_left ..).trans (Nat.le_of_succ_le lc)
   obtain ⟨x,hx,top,low⟩ := om C ac high (fun m =>
     ((le_max_right ..).trans_lt (Nat.lt_of_succ_le lc)).ne (fixed_grade law ac m))
   obtain ⟨i,rfl⟩ := ac hx
   have hi := mem_finalTop.mpr ((C.occurs.2 i).symm.trans top)
   refine ⟨_,top,ne_of_lt (lt_of_le_of_lt (iSup_le fun B => ?_) (ENat.natCast_lt_top j))⟩
-  have := directed law
   obtain ⟨E,ce,be⟩ := exists_ge_ge C B
   have eq := (om.coherence law ac ce high).2 i hi
   rw [← C.local_point law] at eq

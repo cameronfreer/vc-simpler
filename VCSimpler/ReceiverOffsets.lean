@@ -85,9 +85,7 @@ theorem canonical_lawful (law : Lawful ξ l) : Lawful (Order.succ ξ) (canonical
     · simpa [canonical,he] using Stamp.visible_depart ξ (Context.limiting ξ l x)
     · simpa [canonical,he] using Stamp.project_of_visible (Order.le_succ ξ) (law.visible x)
   · intro n a xs hn β hb
-    let c : Chart (Fin n) ξ := {
-      tables := a.val, legal := a.property,label := l ∘ xs, visible := fun _ => law.visible _
-      blocks := fun β h => law.blocks a xs hn β h }
+    let c := law.namedChart a xs hn
     let C : Context ξ l := ⟨n,c,xs,hn,fun _ => rfl⟩
     exact (c.appendBlock (C.limiting_lawful law)).blocks β hb
 

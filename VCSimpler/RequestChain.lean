@@ -47,41 +47,25 @@ theorem Ready.mono {q : Request ξ} {P Q : Node ξ} (h : Ready q P) (k : Prefix 
   obtain ⟨A,f,hA,hD,eq⟩ := h
   exact ⟨A,f.trans _,hA.comp k.embeds,hD,eq⟩
 
-theorem Realized.mono {q : Request ξ} {P Q : Node ξ} (h : Realized q P) (k : Prefix P Q) : Realized q Q := by
-  obtain ⟨f,hf,eq⟩ := h
-  exact ⟨f.trans _,hf.comp k.embeds,eq⟩
-
-theorem extend (h : Ready q P) : ∃ Q, Prefix P Q ∧ Realized q Q := by
-  obtain ⟨A,f,hA,hD,eq⟩ := h
-  obtain ⟨G,s⟩ := strip hA hD True
-  exact ⟨⟨_,G⟩,⟨Nat.le_add_right ..,s.left⟩,donorInclusion f _,s.right,fun i => by rw [donor_left]; exact eq i⟩
-
 end Request
 
 noncomputable def uniform (ξ : Ordinal.{0}) (n : ℕ) [Subsingleton (Fin n)] : Chart (Fin n) ξ :=
   (Chart.allTop (⟨Uniform.tables _ 1,Uniform.legal _⟩ : BaseChart n)).promote bot_le
 
-theorem empty_embeds {n : ℕ} (C : Chart (Fin n) ξ) (f : Fin 0 ↪ Fin n) : (uniform ξ 0).Embeds C f := by
-  have h := Uniform.empty_fits C.base f
-  refine ⟨fun S => ?_, fun S T => ?_,fun _ i => Fin.elim0 i,fun i => Fin.elim0 i⟩
-  · rw [Finset.map_eq_image]; exact h.2.1 S
-  · rw [Finset.map_eq_image,Finset.map_eq_image]; exact h.2.2.1 S T
-
-theorem grow (P : Node ξ) : ∃ Q : Node ξ, Prefix P Q ∧ P.size < Q.size := by
-  let f : Fin 0 ↪ Fin P.size := ⟨Fin.elim0,Function.injective_of_subsingleton _⟩
-  let : Subsingleton (Fin (0+1)) := inferInstanceAs (Subsingleton (Fin 1))
-  obtain ⟨G,s⟩ := strip (empty_embeds P.chart f)
-    (empty_embeds (uniform ξ (0+1)) (Fin.castAddEmb 1)) True
-  exact ⟨⟨_,G⟩,⟨Nat.le_succ _,s.left⟩,Nat.lt_succ_self _⟩
+theorem empty_embeds {n : ℕ} (C : Chart (Fin n) ξ) (f : Fin 0 ↪ Fin n) : (uniform ξ 0).Embeds C f :=
+  BaseChart.Fits.embeds_of_labels (Uniform.empty_fits C.base f) (fun i => Fin.elim0 i)
 
 theorem step (P : Node ξ) (q : Request ξ) :
     ∃ Q, Prefix P Q ∧ P.size < Q.size ∧ (q.Ready P → q.Realized Q) := by
   by_cases ready : q.Ready P
-  · obtain ⟨Q,h,got⟩ := q.extend P ready
-    obtain ⟨R,k,g⟩ := grow Q
-    exact ⟨R,h.trans k,h.le_size.trans_lt g,fun _ => got.mono k⟩
-  · obtain ⟨Q,h,g⟩ := grow P
-    exact ⟨Q,h,g,fun hr => (ready hr).elim⟩
+  · obtain ⟨A,f,hA,hD,eq⟩ := ready
+    obtain ⟨G,s⟩ := strip hA hD True
+    exact ⟨⟨_,G⟩,⟨Nat.le_succ _,s.left⟩,Nat.lt_succ_self _,fun _ =>
+      ⟨donorInclusion f 1,s.right,fun i => by rw [donor_left]; exact eq i⟩⟩
+  · let f : Fin 0 ↪ Fin P.size := ⟨Fin.elim0,Function.injective_of_subsingleton _⟩
+    let : Subsingleton (Fin (0+1)) := inferInstanceAs (Subsingleton (Fin 1))
+    obtain ⟨G,s⟩ := strip (empty_embeds P.chart f) (empty_embeds (uniform ξ (0+1)) (Fin.castAddEmb 1)) True
+    exact ⟨⟨_,G⟩,⟨Nat.le_succ _,s.left⟩,Nat.lt_succ_self _,fun h => (ready h).elim⟩
 
 structure Chain (ξ : Ordinal.{0}) where
   node : ℕ → Node ξ

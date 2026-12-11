@@ -96,19 +96,12 @@ private theorem splits_in (C : Piece X)
     (same : ∀ {V}, V ⊆ C.points → (J.closed V ↔ C.closed V))
     {U} (h : C.closed U) (size : 1 < U.card) : Splits J.closed U := by
   let e : C.points ↪ X := Function.Embedding.subtype _
-  have back {V : Finset X} (hv : V ⊆ C.points) : (C.cut V).map e = V := by
-    ext x
-    constructor
-    · rintro hx
-      obtain ⟨i,hi,rfl⟩ := Finset.mem_map.mp hx
-      exact C.mem_cut.mp hi
-    · intro hx
-      exact Finset.mem_map.mpr ⟨⟨x,hv hx⟩,C.mem_cut.mpr hx,rfl⟩
+  have back {V : Finset X} (hv : V ⊆ C.points) : (C.cut V).map e = V :=
+    (C.ambient_cut V).trans (Finset.inter_eq_left.mpr hv)
   rw [← back h.1]
   refine (Tables.splits_map e (P := C.tables.closed) ?_).mp (C.tables.binary h.2 ?_)
   · intro V _
-    have sub : V.map e ⊆ C.points := by
-      intro x hx; obtain ⟨i,_,rfl⟩ := Finset.mem_map.mp hx; exact i.property
+    have sub : V.map e ⊆ C.points := Piece.ambient_subset _
     rw [same sub,Piece.closed, and_iff_right sub, Finset.map_injective e (back sub)]
   · rw [← back h.1,Finset.card_map] at size; exact size
 

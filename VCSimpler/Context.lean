@@ -26,9 +26,7 @@ instance : Preorder (Context ξ l) := Preorder.lift (fun C => Set.range C.point)
 theorem exists_cover (law : Lawful ξ l) {I : Type*} [Finite I] (f : I → M) :
     ∃ C : Context ξ l, Set.range f ⊆ Set.range C.point := by
   obtain ⟨n,D,ys,g,hd,eq⟩ := common_cover law f
-  let c : Chart (Fin n) ξ := {
-    tables := D.val, legal := D.property, label := l ∘ ys, visible := fun _ => law.visible _
-    blocks := fun β hb => law.blocks D ys (names_self hd) β hb }
+  let c := law.namedChart D ys (names_self hd)
   exact ⟨⟨n,c,ys,names_self hd,fun _ => rfl⟩,fun _ ⟨i,hi⟩ => ⟨g i,(congrFun eq i).trans hi⟩⟩
 
 theorem directed (law : Lawful ξ l) : IsDirectedOrder (Context ξ l) := by

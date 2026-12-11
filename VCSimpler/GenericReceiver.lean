@@ -68,13 +68,10 @@ theorem height_cofinal (ξ : Ordinal.{0}) (hξ : ξ < ω₁) : ∃ q : BaseType,
   let c := RelationalConfiguration.ofStructure chartLanguage ℕ
   have same : c.toStructure = T.structureOn := toStructure_ofStructure T.structureOn
   have reach : @Reaches ℕ c.toStructure ξ := same ▸ ⟨_,T.receiver⟩
-  obtain ⟨v,hv⟩ := @Reaches.below ℕ c.toStructure ξ 0 reach (show (0 : Ordinal.{0}) ≤ ξ from bot_le)
   let := c.toStructure
-  have zero (x : ℕ) : v x = none := by
-    have he := hv.1.visible x
-    rcases eq : v x with _ | ⟨β,n⟩
-    · rfl
-    · simp [eq,Stamp.project] at he
+  obtain ⟨v,hv⟩ := Reaches.below reach (show 0 ≤ ξ from bot_le)
+  have zero (x : ℕ) : v x = none := (hv.1.visible x).symm.trans (by
+    rcases v x with _ | ⟨β,n⟩ <;> simp [Stamp.project])
   have model : c ∈ modelsOf Coding.sentence :=
     mem_modelsOf.mpr (@receiver_zero_iff ℕ c.toStructure |>.mp (funext zero ▸ hv))
   exact ⟨⟦⟨c,model⟩⟧,(atStage_iff ⟨c,model⟩ ξ).mp reach⟩

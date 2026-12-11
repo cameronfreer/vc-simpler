@@ -45,11 +45,9 @@ private theorem extend_seed {l : M → Stamp} {k : N → Stamp} {sm sn n a b} {P
   obtain ⟨m,C,xs,ys,f,src,dst,hm,hn,rfl,rfl⟩ := h
   obtain ⟨d,D,zs,diag,j,hj⟩ := cover_next u xs (diagram_of_names u src.1).1 x
   let sides := Fin.append xs zs
-  let F : Chart (Fin (m+d)) ξ := {
-    tables := D.val, legal := D.property, label := l ∘ sides, visible := fun _ => u.visible _
-    blocks := fun β hb => u.blocks D sides (names_self diag) β hb }
+  let F := u.namedChart D sides (names_self diag)
   have ok : C.base.Fits D (Fin.castAdd d) := fits_of_names diag C.base _ (by simpa [Function.comp_def] using src.1)
-  have labels (i) : C.label i = F.label (Fin.castAdd d i) := by simpa [F,sides] using (src.2 i).symm
+  have labels (i) : C.label i = F.label (Fin.castAdd d i) := by simpa [F,sides,Lawful.namedChart] using (src.2 i).symm
   have req := (um _ _ xs src hm d F ok labels).mp ⟨zs,names_self diag,fun _ => rfl⟩
   obtain ⟨ws,occ⟩ := (vn _ _ ys dst hn d F ok labels).mpr req
   let image := Fin.append ys ws
