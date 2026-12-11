@@ -6,8 +6,7 @@ public import VCSimpler.HeightSpectrum
 
 /-! # Knight matches imply TauCeti back-and-forth equivalence
 
-A match at stage ω·α certifies depth α. At a successor the last ω blocks
-allow any finite donor to be made minimal above the preceding stage.
+One late offset in a successor chart pays for one back-and-forth move.
 -/
 
 public section
@@ -20,32 +19,29 @@ variable {M N : Type*} [chartLanguage.Structure M] [chartLanguage.Structure N]
 
 theorem Match.depth (α : Ordinal.{0}) {l : M → Stamp} {k : N → Stamp}
     {n} {a : Fin n → M} {b : Fin n → N}
-    (u : Receiver (ω*α) l) (v : Receiver (ω*α) k) (h : Match l k a b) :
+    (u : Receiver α l) (v : Receiver α k) (h : Match l k a b) :
     BFEquiv (L := chartLanguage) α n a b := by
   induction α using Ordinal.limitRecOn generalizing n l k with
   | zero => exact BFEquiv.zero.mpr (h.atomic u.1 v.1)
   | add_one α ih =>
-    have eq : ω * (α+1) = ω*α + ω := Ordinal.mul_succ _ _
-    have limit : Order.IsSuccLimit (ω * (α+1)) := eq ▸ isSuccLimit_add _ isSuccLimit_omega0
-    have lt : ω*α < ω*(α+1) := by rw [eq]; exact lt_add_of_pos_right _ omega0_pos
-    have u' := receiver_project u lt.le
-    have v' := receiver_project v lt.le
+    have u' := receiver_project u (Order.le_succ α)
+    have v' := receiver_project v (Order.le_succ α)
     apply (BFEquiv.add_one α a b).mpr
     refine ⟨ih u' v' (h.project _),?_,?_⟩
     · intro x
-      obtain ⟨y,hm⟩ := h.extend limit lt u v x
+      obtain ⟨y,hm⟩ := h.extend u v x
       exact ⟨y,ih u' v' hm⟩
     · intro y
-      obtain ⟨x,hm⟩ := h.symm.extend limit lt v u y
+      obtain ⟨x,hm⟩ := h.symm.extend v u y
       exact ⟨x,ih u' v' hm.symm⟩
   | limit α hl ih =>
     apply (BFEquiv.limit hl a b).mpr
     intro β hb
-    have le : ω*β ≤ ω*α := by gcongr
+    have le := hb.le
     exact ih β hb (receiver_project u le) (receiver_project v le) (h.project _)
 
 theorem high_matches (α : Ordinal.{0}) (c d : BaseModel)
-    (hc : ω*α ≤ height ⟦c⟧) (hd : ω*α ≤ height ⟦d⟧) :
+    (hc : α ≤ height ⟦c⟧) (hd : α ≤ height ⟦d⟧) :
     bfEquivSetoid chartLanguage ℕ α c d := by
   obtain ⟨l,u⟩ := (atStage_iff c _).mpr hc
   obtain ⟨k,v⟩ := (atStage_iff d _).mpr hd
@@ -60,6 +56,6 @@ theorem spectrum_of_terminal_counts
     countableModelCount (sentence ⊓ chartLanguage.infiniteSentence) = Cardinal.aleph 1 ∧
       ¬ HasPerfectlyManyCountableModels (sentence ⊓ chartLanguage.infiniteSentence) :=
   spectrum_of_heights height height_countable cofinal count (fun α ha =>
-    ⟨ω*α,isPrincipal_mul_omega 1 omega0_lt_omega_one ha,high_matches α⟩)
+    ⟨α,ha,high_matches α⟩)
 
 end VCSimpler.Reading

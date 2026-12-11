@@ -4,7 +4,7 @@ public import VCSimpler.NamedCharts
 public import VCSimpler.LateBlock
 public import VCSimpler.ProjectReceiver
 
-/-! # Extending a finite chart match after projection below a limit -/
+/-! # Extending a finite chart match after projection by one stage -/
 
 @[expose] public section
 
@@ -56,19 +56,19 @@ theorem atomic {ξ : Ordinal.{0}} (u : Lawful ξ l) (v : Lawful ξ k) (h : Match
   obtain ⟨m,C,xs,ys,f,hx,hy,_,rfl,rfl⟩ := h
   exact atomic_of_diagrams (diagram_of_names u hx) (diagram_of_names v hy) f
 
-theorem extend {δ η : Ordinal.{0}} (hd : Order.IsSuccLimit δ) (he : η < δ)
-    (u : Receiver δ l) (v : Receiver δ k) (h : Match l k a b) (x : M) :
+theorem extend {η : Ordinal.{0}}
+    (u : Receiver (Order.succ η) l) (v : Receiver (Order.succ η) k) (h : Match l k a b) (x : M) :
     ∃ y : N, Match (fun z => (l z).project η) (fun z => (k z).project η)
       (Fin.snoc a x) (Fin.snoc b y) := by
   obtain ⟨m,C,xs,ys,f,hx,hy,hs,rfl,rfl⟩ := h
   obtain ⟨d,D,zs,diag,j,hj⟩ := cover_next u.1 xs (diagram_of_names u.1 hx).1 x
   let src := Fin.append xs zs
-  let F : Chart (Fin (m+d)) δ := {
+  let F : Chart (Fin (m+d)) (Order.succ η) := {
     tables := D.val, legal := D.property,label := l ∘ src, visible := fun i => u.1.visible _
     blocks := fun β hb => u.1.blocks D src (names_self diag) β hb }
   have fits : C.Fits D (Fin.castAdd d) := fits_of_names diag C _ (by simpa [Function.comp_def] using hx)
   let V := Finset.univ.image (Fin.castAdd (n := m) d)
-  obtain ⟨G,ht,hmin,hr,hproj⟩ := F.minimal_at_limit hd he ((fits.2.1 Finset.univ).mp C.val.univ_closed)
+  obtain ⟨G,ht,hmin,hr,hproj⟩ := F.minimal_at_successor V
   have base : G.base = D := Subtype.ext ht
   obtain ⟨ws,hn,hlabel⟩ := v.2 m C d G (base ▸ fits) hmin ys hy (fun i => by
     rw [hr _ (Finset.mem_image_of_mem _ (Finset.mem_univ i))]
