@@ -1,6 +1,8 @@
 module
 
 public import VCSimpler.TerminalAlternative
+public import VCSimpler.InternalCount
+public import VCSimpler.RankInvariance
 
 /-! # The finite-profile counterexample to the infinitary Vaught conjecture -/
 
