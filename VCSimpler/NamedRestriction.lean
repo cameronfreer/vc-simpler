@@ -11,18 +11,6 @@ namespace VCSimpler
 
 variable {n m : ℕ} {ξ : Ordinal.{0}}
 
-theorem Tables.ext_data {X : Type} [DecidableEq X] [Fintype X] {p q : Tables X}
-    (closed : ∀ V, p.closed V ↔ q.closed V) (order : ∀ B W, p.Thin B W ↔ q.Thin B W)
-    (row : ∀ B x, x ∈ B → p.row B x = q.row B x) : p = q := by
-  have hc := funext fun V => propext (closed V)
-  have ho : p.order = q.order := PartialOrder.ext order
-  have hr : p.row = q.row := by
-    funext B x
-    by_cases hx : x ∈ B
-    · exact row B x hx
-    · rw [p.row_outside hx,q.row_outside hx]
-  cases p; cases q; cases hc; cases ho; cases hr; rfl
-
 namespace BaseChart.Fits
 
 variable {a : BaseChart n} {D : Chart (Fin m) ξ} {f : Fin n → Fin m}

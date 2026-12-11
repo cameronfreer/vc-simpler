@@ -38,9 +38,21 @@ structure Tables (α : Type) [DecidableEq α] [Fintype α] where
 
 namespace Tables
 
-variable (p : Tables α)
+abbrev Thin (p : Tables α) (W B : Finset α) : Prop := p.order.le W B
 
-abbrev Thin (W B : Finset α) : Prop := p.order.le W B
+theorem ext_data {p q : Tables α}
+    (closed : ∀ V, p.closed V ↔ q.closed V) (order : ∀ B W, p.Thin B W ↔ q.Thin B W)
+    (row : ∀ B x, x ∈ B → p.row B x = q.row B x) : p = q := by
+  have hc := funext fun V => propext (closed V)
+  have ho : p.order = q.order := PartialOrder.ext order
+  have hr : p.row = q.row := by
+    funext B x
+    by_cases hx : x ∈ B
+    · exact row B x hx
+    · rw [p.row_outside hx,q.row_outside hx]
+  cases p; cases q; cases hc; cases ho; cases hr; rfl
+
+variable (p : Tables α)
 
 def grade (B : Finset α) : ℕ := B.sup (p.row B)
 

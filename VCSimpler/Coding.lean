@@ -15,19 +15,11 @@ instance {α : Type} [DecidableEq α] [Fintype α] : Countable (Tables α) := by
   let code (p : Tables α) := (p.closed, p.order.le, p.row)
   apply Function.Injective.countable (f := code)
   intro p q he
-  have hc := congrArg Prod.fst he
-  have hl := congrArg (fun z => z.2.1) he
-  have hr := congrArg (fun z => z.2.2) he
-  change p.closed = q.closed at hc
-  change p.order.le = q.order.le at hl
-  change p.row = q.row at hr
-  have ho : p.order = q.order := PartialOrder.ext fun x y => Iff.of_eq (congrFun (congrFun hl x) y)
-  cases p
-  cases q
-  cases hc
-  cases ho
-  cases hr
-  rfl
+  obtain ⟨hc,ho,hr⟩ := (show p.closed = q.closed ∧ p.order.le = q.order.le ∧ p.row = q.row by
+    simpa only [code,Prod.mk.injEq] using he)
+  exact Tables.ext_data (fun V => iff_of_eq (congrFun hc V))
+    (fun W B => iff_of_eq (congrFun (congrFun ho W) B))
+    (fun B x _ => congrFun (congrFun hr B) x)
 
 abbrev BaseChart (n : ℕ) := {p : Tables (Fin n) // p.Legal}
 
