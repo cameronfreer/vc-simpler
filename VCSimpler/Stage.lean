@@ -31,6 +31,15 @@ noncomputable def offset (β : Ordinal.{0}) : Stamp → ℕ∞
   | none => ⊤
   | some (γ, n) => if γ = β then (n.val : ℕ∞) else ⊤
 
+theorem project_eq_none {ξ : Ordinal.{0}} {s : Stamp} : project ξ s = none ↔ Present ξ s := by
+  rcases s with _ | ⟨a,n⟩ <;> simp [project, Present]
+
+theorem project_eq_some {ξ a : Ordinal.{0}} {s : Stamp} {n : ℕ+} :
+    project ξ s = some (a,n) ↔ a < ξ ∧ s = some (a,n) := by
+  rcases s with _ | ⟨b,m⟩
+  · simp [project]
+  by_cases hb : b < ξ <;> simp [project, hb] <;> grind
+
 theorem project_project {η θ : Ordinal.{0}} (h : η ≤ θ) (s : Stamp) :
     project η (project θ s) = project η s := by
   rcases s with _ | ⟨γ, n⟩
@@ -100,10 +109,7 @@ theorem top_after_projection (C : Chart α ξ) {η} (hη : η ≤ ξ) :
   classical
   ext x
   simp only [finalTop, startingMask, Finset.mem_filter, Finset.mem_univ, true_and]
-  change Stamp.project η (C.label x) = none ↔ Stamp.Present η (C.label x)
-  rcases C.label x with _ | ⟨β, n⟩
-  · simp [Stamp.project, Stamp.Present]
-  · simp [Stamp.project, Stamp.Present]
+  exact Stamp.project_eq_none
 
 theorem ext_tables_label {ξ : Ordinal.{0}} {C D : Chart α ξ}
     (ht : C.tables = D.tables) (hl : C.label = D.label) : C = D := by

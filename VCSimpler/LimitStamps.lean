@@ -10,16 +10,13 @@ namespace VCSimpler.Stamp
 
 theorem eq_of_project_some {η : Ordinal.{0}} {s : Stamp} {v}
     (h : project η s = some v) : s = some v := by
-  cases s with
-  | none => cases h
-  | some w => rcases w with ⟨γ,n⟩; simp only [project] at h; split at h <;> simp_all
+  exact (project_eq_some.mp h).2
 
 theorem project_of_visible {η ξ : Ordinal.{0}} (h : η ≤ ξ) {s : Stamp} (he : project η s = s) :
     project ξ s = s := by
   rcases s with _ | ⟨β,n⟩
   · rfl
-  · have hb : β < η := by simpa [project] using he
-    simp [project,hb.trans_le h]
+  · exact project_eq_some.mpr ⟨(project_eq_some.mp he).1.trans_le h,rfl⟩
 
 variable {δ : Ordinal.{0}} (s : Set.Iio δ → Stamp)
 

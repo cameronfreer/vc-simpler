@@ -10,15 +10,6 @@ namespace VCSimpler
 
 namespace Stamp
 
-theorem project_eq_none {ξ : Ordinal.{0}} {s : Stamp} : project ξ s = none ↔ Present ξ s := by
-  rcases s with _ | ⟨a,n⟩ <;> simp [project, Present]
-
-theorem project_eq_some {ξ a : Ordinal.{0}} {s : Stamp} {n : ℕ+} :
-    project ξ s = some (a,n) ↔ a < ξ ∧ s = some (a,n) := by
-  rcases s with _ | ⟨b,m⟩
-  · simp [project]
-  by_cases hb : b < ξ <;> simp [project, hb] <;> grind
-
 theorem offset_at_successor {ξ : Ordinal.{0}} {s : Stamp}
     (hs : project (Order.succ ξ) s = s) (h : Present ξ s) :
     s = none ∨ ∃ n : ℕ+, s = some (ξ,n) := by
