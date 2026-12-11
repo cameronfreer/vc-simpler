@@ -49,7 +49,7 @@ theorem spectrum_of_heights
     have same (c d : modelsOf (V := ℕ) φ) (he : obs c = obs d) : bfEquivSetoid L ℕ α c d := by
       by_cases hc : height ⟦c⟧ < β <;> by_cases hd : height ⟦d⟧ < β
       · have eq : (⟦c⟧ : Quotient (isoSetoidOn ℕ φ)) = ⟦d⟧ := by
-          simp only [obs, dif_pos hc, dif_pos hd] at he
+          simp only [obs, dite_eq_left hc, dite_eq_left hd] at he
           exact congrArg Subtype.val (Option.some.inj he)
         exact isoSetoid_le_bfEquivSetoid α (Quotient.exact eq : isoSetoidOn ℕ φ c d)
       · simp [obs, hc, hd] at he
