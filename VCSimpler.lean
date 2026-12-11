@@ -6,4 +6,4 @@ public import VCSimpler.JoinInput
 public import VCSimpler.Pullback
 public import VCSimpler.ModelHeight
 public import VCSimpler.KnightDepth
-public import VCSimpler.GenericReceiver
+public import VCSimpler.ConcreteSpectrum
