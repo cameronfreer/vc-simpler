@@ -15,7 +15,7 @@ variable {M : Type*} [chartLanguage.Structure M]
 abbrev Names {n} (a : BaseChart n) (xs : Fin n → M) : Prop :=
   Structure.RelMap (L := chartLanguage) a xs
 
-def ExactDiagram {n} (d : BaseChart n) (ys : Fin n → M) : Prop :=
+@[expose] def ExactDiagram {n} (d : BaseChart n) (ys : Fin n → M) : Prop :=
   Function.Injective ys ∧
     ∀ m (a : BaseChart m) (f : Fin m → Fin n), Names a (ys ∘ f) ↔ a.Fits d f
 
