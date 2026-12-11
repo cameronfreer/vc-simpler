@@ -59,15 +59,15 @@ private theorem extend_seed {l : M → Stamp} {k : N → Stamp} {sm sn n a b} {P
   · funext i; induction i using Fin.lastCases <;> simp [sides,g,Function.comp_def,hj]
   · funext i; induction i using Fin.lastCases <;> simp [image,g,Function.comp_def]
 
-theorem iso_of_exact_above [Countable M] [Countable N] {l : M → Stamp} {k : N → Stamp}
+theorem compare_exact_above {l : M → Stamp} {k : N → Stamp}
     {sm sn} {P : RequestClass ξ} (u : Lawful ξ l) (v : Lawful ξ k)
     (um : ExactAbove l sm P) (vn : ExactAbove k sn P)
     {n} (C : Chart (Fin n) ξ) (xs : Fin n → M) (ys : Fin n → N)
     (src : Occurs l C xs) (dst : Occurs k C ys) (hm : sm ⊆ Set.range xs) (hn : sn ⊆ Set.range ys) :
-    Nonempty (M ≃[chartLanguage] N) := by
+    PotentialIso (L := chartLanguage) M N ∧ ∀ α : Ordinal.{0}, BFEquiv (L := chartLanguage) α n xs ys := by
   let S : Set (Σ m, (Fin m → M) × (Fin m → N)) := {t | SeedMatch (ξ := ξ) l k sm sn t.2.1 t.2.2}
-  apply countable_potentialIso_iff_iso.mp
-  apply IsTupleBFSystem.potentialIso (S := S)
+  suffices sys : IsTupleBFSystem (L := chartLanguage) S from
+    ⟨sys.potentialIso,fun α => sys.bfEquiv α ⟨n,C,xs,ys,id,src,dst,hm,hn,rfl,rfl⟩⟩
   refine ⟨⟨n,C,xs,ys,Fin.elim0,src,dst,hm,hn,Subsingleton.elim ..,Subsingleton.elim ..⟩,?_,?_,?_⟩
   · rintro i a b ⟨m,D,z,w,f,hz,hw,_,_,ha,hb⟩
     change z ∘ f = a at ha
@@ -78,5 +78,13 @@ theorem iso_of_exact_above [Countable M] [Countable N] {l : M → Stamp} {k : N 
   · intro m a b h y
     obtain ⟨x,hx⟩ := extend_seed v vn um (swap h) y
     exact ⟨x,swap hx⟩
+
+theorem iso_of_exact_above [Countable M] [Countable N] {l : M → Stamp} {k : N → Stamp}
+    {sm sn} {P : RequestClass ξ} (u : Lawful ξ l) (v : Lawful ξ k)
+    (um : ExactAbove l sm P) (vn : ExactAbove k sn P)
+    {n} (C : Chart (Fin n) ξ) (xs : Fin n → M) (ys : Fin n → N)
+    (src : Occurs l C xs) (dst : Occurs k C ys) (hm : sm ⊆ Set.range xs) (hn : sn ⊆ Set.range ys) :
+    Nonempty (M ≃[chartLanguage] N) := by
+  exact countable_potentialIso_iff_iso.mp (compare_exact_above u v um vn C xs ys src dst hm hn).1
 
 end VCSimpler.Reading
