@@ -1,5 +1,5 @@
 module
 
 public import VCSimpler.Block
-public import VCSimpler.Coding
+public import VCSimpler.ExactRequests
 public import VCSimpler.Spectrum
