@@ -73,15 +73,6 @@ theorem limiting_lawful (law : Lawful ξ l) (C : Context ξ l) :
   obtain ⟨E,hc,hd⟩ := exists_ge_ge C D
   exact ⟨_,restrict_offset law hc,hD E hd⟩
 
-theorem finite_witness (law : Lawful ξ l) (C : Context ξ l) (S : Finset M) (m : ℕ) :
-    ∃ D ≥ C, ∀ x ∈ S, min (D.localOffset x) (m : ℕ∞) = min (limiting ξ l x) m := by
-  classical
-  let := directed law
-  have := nonempty_context law
-  obtain ⟨E,hE⟩ := Tables.finite_cap_attained localOffset (offset_mono law) S m
-  obtain ⟨D,hc,he⟩ := exists_ge_ge C E
-  exact ⟨D,hc,hE D he⟩
-
 end Context
 
 noncomputable def canonical (ξ : Ordinal.{0}) (l : M → Stamp) (x : M) : Stamp :=
