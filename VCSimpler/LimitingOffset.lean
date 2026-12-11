@@ -18,11 +18,11 @@ private theorem cap_attained {ι : Type*} [Nonempty ι] (f : ι → ℕ∞) (m :
   · obtain ⟨i, hi⟩ := ENat.exists_eq_iSup_of_lt_top ht
     exact ⟨i, by rw [hi]⟩
 
-omit [Fintype α] in
+
 /-- Finite capped observations of a directed supremum are already visible together
 on one cover, and remain visible on every larger cover. -/
-theorem finite_cap_attained {ι : Type*} [Preorder ι] [Nonempty ι] [IsDirectedOrder ι]
-    (f : ι → α → ℕ∞) (hmono : Monotone f) (B : Finset α) (m : ℕ) :
+theorem finite_cap_attained {X : Type*} [DecidableEq X] {ι : Type*} [Preorder ι] [Nonempty ι] [IsDirectedOrder ι]
+    (f : ι → X → ℕ∞) (hmono : Monotone f) (B : Finset X) (m : ℕ) :
     ∃ i, ∀ j ≥ i, ∀ x ∈ B, min (f j x) (m : ℕ∞) = min (⨆ a, f a x) (m : ℕ∞) := by
   induction B using Finset.induction_on with
   | empty => exact ⟨Classical.arbitrary _, by simp⟩
