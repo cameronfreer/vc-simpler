@@ -5,5 +5,4 @@ public import VCSimpler.LimitingOffset
 public import VCSimpler.JoinInput
 public import VCSimpler.Pullback
 public import VCSimpler.ModelHeight
-public import VCSimpler.Interlevel
-public import VCSimpler.HeightSpectrum
+public import VCSimpler.KnightDepth
