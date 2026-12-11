@@ -2,7 +2,7 @@ module
 
 public import VCSimpler.InstalledRows
 
-/-! # Binary amalgamation of labeled, overlapping charts (v146, §2) -/
+/-! # Binary amalgamation of labeled, overlapping charts -/
 
 @[expose] public section
 

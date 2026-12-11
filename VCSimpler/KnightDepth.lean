@@ -7,7 +7,7 @@ public import TauCeti.ModelTheory.Counting.Scattered.Thin
 
 /-! # Knight matches imply TauCeti back-and-forth equivalence
 
-One late offset in a successor chart pays for one back-and-forth move.
+Re-lifting the last block gives one back-and-forth move at each successor.
 -/
 
 public section

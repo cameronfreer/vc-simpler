@@ -24,8 +24,7 @@ theorem Reaches.limit {δ} (hd : Order.IsSuccLimit δ) (h : ∀ η < δ, Reaches
   let tower (i : Set.Iio δ) := (h i i.property).choose
   have recv (i : Set.Iio δ) : Receiver i (tower i) := (h i i.property).choose_spec
   have coherent (i j : Set.Iio δ) (he : i ≤ j) := receiver_unique (receiver_project (recv j) he) (recv i)
-  obtain ⟨l,⟨hl,_⟩,_⟩ := receiver_limit hd tower recv (fun i j he => congrFun (coherent i j he))
-  exact ⟨l,hl⟩
+  exact receiver_limit hd tower recv (fun i j he => congrFun (coherent i j he))
 
 theorem misses_countable_stage [Countable M] : ∃ ξ < ω₁, ¬ Reaches M ξ := by
   classical
