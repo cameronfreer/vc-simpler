@@ -1,1 +1,4 @@
-/-! # Finite profiles and the infinitary Vaught spectrum -/
+module
+
+public import VCSimpler.Restriction
+public import VCSimpler.Spectrum
