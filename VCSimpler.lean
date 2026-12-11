@@ -2,7 +2,7 @@ module
 
 public import VCSimpler.Limit
 public import VCSimpler.LimitingOffset
-public import VCSimpler.UnionMarks
+public import VCSimpler.UnionProfiles
 public import VCSimpler.Pullback
 public import VCSimpler.Successor
 public import VCSimpler.HeightSpectrum
