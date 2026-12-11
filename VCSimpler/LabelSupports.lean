@@ -38,6 +38,7 @@ omit [DecidableEq X] in
 def LowStart (l : X → Stamp) (height : Finset X → ℕ) (B : Finset X) (β : Ordinal.{0}) : Prop :=
   B = startingMask l β ∧ ∃ x ∈ B, (l x).offset β < height B
 
+omit [DecidableEq X] in
 theorem LowStart.unique {l : X → Stamp} {height B β γ} (hb : LowStart l height B β)
     (hg : LowStart l height B γ) : β = γ := by
   have noLater {i j} (hi : LowStart l height B i) (hj : LowStart l height B j) : ¬ i < j := by
@@ -76,16 +77,19 @@ theorem source_subset (h : BlockStep l height γ W B) : B ⊆ startingMask l γ 
   | start => exact fun _ hx => hx
   | step => exact fun _ hx => (Tables.mem_threshold.mp hx).1
 
+omit [DecidableEq X] in
 theorem later_subset (h : BlockStep l height γ W B) {β} (hβ : γ < β) : startingMask l β ⊆ W := by
   intro x hx
   obtain ⟨hp,ht⟩ := Stamp.present_of_lt hβ (mem_startingMask.mp hx)
   cases h <;> exact Tables.mem_threshold.mpr ⟨mem_startingMask.mpr hp,ht ▸ le_top⟩
 
+omit [DecidableEq X] in
 theorem top_subset (h : BlockStep l height γ W B) : finalTop l ⊆ W := by
   intro x hx
   have he := mem_finalTop.mp hx
   cases h <;> apply Tables.mem_threshold.mpr <;> simp [he,Stamp.Present,Stamp.offset]
 
+omit [DecidableEq X] in
 theorem loses_low (h : BlockStep l height γ W B) (strict : W ≠ B) {β}
     (he : B = startingMask l β) {x} (hx : x ∈ B) (low : (l x).offset β < height B) : x ∉ W := by
   rcases lt_trichotomy β γ with lt | rfl | gt
