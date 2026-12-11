@@ -59,11 +59,8 @@ theorem internal_unique {X Y : Model.{u}} (x : AtInternal first X) (y : AtIntern
   obtain ⟨k,hk⟩ := (terminal_of_process Y.base ry).1
   have dx := empty_determines ((internal_iff_no_top hl rx).mp x)
   have dy := empty_determines ((internal_iff_no_top hk ry).mp y)
-  let E := Generic.uniform first 0
-  exact (compare_exact_above hl.1 hk.1 (exact_above_determining hl dx)
-    (exact_above_determining hk dy) E Fin.elim0 Fin.elim0
-    ⟨names_empty hl.1,fun i => Fin.elim0 i⟩ ⟨names_empty hk.1,fun i => Fin.elim0 i⟩
-    (Set.empty_subset _) (Set.empty_subset _)).1
+  exact potential_of_exact_empty hl.1 hk.1 (exact_above_determining hl dx)
+    (exact_above_determining hk dy)
 
 /-- There is a single class in which no tuple attains the process rank. -/
 theorem internal_count : Cardinal.mk (Classes (AtInternal.{u} ω₁)) = 1 := by

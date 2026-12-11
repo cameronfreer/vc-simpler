@@ -61,12 +61,7 @@ def boundedClass (ξ : Ordinal.{0}) (K : ℕ∞) : RequestClass ξ := fun _ _ _ 
 theorem iso_of_grade_generic [Countable M] [Countable N] {l : M → Stamp} {k : N → Stamp}
     (u : Receiver ξ l) (v : Receiver ξ k) (K : ℕ∞)
     (hm : ExactAbove l ∅ (boundedClass ξ K)) (hn : ExactAbove k ∅ (boundedClass ξ K)) :
-    Nonempty (M ≃[chartLanguage] N) := by
-  let D := (Chart.allTop Uniform.emptyChart).promote (show 0 ≤ ξ from bot_le)
-  apply iso_of_exact_above u.1 v.1 hm hn D Fin.elim0 Fin.elim0
-  · exact ⟨names_empty u.1,fun i => Fin.elim0 i⟩
-  · exact ⟨names_empty v.1,fun i => Fin.elim0 i⟩
-  · exact Set.empty_subset _
-  · exact Set.empty_subset _
+    Nonempty (M ≃[chartLanguage] N) :=
+  TauCeti.countable_potentialIso_iff_iso.mp (potential_of_exact_empty u.1 v.1 hm hn)
 
 end VCSimpler.Reading

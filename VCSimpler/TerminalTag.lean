@@ -53,18 +53,6 @@ theorem potential_of_tag (u : Receiver ξ l) (v : Receiver ξ k)
     obtain ⟨ys,dst,hn⟩ := ht
     exact potential_of_determining u v src dst hm hn eq.1 eq.2
   · subst j
-    let E := (Chart.allTop Uniform.emptyChart).promote (show 0 ≤ ξ from bot_le)
-    exact (compare_exact_above u.1 v.1 (P := boundedClass ξ i) (sm := ∅) (sn := ∅) hs ht
-      E Fin.elim0 Fin.elim0 ⟨names_empty u.1,fun i => Fin.elim0 i⟩
-      ⟨names_empty v.1,fun i => Fin.elim0 i⟩ (empty_subset _) (empty_subset _)).1
-
-theorem terminal_key (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.succ ξ)) :
-    ∃ s : Key ξ, HasKey l s := by
-  classical
-  by_cases seed : ∃ C : Context ξ l, Determines l (range C.point) ξ
-  · obtain ⟨C,det⟩ := seed
-    exact ⟨.inl ⟨C.size,C.chart⟩,C.point,C.occurs,det⟩
-  push Not at seed
-  exact ⟨.inr (Context.gradeBound ξ l),terminal_exact rec terminal seed⟩
+    exact potential_of_exact_empty u.1 v.1 (P := boundedClass ξ i) hs ht
 
 end VCSimpler.Reading

@@ -79,6 +79,14 @@ theorem compare_exact_above {l : M → Stamp} {k : N → Stamp}
     obtain ⟨x,hx⟩ := extend_seed v vn um (swap h) y
     exact ⟨x,swap hx⟩
 
+theorem potential_of_exact_empty {l : M → Stamp} {k : N → Stamp} {P : RequestClass ξ}
+    (u : Lawful ξ l) (v : Lawful ξ k) (hm : ExactAbove l ∅ P) (hn : ExactAbove k ∅ P) :
+    PotentialIso (L := chartLanguage) M N := by
+  let D := (Chart.allTop Uniform.emptyChart).promote (show 0 ≤ ξ from bot_le)
+  exact (compare_exact_above u v hm hn D Fin.elim0 Fin.elim0
+    ⟨names_empty u,fun i => Fin.elim0 i⟩ ⟨names_empty v,fun i => Fin.elim0 i⟩
+    (Set.empty_subset _) (Set.empty_subset _)).1
+
 theorem iso_of_exact_above [Countable M] [Countable N] {l : M → Stamp} {k : N → Stamp}
     {sm sn} {P : RequestClass ξ} (u : Lawful ξ l) (v : Lawful ξ k)
     (um : ExactAbove l sm P) (vn : ExactAbove k sn P)
