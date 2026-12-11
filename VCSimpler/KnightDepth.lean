@@ -16,31 +16,6 @@ namespace VCSimpler.Reading
 
 open TauCeti TauCeti.RelationalConfiguration Ordinal Coding
 
-variable {M N : Type*} [chartLanguage.Structure M] [chartLanguage.Structure N]
-
-theorem Match.depth (α : Ordinal.{0}) {l : M → Stamp} {k : N → Stamp}
-    {n} {a : Fin n → M} {b : Fin n → N}
-    (u : Receiver α l) (v : Receiver α k) (h : Match l k a b) :
-    BFEquiv (L := chartLanguage) α n a b := by
-  induction α using Ordinal.limitRecOn generalizing n l k with
-  | zero => exact BFEquiv.zero.mpr (h.atomic u.1 v.1)
-  | add_one α ih =>
-    have u' := receiver_project u (Order.le_succ α)
-    have v' := receiver_project v (Order.le_succ α)
-    apply (BFEquiv.add_one α a b).mpr
-    refine ⟨ih u' v' (h.project _),?_,?_⟩
-    · intro x
-      obtain ⟨y,hm⟩ := h.extend u v x
-      exact ⟨y,ih u' v' hm⟩
-    · intro y
-      obtain ⟨x,hm⟩ := h.symm.extend v u y
-      exact ⟨x,ih u' v' hm.symm⟩
-  | limit α hl ih =>
-    apply (BFEquiv.limit hl a b).mpr
-    intro β hb
-    have le := hb.le
-    exact ih β hb (receiver_project u le) (receiver_project v le) (h.project _)
-
 theorem high_matches (α : Ordinal.{0}) (c d : BaseModel)
     (hc : α ≤ height ⟦c⟧) (hd : α ≤ height ⟦d⟧) :
     bfEquivSetoid chartLanguage ℕ α c d := by

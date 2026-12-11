@@ -10,7 +10,7 @@ namespace VCSimpler
 
 open Cardinal TauCeti TauCeti.RelationalConfiguration
 
-/-- The sentence requesting exact reception of the minimal finite-profile donors
+/-- The sentence requesting exact reception of the minimal one-point donors
 has exactly ℵ₁ countable isomorphism types and no nonempty perfect family of
 pairwise nonisomorphic countable models. -/
 theorem finite_profile_spectrum :

@@ -1,6 +1,6 @@
 module
 
-public import VCSimpler.ProjectReceiver
+public import VCSimpler.Exactness
 public import VCSimpler.ReceivingLimit
 public import TauCeti.SetTheory.Cardinal.AlephOne
 
@@ -13,27 +13,6 @@ namespace VCSimpler.Reading
 open Ordinal Cardinal Set
 
 variable {M : Type*} [chartLanguage.Structure M]
-
-theorem receiver_unique {ξ : Ordinal.{0}} {l k : M → Stamp}
-    (hl : Receiver ξ l) (hk : Receiver ξ k) : l = k := by
-  induction ξ using SuccOrder.limitRecOn generalizing l k with
-  | isMin ζ hz =>
-    have eq : ζ = 0 := hz.eq_bot
-    subst ζ; funext x
-    have none (s : Stamp) : s.project 0 = none := by
-      rcases s with _ | ⟨β,n⟩ <;> simp [Stamp.project]
-    exact (hl.1.visible x).symm.trans ((none _).trans ((none _).symm.trans (hk.1.visible x)))
-  | succ ζ _ ih =>
-    exact successor_unique hl hk (congrFun (ih (receiver_project hl (Order.le_succ ζ))
-      (receiver_project hk (Order.le_succ ζ))))
-  | isSuccLimit ζ hζ ih =>
-    funext x
-    obtain ⟨i,hi⟩ := Stamp.finite_visible hζ (fun b : Bool => if b then l x else k x)
-      (fun b => by cases b <;> simp [hl.1.visible,hk.1.visible])
-    have a : (l x).project i = l x := by simpa using hi true
-    have b : (k x).project i = k x := by simpa using hi false
-    exact a.symm.trans ((congrFun (ih i i.property (receiver_project hl i.property.le)
-      (receiver_project hk i.property.le)) x).trans b)
 
 def Reaches (M : Type*) [chartLanguage.Structure M] (ξ : Ordinal.{0}) := ∃ l : M → Stamp, Receiver ξ l
 
