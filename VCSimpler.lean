@@ -1,8 +1,7 @@
 module
 
 public import VCSimpler.Limit
-public import VCSimpler.LimitStamps
-public import VCSimpler.Descent
+public import VCSimpler.ReceivingLimit
 public import VCSimpler.LimitingOffset
 public import VCSimpler.JoinInput
 public import VCSimpler.Pullback
