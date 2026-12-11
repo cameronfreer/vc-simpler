@@ -9,3 +9,4 @@ public import VCSimpler.KnightDepth
 public import VCSimpler.ConcreteSpectrum
 public import VCSimpler.TerminalCount
 public import VCSimpler.TerminalCovers
+public import VCSimpler.ProjectedJoin
