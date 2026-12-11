@@ -43,7 +43,9 @@ private theorem extend_seed {l : M → Stamp} {k : N → Stamp} {sm sn n a b} {P
     (h : SeedMatch (ξ := ξ) (n := n) l k sm sn a b) (x : M) :
     ∃ y, SeedMatch (ξ := ξ) l k sm sn (Fin.snoc a x) (Fin.snoc b y) := by
   obtain ⟨m,C,xs,ys,f,src,dst,hm,hn,rfl,rfl⟩ := h
-  obtain ⟨d,D,zs,diag,j,hj⟩ := cover_next u xs (diagram_of_names u src.1).1 x
+  obtain ⟨d,D,zs,diag,p,hp⟩ := cover_tuple u xs (diagram_of_names u src.1).1 (fun _ : Fin 1 => x)
+  let j := p 0
+  have hj : Fin.append xs zs j = x := hp 0
   let sides := Fin.append xs zs
   let F := u.namedChart D sides (names_self diag)
   have ok : C.base.Fits D (Fin.castAdd d) := fits_of_names diag C.base _ (by simpa [Function.comp_def] using src.1)
