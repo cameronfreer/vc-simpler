@@ -6,14 +6,9 @@ defaultTargets = ["VCSimpler"]
 autoImplicit = false
 
 [[require]]
-name = "mathlib"
-git = "https://github.com/leanprover-community/mathlib4"
-rev = "v4.37.0-rc2"
-
-[[require]]
 name = "TauCeti"
 git = "https://github.com/TauCetiProject/TauCeti"
-rev = "fd6b18ab4dabd8983d8c8e1adfd7fe974cef65e1"
+rev = "ec7160920c8199201f9c91ce7b719d334c829c60"
 
 [[lean_lib]]
 name = "VCSimpler"
