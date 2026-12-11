@@ -13,3 +13,4 @@ public import VCSimpler.ProjectedJoin
 public import VCSimpler.DonorRigidity
 public import VCSimpler.CanonicalReceiver
 public import VCSimpler.FitDonor
+public import VCSimpler.TerminalAlternative
