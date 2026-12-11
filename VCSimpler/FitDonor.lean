@@ -42,13 +42,7 @@ theorem fit_over_context (hc : A.Embeds C f) (hd : A.Embeds D (Fin.castAddEmb 1)
   let r := c ∘ f
   let v := Fin.append r (fun _ : Fin 1 => (⊤ : ℕ∞))
   have cLaw : C.tables.Lawful B c := Tables.permitted_lawful C.legal (Or.inl fun _ _ => rfl)
-  have rLaw : A.tables.Lawful R r := by
-    have hl := C.legal.row_lawful (B := B) ((hc.closed _).mp A.tables.univ_closed)
-    change C.tables.Lawful (B ∩ carrier f) c at hl
-    rw [show B ∩ carrier f = R.map f from hc.trace_top] at hl
-    have law := C.tables.lawful_pullback f hc.fits.closed_image hl
-    change hc.fits.subchart.tables.Lawful R r at law
-    rwa [hc.fits.subchart_tables] at law
+  have rLaw : A.tables.Lawful R r := hc.restrict_top_row
   have trace := hd.trace_top
   have vLaw : D.tables.Lawful (T ∩ carrier (Fin.castAddEmb 1)) v := by
     rw [trace,Finset.map_eq_image]

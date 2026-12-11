@@ -28,12 +28,9 @@ noncomputable def onto (f : Fin n ↪ Fin n) : Fin n ≃ Fin n :=
   Equiv.ofBijective f (Finite.injective_iff_bijective.mp f.injective)
 
 theorem fixed_onto (c : Chart (Fin n) ξ) (f : Fin n ↪ Fin n) : c.Fixed f := by
-  have eq : carrier f = Finset.univ := by
-    change Finset.univ.map (onto f).toEmbedding = _
-    simp
-  unfold Fixed
-  rw [eq]
   intro W _ h
+  change W ∩ (Finset.univ.map (onto f).toEmbedding) =
+    finalTop c.label ∩ (Finset.univ.map (onto f).toEmbedding) at h
   simpa using h
 
 theorem Embeds.factor {C : Chart (Fin (n+1)) ξ} {f : Fin a ↪ Fin (n+1)}
@@ -57,13 +54,9 @@ theorem Embeds.factor {C : Chart (Fin (n+1)) ξ} {f : Fin a ↪ Fin (n+1)}
     exact congrArg Subtype.val (e.symm_apply_apply _)
   have hc : C.tables.closed (carrier t) := by
     suffices carrier t = S from this.symm ▸ cl
-    ext i
-    constructor
-    · intro hi
-      obtain ⟨x,_,rfl⟩ := Finset.mem_map.mp hi
-      exact (e.symm x).property
-    · intro hi
-      exact Finset.mem_map.mpr ⟨e ⟨i,hi⟩,Finset.mem_univ _,congrArg Subtype.val (e.symm_apply_apply _)⟩
+    unfold carrier t
+    rw [← Finset.map_map]
+    simp [Finset.attach_map_val]
   rw [← eq] at h
   have ht := C.restrict_embeds t hc
   exact ⟨_,b,t,eq,BaseChart.Fits.embeds_of_labels ((ht.fits.comp_iff b).mp h.fits) h.label,ht⟩

@@ -1,6 +1,7 @@
 module
 
 public import VCSimpler.ProjectedJoin
+public import VCSimpler.NamedRestriction
 
 /-! # Protecting an indexed child with uniform least row -/
 
@@ -11,24 +12,33 @@ namespace VCSimpler.Chart
 variable {A C D X : Type} [DecidableEq A] [Fintype A] [DecidableEq C] [Fintype C]
   [DecidableEq D] [Fintype D] [DecidableEq X] [Fintype X] {ξ : Ordinal.{0}}
 
+theorem start_eq_top (c : Chart C ξ) : startingMask c.label ξ = finalTop c.label := by
+  rw [← c.top_after_projection le_rfl]
+  exact congrArg finalTop (funext c.visible)
+
 theorem Embeds.trace_top {c : Chart C ξ} {d : Chart X ξ} {e : C ↪ X}
     (h : c.Embeds d e) : finalTop d.label ∩ carrier e = (finalTop c.label).map e := by
-  ext x
-  simp only [carrier,Finset.mem_inter,Finset.mem_map,Finset.mem_univ,true_and,mem_finalTop]
-  constructor
-  · rintro ⟨hx,i,rfl⟩; exact ⟨i,(h.label i).trans hx,rfl⟩
-  · rintro ⟨i,hi,rfl⟩; exact ⟨(h.label i).symm.trans hi,i,rfl⟩
+  simpa only [start_eq_top] using h.trace_start ξ
+
+theorem Embeds.tables_eq {c : Chart C ξ} {d : Chart X ξ} {e : C ↪ X}
+    (h : c.Embeds d e) :
+    c.tables = d.tables.pullback e ((h.closed _).mp c.tables.univ_closed) :=
+  Tables.ext_data h.closed h.order h.row
+
+theorem Embeds.restrict_top_row {c : Chart C ξ} {d : Chart X ξ} {e : C ↪ X}
+    (h : c.Embeds d e) :
+    c.tables.Lawful (finalTop c.label) (fun i => ↑(d.tables.row (finalTop d.label) (e i))) := by
+  have hv := (h.closed _).mp c.tables.univ_closed
+  rw [h.tables_eq]
+  apply d.tables.lawful_pullback e hv (r := fun i => ↑(d.tables.row (finalTop d.label) i))
+  rw [← h.trace_top]
+  exact d.legal.row_lawful hv
 
 theorem Embeds.minimal_map {c : Chart C ξ} {d : Chart X ξ} {e : C ↪ X}
     (h : c.Embeds d e) (S V : Finset C) :
     d.tables.MinimalOver (S.map e) (V.map e) ↔ c.tables.MinimalOver S V := by
-  constructor
-  · intro hm W hw eq
-    exact Finset.map_injective e (hm _ ((h.order ..).mp hw) (by simp only [← Finset.map_inter,eq]))
-  · intro hm W hw eq
-    obtain ⟨U,rfl⟩ := Tables.exists_map_of_subset e (Tables.subset_of_thin d.legal hw)
-    rw [← Finset.map_inter,← Finset.map_inter] at eq
-    exact congrArg (Finset.map e) (hm U ((h.order ..).mpr hw) (Finset.map_injective e eq))
+  rw [h.tables_eq]
+  exact (Tables.minimal_pullback_iff d.tables e _ d.legal S V).symm
 
 variable {a : Chart A ξ} {c : Chart C ξ} {d : Chart D ξ} {f : A ↪ C} {g : A ↪ D}
 
@@ -42,9 +52,7 @@ def Flat (c : Chart C ξ) := ∀ i ∈ finalTop c.label, c.tables.row (finalTop 
 def Fixed (c : Chart C ξ) (f : A ↪ C) := c.tables.MinimalOver (finalTop c.label) (carrier f)
 
 theorem atGrade_self (c : Chart C ξ) : c.atGrade ξ = c.topGrade := by
-  unfold atGrade topGrade
-  rw [← c.top_after_projection le_rfl]
-  exact congrArg _ (congrArg finalTop (funext c.visible))
+  exact congrArg c.tables.grade c.start_eq_top
 
 theorem Embeds.atGrade_le (h : a.Embeds c f) (β) : a.atGrade β ≤ c.atGrade β := by
   unfold atGrade

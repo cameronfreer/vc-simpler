@@ -43,22 +43,11 @@ noncomputable def gradeBound (ξ : Ordinal.{0}) (l : M → Stamp) : ℕ∞ :=
 
 theorem restrict_offset (law : Lawful ξ l) {C D : Context ξ l} (h : C ≤ D) :
     C.chart.tables.Lawful (finalTop C.chart.label) (D.localOffset ∘ C.point) := by
-  let f := inclusion h
-  have fits := chart_fits law h
-  have hv := (fits.2.1 Finset.univ).mp C.chart.tables.univ_closed
-  have hr := D.chart.legal.row_lawful (B := finalTop D.chart.label) hv
-  rw [← top_trace h] at hr
-  let e : Fin C.size ↪ Fin D.size := ⟨f,fits.1⟩
-  let v (j : Fin D.size) := (D.chart.tables.row (finalTop D.chart.label) j : ℕ∞)
-  have hi : D.chart.tables.Lawful ((finalTop C.chart.label).map e) v := by
-    rw [Finset.map_eq_image]; exact hr
-  have pull := D.chart.tables.lawful_pullback e fits.closed_image hi
-  change fits.subchart.tables.Lawful _ (v ∘ e) at pull
-  rw [fits.subchart_tables] at pull
-  apply Tables.lawful_congr (r := v ∘ e) _ pull
+  have emb := (chart_fits law h).embeds_of_labels (fun i => (label_inclusion h i).symm)
+  apply Tables.lawful_congr _ emb.restrict_top_row
   intro i _
-  change v (f i) = D.localOffset (C.point i)
-  rw [← point_inclusion h i,D.local_point law]
+  rw [Function.comp_apply, ← point_inclusion h i, D.local_point law]
+  rfl
 
 theorem limiting_lawful (law : Lawful ξ l) (C : Context ξ l) :
     C.chart.tables.Lawful (finalTop C.chart.label) (limiting ξ l ∘ C.point) := by
