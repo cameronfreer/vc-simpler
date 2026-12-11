@@ -8,3 +8,4 @@ public import VCSimpler.ModelHeight
 public import VCSimpler.KnightDepth
 public import VCSimpler.ConcreteSpectrum
 public import VCSimpler.TerminalCount
+public import VCSimpler.Context
