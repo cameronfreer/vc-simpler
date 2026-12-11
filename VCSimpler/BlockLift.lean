@@ -2,7 +2,7 @@ module
 
 public import VCSimpler.ThresholdChain
 
-/-! # Prescribing a cap and lifting the root block (v146, Lemma 1.3) -/
+/-! # Prescribing a cap and lifting the root block -/
 
 public section
 
@@ -40,9 +40,7 @@ theorem lift_block (h : p.Legal) {V B : Finset α} (hv : p.closed V)
     {r e : α → ℕ∞} (hr : p.Lawful (B ∩ V) r) (he : p.Permitted B e)
     (hcap : ∀ x ∈ B ∩ V, e x = min (r x) (p.grade B : ℕ∞)) :
     ∃ v : α → ℕ∞, p.Lawful B v ∧ (∀ x ∈ B ∩ V, v x = r x) ∧
-      (∀ x ∈ B, min (v x) (p.grade B : ℕ∞) = e x) ∧
-      p.MinimalOver (threshold B v ⊤) V ∧
-      ∀ (t : ℕ), p.grade B < t → ∀ x ∈ B, v x = t → ∃ y ∈ B ∩ V, r y = t := by
+      p.MinimalOver (threshold B v ⊤) V := by
   classical
   let k := p.grade B
   let H := threshold B e k
@@ -94,50 +92,9 @@ theorem lift_block (h : p.Legal) {V B : Finset α} (hv : p.closed V)
     · intro t ht
       obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le ht
       simpa only [← cuts, Nat.add_assoc, k] using hstep n
-  refine ⟨v, lawful, root, bounded, ?_, ?_⟩
+  refine ⟨v, lawful, root, ?_⟩
   · let b := B.sup (fun x => (v x).toNat)
     rw [← threshold_eq_survivors B v (t := k+(b+1)) (by omega), cuts]
     exact hmin b
-  · intro t ht x hx hxt
-    obtain ⟨n, hn⟩ := Nat.exists_eq_add_of_le (Nat.succ_le_of_lt ht)
-    have ht' : t = k+(n+1) := by omega
-    have hdiff : R (n+2) ≠ R (n+1) := by
-      intro heq
-      have heW := hmin n _ (hstep (n+1)) (by rw [htr, htr, heq])
-      have hxin : x ∈ W (n+1) := by rw [← cuts, ← ht']; exact mem_threshold.mpr ⟨hx, hxt.ge⟩
-      have hxout : x ∉ W (n+2) := by
-        rw [← cuts]
-        intro hx'
-        have hh := (mem_threshold.mp hx').2
-        rw [hxt, ENat.natCast_le_natCast] at hh
-        omega
-      exact hxout (heW ▸ hxin)
-    by_contra! hmiss
-    apply hdiff
-    ext y
-    simp only [R, mem_threshold, and_congr_right_iff]
-    intro hy
-    specialize hmiss y hy
-    cases hval : r y using ENat.recTopCoe with
-    | top => simp
-    | coe m =>
-      have hne : m ≠ t := fun hm => hmiss (hval.trans (congrArg Nat.cast hm))
-      simp only [ENat.natCast_le_natCast]
-      omega
-
-/-- Exact cap criterion, with root-preserving minimal survivors. -/
-theorem block_extension_iff (h : p.Legal) {V B : Finset α} (hv : p.closed V)
-    {r e : α → ℕ∞} (hr : p.Lawful (B ∩ V) r) (he : p.Permitted B e) :
-    (∃ v : α → ℕ∞, p.Lawful B v ∧ (∀ x ∈ B ∩ V, v x = r x) ∧
-      (∀ x ∈ B, min (v x) (p.grade B : ℕ∞) = e x) ∧
-      p.MinimalOver (threshold B v ⊤) V) ↔
-      ∀ x ∈ B ∩ V, e x = min (r x) (p.grade B : ℕ∞) := by
-  constructor
-  · rintro ⟨v, _, root, cap, _⟩ x hx
-    rw [← root x hx]
-    exact (cap x (Finset.mem_inter.mp hx).1).symm
-  · intro hc
-    obtain ⟨v, hv', root, cap, hm, _⟩ := lift_block h hv hr he hc
-    exact ⟨v, hv', root, cap, hm⟩
 
 end VCSimpler.Tables

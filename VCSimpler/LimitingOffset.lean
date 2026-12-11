@@ -2,7 +2,7 @@ module
 
 public import VCSimpler.Block
 
-/-! # Finite tests of limiting offsets (v146, Receiving successors) -/
+/-! # Finite tests of limiting offsets -/
 
 public section
 
@@ -56,13 +56,5 @@ theorem lawful_of_finite_caps {B : Finset α} {r : α → ℕ∞}
     obtain ⟨s, hs, he⟩ := approx (n+1)
     rw [← cuts he le_rfl, ← cuts he (Nat.le_succ n)]
     exact hs.step n hn
-
-theorem lawful_iSup {ι : Type*} [Preorder ι] [Nonempty ι] [IsDirectedOrder ι]
-    {B : Finset α} (f : ι → α → ℕ∞) (hmono : Monotone f)
-    (hl : ∀ i, p.Lawful B (f i)) : p.Lawful B (fun x => ⨆ i, f i x) := by
-  apply lawful_of_finite_caps
-  intro m
-  obtain ⟨i, hi⟩ := finite_cap_attained f hmono B m
-  exact ⟨f i, hl i, hi i le_rfl⟩
 
 end VCSimpler.Tables

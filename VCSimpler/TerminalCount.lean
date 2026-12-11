@@ -1,7 +1,7 @@
 module
 
 public import VCSimpler.Determining
-public import VCSimpler.ConcreteSpectrum
+public import VCSimpler.KnightDepth
 
 /-! # Countable terminal fibers from the two terminal alternatives -/
 

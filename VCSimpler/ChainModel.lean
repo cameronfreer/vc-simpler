@@ -46,10 +46,6 @@ theorem label_at (i : ℕ) (x : Fin (T.node i).size) : T.label x.val = (T.stageC
 
 theorem visible (x : ℕ) : (T.label x).project ξ = T.label x := (T.stageChart _).visible _
 
-theorem chart_diagram (i : ℕ) :
-    @ExactDiagram ℕ T.structureOn _ (T.stageChart i).base Fin.val :=
-  ⟨Fin.val_injective, fun _ a f => T.names_at i a f⟩
-
 theorem covers : @SentenceInf.Realize chartLanguage ℕ Coding.covers ℕ T.structureOn := by
   let := T.structureOn
   apply realize_covers.mpr

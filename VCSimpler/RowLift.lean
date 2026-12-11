@@ -46,7 +46,7 @@ theorem lift_on_minimal (h : p.Legal) {V B : Finset α} (hv : p.closed V)
     · exact ⟨fun _ => ↑(p.grade B), Or.inr (fun _ _ => rfl), fun x hx => by
         rw [← hg]; exact (uniform x hx).symm⟩
   obtain ⟨e, he, hcap⟩ := hex
-  obtain ⟨v, hl, hroot, _, hs, _⟩ := lift_block h hv hr he hcap
+  obtain ⟨v, hl, hroot, hs⟩ := lift_block h hv hr he hcap
   exact ⟨v, hl, hroot, hs⟩
 
 /-- A finite bound on the prescribed offsets also bounds a lift across a

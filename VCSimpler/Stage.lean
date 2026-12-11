@@ -105,5 +105,13 @@ theorem top_after_projection (C : Chart α ξ) {η} (hη : η ≤ ξ) :
   · simp [Stamp.project, Stamp.Present]
   · simp [Stamp.project, Stamp.Present]
 
+theorem ext_tables_label {ξ : Ordinal.{0}} {C D : Chart α ξ}
+    (ht : C.tables = D.tables) (hl : C.label = D.label) : C = D := by
+  cases C
+  cases D
+  cases ht
+  cases hl
+  rfl
+
 end Chart
 end VCSimpler

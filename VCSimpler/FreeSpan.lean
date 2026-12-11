@@ -90,11 +90,5 @@ theorem embeds_of_exact {Y : Type} [DecidableEq Y] [Fintype Y] (c : Chart Y ξ) 
     (e x) (Finset.mem_map_of_mem e hx)).symm)
   label x := ((c.image_label e x).symm).trans (h.labels (ontoCarrier e x)).symm
 
-theorem amalgamate {a : Chart A ξ} {c : Chart C ξ} {d : Chart D ξ}
-    (hc : a.Embeds c f) (hd : a.Embeds d g) :
-    ∃ G : Chart X ξ, c.Embeds G p.left ∧ d.Embeds G p.right :=
-  ⟨(p.input hc hd).amalgam, embeds_of_exact _ _ _ (p.input hc hd).exact_left,
-    embeds_of_exact _ _ _ (p.input hc hd).exact_right⟩
-
 end Placement
 end VCSimpler.Chart

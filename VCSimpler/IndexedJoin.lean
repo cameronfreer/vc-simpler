@@ -1,7 +1,6 @@
 module
 
 public import VCSimpler.FreeSpan
-public import VCSimpler.Limit
 public import VCSimpler.Successor
 public import TauCeti.SetTheory.Cardinal.AlephOne
 
