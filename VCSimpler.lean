@@ -10,3 +10,4 @@ public import VCSimpler.ConcreteSpectrum
 public import VCSimpler.TerminalCount
 public import VCSimpler.TerminalCovers
 public import VCSimpler.ProjectedJoin
+public import VCSimpler.DonorRigidity

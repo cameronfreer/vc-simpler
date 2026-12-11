@@ -19,7 +19,7 @@ theorem project_eq_some {ξ a : Ordinal.{0}} {s : Stamp} {n : ℕ+} :
   · simp [project]
   by_cases hb : b < ξ <;> simp [project, hb] <;> grind
 
-private theorem offset_at_successor {ξ : Ordinal.{0}} {s : Stamp}
+theorem offset_at_successor {ξ : Ordinal.{0}} {s : Stamp}
     (hs : project (Order.succ ξ) s = s) (h : Present ξ s) :
     s = none ∨ ∃ n : ℕ+, s = some (ξ,n) := by
   rcases s with _ | ⟨a,n⟩
