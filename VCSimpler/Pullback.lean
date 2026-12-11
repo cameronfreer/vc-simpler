@@ -30,7 +30,7 @@ def pullback : Tables β where
   simp [grade, pullback, Finset.sup_map, Function.comp_def]
 
 omit [Fintype α] [Fintype β] [DecidableEq β] in
-private theorem exists_map_of_subset {B : Finset β} {W : Finset α} (hw : W ⊆ B.map e) :
+theorem exists_map_of_subset {B : Finset β} {W : Finset α} (hw : W ⊆ B.map e) :
     ∃ R : Finset β, R.map e = W := by
   refine ⟨B.filter fun x => e x ∈ W, ?_⟩
   ext y
