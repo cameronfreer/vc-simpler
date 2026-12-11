@@ -1,0 +1,19 @@
+name = "vc-simpler"
+version = "0.1.0"
+defaultTargets = ["VCSimpler"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.37.0-rc2"
+
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "fd6b18ab4dabd8983d8c8e1adfd7fe974cef65e1"
+
+[[lean_lib]]
+name = "VCSimpler"
