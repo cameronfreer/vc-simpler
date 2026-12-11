@@ -6,4 +6,5 @@ public import VCSimpler.JoinInput
 public import VCSimpler.Pullback
 public import VCSimpler.ModelHeight
 public import VCSimpler.LateBlock
+public import VCSimpler.NamedCharts
 public import VCSimpler.HeightSpectrum
