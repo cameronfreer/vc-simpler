@@ -28,8 +28,7 @@ theorem omitted (rec : Receiver ξ l) {A : Context ξ l} {D : Chart (Fin (A.size
     (miss : ¬ ∃ ys : Fin 1 → M, Occurs l D (Fin.append A.point ys)) : A.ForcesLow D.topGrade := by
   intro C ac full nm
   let f : Fin A.size ↪ Fin C.size := ⟨inclusion ac,(chart_fits rec.1 ac).1⟩
-  have emb : A.chart.Embeds C.chart f := (chart_fits rec.1 ac).embeds_of_labels
-    (fun i => (label_inclusion ac i).symm)
+  have emb := chart_embeds rec.1 ac
   have map : indices C.point (Set.range A.point) = carrier f := by
     rw [indices_inclusion rec.1 ac,carrier,Finset.map_eq_image]; rfl
   by_contra! high
@@ -54,10 +53,8 @@ theorem fixed_grade (law : Lawful ξ l) {A B : Context ξ l} (ab : A ≤ B) (h :
     A.topGrade = B.topGrade := by
   unfold Fixed at h
   rw [indices_inclusion law ab] at h
-  have fits := chart_fits law ab
-  unfold topGrade
-  rw [← fits.grade,top_trace]
-  exact (B.chart.legal.minimal ((fits.2.1 _).mp A.chart.tables.univ_closed) h).1
+  apply (chart_embeds law ab).fixed_grade
+  simpa only [Chart.Fixed,carrier,Finset.map_eq_image] using! h
 
 /-- One missed point forces equality of entire capped rows. At equal grades
 it also forces minimality, so the finite and infinite cases share this step. -/
@@ -73,8 +70,8 @@ theorem ForcesLow.coherence (law : Lawful ξ l) {A C B : Context ξ l} {j}
     refine ⟨iff_of_true m grade,fun i hi => ?_⟩
     unfold Fixed at m
     rw [indices_inclusion law cb] at m
-    have eq := (B.chart.legal.minimal cl m).2 _ (top_trace cb ▸ Finset.mem_image_of_mem _ hi)
-    rw [← point_inclusion cb i,B.local_point law,eq,← top_trace,← fits.2.2.2 _ _ hi]
+    have eq := (B.chart.legal.minimal cl m).2 _ (top_trace law cb ▸ Finset.mem_image_of_mem _ hi)
+    rw [← point_inclusion cb i,B.local_point law,eq,← top_trace law,← fits.2.2.2 _ _ hi]
     exact min_eq_left (ENat.natCast_le_natCast.mpr (C.chart.tables.row_le_grade hi))
   have nm : ¬ B.Fixed A := by
     intro h
@@ -92,9 +89,9 @@ theorem ForcesLow.coherence (law : Lawful ξ l) {A C B : Context ξ l} {j}
   unfold Fixed at m
   rw [indices_inclusion law cb] at m
   have grade := fits.grade (finalTop C.chart.label)
-  rw [top_trace] at grade
+  rw [top_trace law] at grade
   have row := B.chart.legal.nonminimal cl m (grade.trans eq) _
-    (top_trace cb ▸ Finset.mem_image_of_mem _ hi)
+    (top_trace law cb ▸ Finset.mem_image_of_mem _ hi)
   rw [← point_inclusion cb i,B.local_point law,row] at low
   exact low.not_ge (ENat.natCast_le_natCast.mpr (large.trans_eq eq))
 

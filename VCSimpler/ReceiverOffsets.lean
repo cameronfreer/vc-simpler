@@ -43,8 +43,7 @@ noncomputable def gradeBound (ξ : Ordinal.{0}) (l : M → Stamp) : ℕ∞ :=
 
 theorem restrict_offset (law : Lawful ξ l) {C D : Context ξ l} (h : C ≤ D) :
     C.chart.tables.Lawful (finalTop C.chart.label) (D.localOffset ∘ C.point) := by
-  have emb := (chart_fits law h).embeds_of_labels (fun i => (label_inclusion h i).symm)
-  apply Tables.lawful_congr _ emb.restrict_top_row
+  apply Tables.lawful_congr _ (chart_embeds law h).restrict_top_row
   intro i _
   rw [Function.comp_apply, ← point_inclusion h i, D.local_point law]
   rfl

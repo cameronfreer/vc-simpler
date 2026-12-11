@@ -20,11 +20,8 @@ theorem Embeds.grade_map {c : Chart C ξ} {d : Chart X ξ} {e : C ↪ X}
 theorem Embeds.trace_start {c : Chart C ξ} {d : Chart X ξ} {e : C ↪ X}
     (h : c.Embeds d e) (β) :
     startingMask d.label β ∩ carrier e = (startingMask c.label β).map e := by
-  ext x
-  simp only [carrier,Finset.mem_inter,Finset.mem_map,Finset.mem_univ,true_and,mem_startingMask]
-  constructor
-  · rintro ⟨hx,i,rfl⟩; exact ⟨i,h.label i ▸ hx,rfl⟩
-  · rintro ⟨i,hi,rfl⟩; exact ⟨h.label i ▸ hi,i,rfl⟩
+  rw [show c.label = d.label ∘ e from funext h.label,start_map]
+  rfl
 
 omit [Fintype X] in
 theorem piece_grade_trace (c : Chart C ξ) (e : C ↪ X) {S B}
