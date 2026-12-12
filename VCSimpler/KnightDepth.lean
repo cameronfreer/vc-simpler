@@ -51,14 +51,11 @@ theorem thin_of_countable_fibers (terminal : ∀ β < ω₁, (height ⁻¹' {β}
     · simp [obs, hc, hd] at he
     · simp [obs, hc, hd] at he
     · exact high_matches α c d (le_of_not_gt hc) (le_of_not_gt hd)
-  let qmap (i : range obs) := Quotient.mk ((bfEquivSetoid chartLanguage ℕ α).comap Subtype.val)
-    i.property.choose
-  apply Function.Surjective.countable (f := qmap)
-  intro q
-  induction q using Quotient.inductionOn with
-  | _ c =>
-    let i : range obs := ⟨obs c, c, rfl⟩
-    exact ⟨i, Quotient.sound (same _ _ i.property.choose_spec)⟩
+  let R := (bfEquivSetoid chartLanguage ℕ α).comap (Subtype.val (p := (· ∈ modelsOf sentence)))
+  apply Function.Injective.countable (f := fun q : Quotient R => obs q.out)
+  intro q r eq
+  exact (Quotient.out_eq q).symm.trans ((Quotient.sound (same _ _ eq) : (⟦q.out⟧ : Quotient R) = ⟦r.out⟧).trans
+    (Quotient.out_eq r))
 
 end VCSimpler.Reading
 

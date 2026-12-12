@@ -2,7 +2,8 @@ module
 
 public import VCSimpler.CanonicalReceiver
 public import VCSimpler.FitDonor
-public import VCSimpler.TerminalCount
+public import VCSimpler.KnightDepth
+public import VCSimpler.Determining
 
 /-! # Every terminal receiver has a determining root or is generic within its grade bound -/
 
@@ -108,6 +109,12 @@ theorem terminal_exact (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.suc
   refine ⟨_,.inr (fun _ _ => rfl),fun i hi => (min_eq_right ?_).symm⟩
   exact high i (mem_finalTop.mpr ((hd.label i).trans (mem_finalTop.mp hi)))
 
+abbrev Key (ξ : Ordinal.{0}) := (Σ n : ℕ, Chart (Fin n) ξ) ⊕ ℕ∞
+
+def HasKey {M : Type*} [chartLanguage.Structure M] {ξ : Ordinal.{0}} (l : M → Stamp) : Key ξ → Prop
+  | .inl ⟨_,C⟩ => ∃ xs, Occurs l C xs ∧ Determines l (Set.range xs) ξ
+  | .inr K => ExactAbove l ∅ (boundedClass ξ K)
+
 theorem terminal_key (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.succ ξ)) :
     ∃ s : Key ξ, HasKey l s := by
   classical
@@ -116,8 +123,5 @@ theorem terminal_key (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.succ 
     exact ⟨.inl ⟨C.size,C.chart⟩,C.point,C.occurs,det⟩
   push Not at seed
   exact ⟨.inr (gradeBound ξ l),terminal_exact rec terminal seed⟩
-
-theorem terminal_alternative (ξ : Ordinal.{0}) : TerminalAlternative ξ :=
-  fun c _ rec terminal => @terminal_key ℕ c.val.toStructure ξ _ rec terminal
 
 end VCSimpler.Reading
