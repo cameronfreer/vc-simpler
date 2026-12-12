@@ -24,17 +24,11 @@ theorem supporting_cover (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.s
     ∃ C ≥ A, j ≤ C.topGrade ∧
       ¬ C.chart.tables.MinimalOver (finalTop C.chart.label) (indices C.point (Set.range A.point)) ∧
       ∀ i ∈ finalTop A.chart.label, ↑j ≤ C.localOffset (A.point i) := by
-  let := directed rec.1
   cases bound : gradeBound ξ l using ENat.recTopCoe with
   | top =>
     -- No finite limiting offset is possible. Realize the cutoff j simultaneously.
-    have := nonempty_context rec.1
-    obtain ⟨F,cap⟩ := Tables.finite_cap_attained (fun S i => S.localOffset (A.point i))
-      (fun _ _ le i => offset_mono rec.1 le (A.point i)) (finalTop A.chart.label) j
-    obtain ⟨Z,hz⟩ := iSup_eq_top.mp bound (↑(max j A.topGrade)) (ENat.natCast_lt_top _)
-    obtain ⟨B,ab,fb⟩ := exists_ge_ge A F
-    obtain ⟨C,bc,zc⟩ := exists_ge_ge B Z
-    have high := (ENat.natCast_lt_natCast.mp hz).trans_le (grade_mono rec.1 zc)
+    obtain ⟨B,ab,cap⟩ := A.approximate rec.1 j
+    obtain ⟨C,bc,high⟩ := B.higher rec.1 bound (max j A.topGrade)
     refine ⟨C,ab.trans bc,(le_max_left ..).trans high.le,?_,fun i hi => ?_⟩
     · rw [indices_inclusion rec.1 (ab.trans bc)]
       intro m
@@ -45,7 +39,7 @@ theorem supporting_cover (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.s
         by_contra finite
         exact terminal ⟨_,canonical_receives rec bound ((A.occurs.2 i).trans (mem_finalTop.mp hi)) finite⟩
       exact (le_min (lim ▸ le_top : ↑j ≤ limiting ξ l (A.point i)) le_rfl).trans
-        ((cap C (fb.trans bc) i hi).ge.trans (min_le_left ..))
+        ((cap C bc i hi).ge.trans (min_le_left ..))
   | coe K =>
     -- A nonminimal step at maximum grade forces the uniform row on the entire trace.
     obtain ⟨B,ab,hb⟩ := exists_full_grade rec.1 A bound

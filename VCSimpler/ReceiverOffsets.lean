@@ -48,18 +48,32 @@ theorem restrict_offset (law : Lawful ξ l) {C D : Context ξ l} (h : C ≤ D) :
   rw [Function.comp_apply, ← point_inclusion h i, D.local_point law]
   rfl
 
-theorem limiting_lawful (law : Lawful ξ l) (C : Context ξ l) :
-    C.chart.tables.Lawful (finalTop C.chart.label) (limiting ξ l ∘ C.point) := by
-  classical
+/-- Every finite observation of the least block is already attained on
+some cover of the given chart and persists on all larger covers. -/
+theorem approximate (law : Lawful ξ l) (C : Context ξ l) (m : ℕ) :
+    ∃ D ≥ C, ∀ E ≥ D, ∀ i ∈ finalTop C.chart.label,
+      min (E.localOffset (C.point i)) (m : ℕ∞) = min (limiting ξ l (C.point i)) m := by
   let := directed law
   have := nonempty_context law
-  apply Tables.lawful_of_finite_caps
-  intro m
   obtain ⟨D,hD⟩ := Tables.finite_cap_attained
     (fun S (i : Fin C.size) => S.localOffset (C.point i))
     (fun _ _ le j => offset_mono law le (C.point j)) (finalTop C.chart.label) m
   obtain ⟨E,hc,hd⟩ := exists_ge_ge C D
-  exact ⟨_,restrict_offset law hc,hD E hd⟩
+  exact ⟨E,hc,fun _ le => hD _ (hd.trans le)⟩
+
+theorem limiting_lawful (law : Lawful ξ l) (C : Context ξ l) :
+    C.chart.tables.Lawful (finalTop C.chart.label) (limiting ξ l ∘ C.point) := by
+  apply Tables.lawful_of_finite_caps
+  intro m
+  obtain ⟨D,cd,cap⟩ := C.approximate law m
+  exact ⟨_,restrict_offset law cd,cap D le_rfl⟩
+
+theorem higher (law : Lawful ξ l) (bound : gradeBound ξ l = ⊤) (A : Context ξ l) (n : ℕ) :
+    ∃ B ≥ A, n < B.topGrade := by
+  let := directed law
+  obtain ⟨Z,hz⟩ := iSup_eq_top.mp bound (n : ℕ∞) (ENat.natCast_lt_top _)
+  obtain ⟨B,ab,zb⟩ := exists_ge_ge A Z
+  exact ⟨B,ab,(ENat.natCast_lt_natCast.mp hz).trans_le (grade_mono law zb)⟩
 
 end Context
 
