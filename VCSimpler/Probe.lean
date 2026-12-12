@@ -35,6 +35,24 @@ theorem row_le_offset {X : Type} [DecidableEq X] [Fintype X] {p : Tables X}
 def Probe (l : M → Stamp) (x : M) (n : ℕ) :=
   ∃ (y : M) (P : BaseChart 2), l y = none ∧ Names P ![x,y] ∧ n ≤ P.val.row Finset.univ 0
 
+/-- A uniform top pair of grade at least n witnesses the probe. -/
+theorem probe_of_pair {x : M} {n} {P : Chart (Fin 2) ξ}
+    (top : P.label 0 = none) (other : P.label 1 = none) (ge : n ≤ P.topGrade) (flat : P.Flat)
+    (o : ∃ ys : Fin 1 → M, Occurs l P (Fin.append (fun _ : Fin 1 => x) ys)) : Probe l x n := by
+  obtain ⟨ys,name,stamps⟩ := o
+  have all : finalTop P.label = Finset.univ := by
+    apply Finset.eq_univ_of_forall
+    intro i
+    fin_cases i
+    · exact mem_finalTop.mpr top
+    · exact mem_finalTop.mpr other
+  have row := flat 0 (mem_finalTop.mpr top)
+  rw [all] at row
+  have tuple : Fin.append (fun _ : Fin 1 => x) ys = ![x,ys 0] := by
+    funext i; fin_cases i <;> rfl
+  rw [tuple] at name stamps
+  exact ⟨ys 0,P.base,(stamps 1).trans other,name,ge.trans_eq row.symm⟩
+
 theorem probe_iff (u : Receiver (Order.succ ξ) l) {x : M} (hx : (l x).Present ξ) (n : ℕ) :
     Probe (fun z => (l z).project ξ) x n ↔ (n : ℕ∞) ≤ (l x).offset ξ := by
   constructor
@@ -72,19 +90,7 @@ theorem probe_iff (u : Receiver (Order.succ ξ) l) {x : M} (hx : (l x).Present �
     refine ⟨_,Or.inr (fun _ _ => rfl),fun i _ => (min_eq_right ?_).symm⟩
     change (P.topGrade : ℕ∞) ≤ (l x).offset ξ
     rwa [grade,eq]
-  obtain ⟨ys,name,stamps⟩ := (occurs_iff_cap u (D := P) h.fits oc.1 root).mpr cap
-  have all : finalTop P.label = Finset.univ := by
-    apply Finset.eq_univ_of_forall
-    intro i
-    fin_cases i
-    · exact mem_finalTop.mpr ((root 0).symm.trans (Stamp.project_eq_none.mpr hx))
-    · exact mem_finalTop.mpr lab
-  have row := flat 0 (all ▸ Finset.mem_univ 0)
-  rw [all,grade] at row
-  have tuple : Fin.append (fun _ : Fin 1 => x) ys = ![x,ys 0] := by
-    funext i
-    fin_cases i <;> rfl
-  rw [tuple] at name stamps
-  exact ⟨ys 0,P.base,(stamps 1).trans lab,name,(le_max_right ..).trans_eq row.symm⟩
+  exact probe_of_pair ((root 0).symm.trans (Stamp.project_eq_none.mpr hx)) lab
+    ((le_max_right ..).trans_eq grade.symm) flat ((occurs_iff_cap u (D := P) h.fits oc.1 root).mpr cap)
 
 end VCSimpler.Reading
