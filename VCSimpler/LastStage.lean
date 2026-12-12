@@ -1,6 +1,5 @@
 module
 
-public import VCSimpler.Exactness
 public import VCSimpler.SuccessorTest
 public import VCSimpler.ReceivingLimit
 public import TauCeti.SetTheory.Cardinal.AlephOne

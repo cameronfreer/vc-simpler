@@ -1,6 +1,7 @@
 module
 
 public import VCSimpler.TerminalTag
+public import VCSimpler.Exactness
 public import TauCeti.ModelTheory.Scott.Rank
 
 /-! # Terminal receivers stabilize and successor stages split singleton types -/

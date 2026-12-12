@@ -6,7 +6,7 @@ public import VCSimpler.LimitStamps
 
 public import TauCeti.ModelTheory.BackAndForth.Equivalence
 
-/-! # Exact Knight depth and uniqueness on a fixed carrier -/
+/-! # The converse Knight implication on named closed tuples -/
 
 @[expose] public section
 
@@ -68,29 +68,6 @@ theorem stamps_of_depth (α : Ordinal.{0}) (u : Receiver α l) (v : Receiver α 
     have t : (k (b i)).project j = k (b i) := by simpa using hj false
     exact s.symm.trans ((ih j j.property (receiver_project u j.property.le)
       (receiver_project v j.property.le) (h.mono j.property.le) i).trans t)
-
-theorem Match.depth (α : Ordinal.{0}) {l : M → Stamp} {k : N → Stamp}
-    {n} {a : Fin n → M} {b : Fin n → N}
-    (u : Receiver α l) (v : Receiver α k) (h : Match l k a b) :
-    BFEquiv (L := chartLanguage) α n a b := by
-  induction α using Ordinal.limitRecOn generalizing n l k with
-  | zero => exact BFEquiv.zero.mpr (h.atomic u.1 v.1)
-  | add_one α ih =>
-    have u' := receiver_project u (Order.le_succ α)
-    have v' := receiver_project v (Order.le_succ α)
-    apply (BFEquiv.add_one α a b).mpr
-    refine ⟨ih u' v' (h.project _),?_,?_⟩
-    · intro x
-      obtain ⟨y,hm⟩ := h.extend u v x
-      exact ⟨y,ih u' v' hm⟩
-    · intro y
-      obtain ⟨x,hm⟩ := h.symm.extend v u y
-      exact ⟨x,ih u' v' hm.symm⟩
-  | limit α hl ih =>
-    apply (BFEquiv.limit hl a b).mpr
-    intro β hb
-    have le := hb.le
-    exact ih β hb (receiver_project u le) (receiver_project v le) (h.project _)
 
 /-- On a closed tuple the depth test is precisely the labeled chart test. -/
 theorem depth_iff {α : Ordinal.{0}} (u : Receiver α l) (v : Receiver α k)
