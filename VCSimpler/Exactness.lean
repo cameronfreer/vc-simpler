@@ -69,10 +69,6 @@ theorem stamps_of_depth (α : Ordinal.{0}) (u : Receiver α l) (v : Receiver α 
     exact s.symm.trans ((ih j j.property (receiver_project u j.property.le)
       (receiver_project v j.property.le) (h.mono j.property.le) i).trans t)
 
-theorem receiver_unique {ξ : Ordinal.{0}} {r : M → Stamp}
-    (u : Receiver ξ l) (v : Receiver ξ r) : l = r :=
-  funext fun x => stamps_of_depth ξ u v (BFEquiv.refl ξ (fun _ : Fin 1 => x)) 0
-
 theorem Match.depth (α : Ordinal.{0}) {l : M → Stamp} {k : N → Stamp}
     {n} {a : Fin n → M} {b : Fin n → N}
     (u : Receiver α l) (v : Receiver α k) (h : Match l k a b) :

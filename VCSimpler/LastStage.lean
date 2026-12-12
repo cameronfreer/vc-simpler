@@ -1,6 +1,7 @@
 module
 
 public import VCSimpler.Exactness
+public import VCSimpler.SuccessorTest
 public import VCSimpler.ReceivingLimit
 public import TauCeti.SetTheory.Cardinal.AlephOne
 
@@ -19,6 +20,36 @@ def Reaches (M : Type*) [chartLanguage.Structure M] (ξ : Ordinal.{0}) := ∃ l 
 theorem Reaches.below {ξ η} (h : Reaches M ξ) (he : η ≤ ξ) : Reaches M η := by
   obtain ⟨l,hl⟩ := h
   exact ⟨_,receiver_project hl he⟩
+
+/-- The hierarchy advances exactly when the finite values of the least
+block on the remaining points are unbounded. In fact it then realizes
+every positive integer. -/
+theorem reaches_succ_iff {ξ} {l : M → Stamp} (u : Receiver ξ l) :
+    Reaches M (Order.succ ξ) ↔
+      ∀ n : ℕ, ∃ x, l x = none ∧ ↑n < Context.limiting ξ l x ∧ Context.limiting ξ l x < ⊤ := by
+  constructor
+  · rintro ⟨q,v⟩ n
+    have proj := congrFun (receiver_unique (receiver_project v (Order.le_succ ξ)) u)
+    obtain ⟨x,hx⟩ := successor_departs v ⟨n+1,Nat.succ_pos n⟩
+    have old : l x = none := (proj x).symm.trans (Stamp.project_eq_none.mpr (by rw [hx]; exact le_rfl))
+    refine ⟨x,old,?_⟩
+    rw [← successor_offset v proj old,hx]
+    simpa [Stamp.offset] using ENat.natCast_lt_natCast.mpr (Nat.lt_succ_self n)
+  · intro high
+    have bound : Context.gradeBound ξ l = ⊤ := by
+      cases eq : Context.gradeBound ξ l using ENat.recTopCoe with
+      | top => rfl
+      | coe k =>
+        obtain ⟨x,hx,lt,_⟩ := high k
+        apply (lt.not_ge (iSup_le fun C => ?_)).elim
+        by_cases h : x ∈ Set.range C.point
+        · obtain ⟨i,rfl⟩ := h
+          rw [C.local_point u.1]
+          exact (ENat.natCast_le_natCast.mpr (C.chart.tables.row_le_grade
+            (mem_finalTop.mpr ((C.occurs.2 i).symm.trans hx)))).trans (C.grade_le_bound.trans_eq eq)
+        · simp [Context.localOffset,h]
+    obtain ⟨_,top,_,finite⟩ := high 0
+    exact ⟨_,canonical_receives u bound top finite.ne⟩
 
 theorem Reaches.limit {δ} (hd : Order.IsSuccLimit δ) (h : ∀ η < δ, Reaches M η) : Reaches M δ := by
   let tower (i : Set.Iio δ) := (h i i.property).choose
