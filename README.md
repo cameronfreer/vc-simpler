@@ -105,12 +105,15 @@ rank ω₁. Every other code, including infinity, gives internal rank ω₁ + 1.
 2. At stabilization, transfer an unrooted occurrence to any requested
    copy of its root. This proves genericity. Conversely at a nonzero
    limit, name a cover after the finitely many relevant stamps are visible.
-   Intersect the returned cover with the original one to obtain a match.
+   Intersect the returned cover with the chosen target cover to obtain a
+   match. This works between distinct models and for arbitrary tuples.
+   `depth_iff_match_at_limit` is exact at every nonzero limit.
    [StableGeneric](VCSimpler/StableGeneric.lean) gives `rank_at_limit`.
    [Survivors](VCSimpler/Survivors.lean) gives `internal_iff_no_top`.
 3. [RankBridge](VCSimpler/RankBridge.lean) and
    [ScottClasses](VCSimpler/ScottClasses.lean) compare rank and reachability
-   at any cut closed under addition of ω. A successor splits a type because
+   at any cut closed under addition of ω. At a nonzero limit of this kind,
+   `rank_eq_cut_iff` tests rank by existence of a generic lift. A successor splits a type because
    a point departing at one cannot realize an incident weight of two.
 4. [UncountableTower](VCSimpler/UncountableTower.lean) builds witnesses on
    a copy of ω₁ for **every** bound. Genericity and the level comparison
@@ -148,11 +151,11 @@ process count and spectrum count overlap.
 | Local source lines | v157 (`87f3b21`) | v163 |
 | --- | ---: | ---: |
 | Spectrum alone | 3,975 | 3,971 |
-| Process count alone | 4,585 | 4,559 |
-| Spectrum and all three Scott counts | 5,105 | 5,067 |
-| Same plus stopping tests | 5,204 | 5,166 |
-| Same plus rooted one-point criterion and level comparison | — | 5,214 |
-| Entire library including imports, comments and blanks | 7,492 | 7,735 |
+| Process count alone | 4,585 | 4,563 |
+| Spectrum and all three Scott counts | 5,105 | 5,071 |
+| Same plus stopping tests | 5,204 | 5,170 |
+| Same plus rooted one-point criterion and cut comparisons | — | 5,241 |
+| Entire library including imports, comments and blanks | 7,492 | 7,763 |
 
 To compare the shared targets with exactly the parent counter, run
 `git show 87f3b21:scripts/ProofSize.lean | lake env lean --stdin` in each

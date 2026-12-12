@@ -35,6 +35,10 @@ open Lean
 #print axioms VCSimpler.Scott.processEquiv
 #print axioms VCSimpler.Scott.internal_iff_code_zero
 
+#print axioms VCSimpler.Reading.depth_iff_match_at_limit
+#print axioms VCSimpler.Reading.levelLE_below
+#print axioms VCSimpler.Scott.rank_eq_cut_iff
+
 run_cmd do
   let e ← getEnv
   let mut seen : NameSet := {}
@@ -45,8 +49,10 @@ run_cmd do
     ``VCSimpler.Reading.peak_iff_stamp]
   let groups := [("Scott counts", scott), ("stopping tests", tests)]
   let rest := if (← IO.getEnv "PAIRS_FIRST") == some "1" then groups.reverse else groups
-  let more := [("rooted occurrence and level comparison",
-      [``VCSimpler.Reading.Receiver.occurs_one_iff, ``VCSimpler.Reading.levelLE_iff])]
+  let more := [("rooted occurrence and cut comparisons",
+      [``VCSimpler.Reading.Receiver.occurs_one_iff, ``VCSimpler.Reading.levelLE_iff,
+       ``VCSimpler.Reading.depth_iff_match_at_limit, ``VCSimpler.Reading.levelLE_below,
+       ``VCSimpler.Scott.rank_eq_cut_iff])]
   let main := ("spectrum", [``VCSimpler.finite_profile_spectrum]) :: rest ++ more
   let tasks := if (← IO.getEnv "PROCESS_FIRST") == some "1"
     then ("process count", [``VCSimpler.Scott.process_count]) :: main else main

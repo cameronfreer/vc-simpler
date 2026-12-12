@@ -14,7 +14,7 @@ open TauCeti Ordinal Set Coding
 
 variable {M : Type*} [chartLanguage.Structure M] {ξ : Ordinal.{0}} {l : M → Stamp}
 
-theorem extend_cover {m n : ℕ} {a b : Fin n → M}
+theorem extend_cover {N : Type*} [chartLanguage.Structure N] {m n : ℕ} {a : Fin n → M} {b : Fin n → N}
     (h : BFEquiv (L := chartLanguage) (ξ + m) n a b)
     (xs : Fin m → M) (f : Fin n → Fin m) (eq : xs ∘ f = a) :
     ∃ ys, BFEquiv (L := chartLanguage) ξ m xs ys ∧ ys ∘ f = b := by
