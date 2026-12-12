@@ -15,9 +15,8 @@ omit [Fintype X] in
 theorem Piece.row_le_offset (C : Piece X) {B : Finset X} {r : X → ℕ∞}
     (hr : C.lawful B r) {x} (hx : x ∈ B) : (C.row B x : ℕ∞) ≤ r x := by
   by_cases hs : x ∈ C.points
-  · rcases (C.lawful_iff.mp hr).1 with hl | hu
-    · exact (hl x hx hs).ge.trans (min_le_left ..)
-    · exact (ENat.natCast_le_natCast.mpr (C.row_le B hx)).trans ((hu x hx hs).ge.trans (min_le_left ..))
+  · rw [C.row_on B ⟨x,hs⟩]
+    exact Tables.Lawful.row_le hr (i := ⟨x,hs⟩) (C.mem_cut.mpr hx)
   · simp [Piece.row, hs]
 
 namespace BinaryJoin

@@ -25,12 +25,6 @@ theorem singleton_occurs (law : Lawful ξ l) (x : M) :
   exact ⟨D.restrict e cl,eq ▸ ((diag.2 _ _ f).mpr (D.restrict_embeds e cl).fits),
     fun i => congrArg l (congrFun eq i).symm⟩
 
-theorem row_le_offset {X : Type} [DecidableEq X] [Fintype X] {p : Tables X}
-    {B : Finset X} {r : X → ℕ∞} (hr : p.Lawful B r) {i} (hi : i ∈ B) : ↑(p.row B i) ≤ r i := by
-  rcases hr.cap with h | h
-  · exact (h i hi).ge.trans (min_le_left ..)
-  · exact (ENat.natCast_le_natCast.mpr (p.row_le_grade hi)).trans ((h i hi).ge.trans (min_le_left ..))
-
 /-- The row at the first coordinate is the only numerical datum needed by the test. -/
 def Probe (l : M → Stamp) (x : M) (n : ℕ) :=
   ∃ (y : M) (P : BaseChart 2), l y = none ∧ Names P ![x,y] ∧ n ≤ P.val.row Finset.univ 0
@@ -66,7 +60,7 @@ theorem probe_iff (u : Receiver (Order.succ ξ) l) {x : M} (hx : (l x).Present �
       · exact Stamp.project_eq_none.mp hy
     have law := u.1.blocks P _ hP ξ (Order.lt_succ ξ)
     rw [start] at law
-    exact (ENat.natCast_le_natCast.mpr ge).trans (row_le_offset law (Finset.mem_univ 0))
+    exact (ENat.natCast_le_natCast.mpr ge).trans (law.row_le (Finset.mem_univ 0))
   intro ge
   obtain ⟨C,oc⟩ := singleton_occurs u.1 x
   have eq : l x = C.label 0 := oc.2 0
@@ -79,7 +73,7 @@ theorem probe_iff (u : Receiver (Order.succ ξ) l) {x : M} (hx : (l x).Present �
     change ((max (C.atGrade ξ) n : ℕ) : ℕ∞) ≤ _
     rcases le_total (C.atGrade ξ) n with le | le
     · rw [max_eq_right le,← eq]; exact ge
-    · rw [max_eq_left le,g0]; exact row_le_offset (C.blocks ξ (Order.lt_succ ξ)) h0
+    · rw [max_eq_left le,g0]; exact (C.blocks ξ (Order.lt_succ ξ)).row_le h0
   let A := C.project ξ (Order.le_succ ξ)
   have large : A.topGrade ≤ d.val := by
     unfold topGrade A; rw [C.top_after_projection]; exact le_max_left ..

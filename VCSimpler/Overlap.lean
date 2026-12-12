@@ -30,20 +30,9 @@ theorem lawful_iff (C : Piece X) {r : X → ℕ∞} :
        (∀ x ∈ B, x ∈ C.points → min (r x) (C.grade B : ℕ∞) = C.grade B)) ∧
       C.thin (threshold B r (C.grade B)) B ∧
       ∀ n : ℕ, C.grade B ≤ n → C.thin (threshold B r (n+1 : ℕ)) (threshold B r n) := by
-  simp only [thin, cut_threshold]
-  constructor
-  · intro h
-    refine ⟨?_, h.start, h.step⟩
-    rcases h.cap with hl | hu
-    · exact Or.inl fun x hx hs => (hl ⟨x,hs⟩ (C.mem_cut.mpr hx)).trans
-        (congrArg Nat.cast (C.row_on B ⟨x,hs⟩).symm)
-    · exact Or.inr fun x hx hs => hu ⟨x,hs⟩ (C.mem_cut.mpr hx)
-  · rintro ⟨hc, hs, hn⟩
-    refine ⟨?_, hs, hn⟩
-    rcases hc with hl | hu
-    · exact Or.inl fun x hx => (hl x (C.mem_cut.mp hx) x.property).trans
-        (congrArg Nat.cast (C.row_on B x))
-    · exact Or.inr fun x hx => hu x (C.mem_cut.mp hx) x.property
+  simp only [lawful,Tables.lawful_iff,Tables.Permitted,thin,cut_threshold,grade,
+    Function.comp_apply,← row_on,Subtype.forall,mem_cut]
+  grind
 
 structure AgreeOn (C D : Piece X) (A : Finset X) : Prop where
   left_closed : C.closed A

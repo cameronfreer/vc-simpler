@@ -49,11 +49,7 @@ theorem supporting_cover (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.s
     have full := (ENat.natCast_le_natCast.mp (allowed.trans_eq bound)).trans_eq (hb.symm.trans eq)
     refine ⟨C,ab.trans bc,full,?_,fun i hi => ?_⟩
     · intro m
-      have sub : indices C.point (Set.range A.point) ⊆ indices C.point (Set.range B.point) :=
-        fun _ h => mem_indices.mpr (ab (mem_indices.mp h))
-      exact nm fun W hw he => m _ hw (by
-        simpa only [Finset.inter_assoc,Finset.inter_eq_right.mpr sub] using
-          congrArg (· ∩ indices C.point (Set.range A.point)) he)
+      exact nm (m.mono fun _ h => mem_indices.mpr (ab (mem_indices.mp h)))
     · have fits := chart_fits rec.1 bc
       have grade := (chart_embeds rec.1 bc).grade_map (finalTop B.chart.label)
       rw [Finset.map_eq_image] at grade

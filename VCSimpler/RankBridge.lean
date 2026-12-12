@@ -27,10 +27,8 @@ theorem extend_at_limit {m n : ℕ} {a b : Fin n → M}
     simpa using this.mp (by simpa using congrFun eq i)
 
 theorem Determines.larger {U V : Set M} (h : Determines l U ξ) (sub : U ⊆ V) : Determines l V ξ := by
-  intro n D xs o incl W hw eq
-  have le : indices xs U ⊆ indices xs V := fun _ i => mem_indices.mpr (sub (mem_indices.mp i))
-  exact h _ D xs o (sub.trans incl) W hw (by
-    simpa only [Finset.inter_assoc,Finset.inter_eq_right.mpr le] using congrArg (· ∩ indices xs U) eq)
+  intro n D xs o incl
+  exact (h _ D xs o (sub.trans incl)).mono fun _ i => mem_indices.mpr (sub (mem_indices.mp i))
 
 /-- A further finite cover detects any failure of the determining property. -/
 theorem Determines.transfer {n} {a b : Fin n → M} (u : Receiver ξ l)
