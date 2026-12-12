@@ -14,17 +14,22 @@ open TauCeti Ordinal Set Coding
 
 variable {M : Type*} [chartLanguage.Structure M] {ξ : Ordinal.{0}} {l : M → Stamp}
 
-theorem extend_at_limit {m n : ℕ} {a b : Fin n → M}
-    (h : BFEquiv (L := chartLanguage) (ξ + ω) n a b)
+theorem extend_cover {m n : ℕ} {a b : Fin n → M}
+    (h : BFEquiv (L := chartLanguage) (ξ + m) n a b)
     (xs : Fin m → M) (f : Fin n → Fin m) (eq : xs ∘ f = a) :
     ∃ ys, BFEquiv (L := chartLanguage) ξ m xs ys ∧ ys ∘ f = b := by
-  have smaller := h.mono (add_le_add_right (natCast_lt_omega0 m).le ξ)
-  obtain ⟨ys,hs⟩ := BFEquiv.exists_bfEquiv_append m smaller xs
+  obtain ⟨ys,hs⟩ := BFEquiv.exists_bfEquiv_append m h xs
   refine ⟨ys,?_,funext fun i => ?_⟩
   · simpa [Function.comp_def] using hs.comp (Fin.natAdd n)
   · have same := BFEquiv.zero.mp (hs.mono bot_le)
     have := same.holds (.eq (Fin.natAdd n (f i)) (Fin.castAdd m i))
     simpa using this.mp (by simpa using congrFun eq i)
+
+theorem extend_at_limit {m n : ℕ} {a b : Fin n → M}
+    (h : BFEquiv (L := chartLanguage) (ξ + ω) n a b)
+    (xs : Fin m → M) (f : Fin n → Fin m) (eq : xs ∘ f = a) :
+    ∃ ys, BFEquiv (L := chartLanguage) ξ m xs ys ∧ ys ∘ f = b :=
+  extend_cover (h.mono (add_le_add_right (natCast_lt_omega0 m).le ξ)) xs f eq
 
 theorem Determines.larger {U V : Set M} (h : Determines l U ξ) (sub : U ⊆ V) : Determines l V ξ := by
   intro n D xs o incl

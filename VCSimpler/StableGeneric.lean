@@ -52,15 +52,15 @@ theorem match_on_part {n m} {a b : Fin n → M} {xs ys : Fin m → M}
 
 /-- Only finitely many stamps on the two chosen covers have to be visible.
 The transferred cover may have other, arbitrarily late stamps outside their intersection. -/
-theorem match_of_limit {n} {a b : Fin n → M} (u : Receiver ω₁ l)
-    (h : BFEquiv (L := chartLanguage) (ω₁ : Ordinal.{0}) n a b) : Match l l a b := by
+theorem match_at_limit (lim : Order.IsSuccLimit ξ) {n} {a b : Fin n → M} (u : Receiver ξ l)
+    (h : BFEquiv (L := chartLanguage) ξ n a b) : Match l l a b := by
   obtain ⟨C,hc⟩ := exists_cover u.1 (Sum.elim a b)
   choose f hf using fun i => hc (mem_range_self (Sum.inl i))
-  obtain ⟨α,early⟩ := Stamp.finite_visible (isSuccLimit_omega 1) (l ∘ C.point) (fun _ => u.1.visible _)
-  have small := isPrincipal_add_omega 1 α.property omega0_lt_omega_one
-  obtain ⟨ys,hy,eq⟩ := extend_at_limit (h.mono small.le) C.point f (funext hf)
+  obtain ⟨α,early⟩ := Stamp.finite_visible lim (l ∘ C.point) (fun _ => u.1.visible _)
+  have small := lim.add_natCast_lt α.property C.size
+  obtain ⟨ys,hy,eq⟩ := extend_cover (ξ := α.val) (h.mono small.le) C.point f (funext hf)
   have named := (BFEquiv.zero.mp (hy.mono bot_le)).rel_iff C.chart.base id |>.mp C.occurs.1
-  let D : Context ω₁ l := ⟨_,u.1.namedChart C.chart.base ys named,ys,named,fun _ => rfl⟩
+  let D : Context ξ l := ⟨_,u.1.namedChart C.chart.base ys named,ys,named,fun _ => rfl⟩
   refine match_on_part u.1 C.occurs named (funext hf) eq (D.inter_closed u.1 C) ?_ ?_
   · intro i
     apply mem_indices.mpr
@@ -75,6 +75,10 @@ theorem match_of_limit {n} {a b : Fin n → M} (u : Receiver ω₁ l)
       stamps_of_depth α v v hy i
     exact (early i).symm.trans (he.trans (show (l (ys i)).project α = l (ys i) by rw [← hj]; exact early j))
 
+theorem match_of_limit {n} {a b : Fin n → M} (u : Receiver ω₁ l)
+    (h : BFEquiv (L := chartLanguage) (ω₁ : Ordinal.{0}) n a b) : Match l l a b :=
+  match_at_limit (isSuccLimit_omega 1) u h
+
 theorem Match.all_of_generic {P : RequestClass ξ} (ex : ExactAbove l ∅ P)
     (law : Lawful ξ l) {n} {a b : Fin n → M} (h : Match l l a b) (α : Ordinal.{0}) :
     BFEquiv (L := chartLanguage) α n a b := by
@@ -83,11 +87,22 @@ theorem Match.all_of_generic {P : RequestClass ξ} (ex : ExactAbove l ∅ P)
   exact ((compare_exact_above law law ex ex D xs ys ⟨hx,fun _ => rfl⟩ ⟨hy,fun i => (eq i).symm⟩
     (empty_subset _) (empty_subset _)).2 α).comp f
 
-theorem stable_generic {P : RequestClass (ω₁ : Ordinal.{0})}
-    (u : Receiver ω₁ l) (ex : ExactAbove l ∅ P) :
-    SelfStabilizesCompletely (L := chartLanguage) M (ω₁ : Ordinal.{0}) := by
+theorem stable_at_limit (lim : Order.IsSuccLimit ξ) {P : RequestClass ξ}
+    (u : Receiver ξ l) (ex : ExactAbove l ∅ P) :
+    SelfStabilizesCompletely (L := chartLanguage) M ξ := by
   rw [selfStabilizesCompletely_def]
   intro n a b
-  exact ⟨fun h => (match_of_limit u h).all_of_generic ex u.1 _,fun h => h.mono le_self_add⟩
+  exact ⟨fun h => (match_at_limit lim u h).all_of_generic ex u.1 _,fun h => h.mono le_self_add⟩
+
+theorem stable_generic {P : RequestClass (ω₁ : Ordinal.{0})}
+    (u : Receiver ω₁ l) (ex : ExactAbove l ∅ P) :
+    SelfStabilizesCompletely (L := chartLanguage) M (ω₁ : Ordinal.{0}) :=
+  stable_at_limit (isSuccLimit_omega 1) u ex
+
+/-- The stage test for stabilization only needs the age and the root extension property. -/
+theorem stable_iff_generic (lim : Order.IsSuccLimit ξ) (u : Receiver ξ l) :
+    SelfStabilizesCompletely (L := chartLanguage) M ξ ↔
+      ExactAbove l ∅ (boundedClass ξ (gradeBound ξ l)) :=
+  ⟨u.generic_of_stable,stable_at_limit lim u⟩
 
 end VCSimpler.Reading
