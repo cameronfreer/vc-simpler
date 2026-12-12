@@ -59,27 +59,15 @@ theorem Reaches.limit {δ} (hd : Order.IsSuccLimit δ) (h : ∀ η < δ, Reaches
 theorem misses_countable_stage [Countable M] : ∃ ξ < ω₁, ¬ Reaches M ξ := by
   classical
   by_contra! all
-  let S := Ico 0 (ω₁ : Ordinal.{0})
-  let upper (i : S) := (all (Order.succ i.val) ((isSuccLimit_omega 1).succ_lt i.property.2)).choose
-  have recv (i : S) : Receiver (Order.succ i.val) (upper i) :=
-    (all _ ((isSuccLimit_omega 1).succ_lt i.property.2)).choose_spec
-  let pt (i : S) := (successor_departs (recv i) 1).choose
-  have stamp (i : S) : upper i (pt i) = some (i.val,1) := (successor_departs (recv i) 1).choose_spec
-  have distinct {i j : S} (lt : i < j) : pt i ≠ pt j := by
-    intro eq
-    have compatible := receiver_unique (receiver_project (recv j) (Order.succ_le_succ lt.le)) (recv i)
-    have h := congrFun compatible (pt i)
-    change (upper j (pt i)).project (Order.succ i.val) = upper i (pt i) at h
-    rw [stamp i,eq,stamp j] at h
-    exact lt.ne (Subtype.ext (congrArg Prod.fst (Option.some.inj (Stamp.eq_of_project_some h))).symm)
-  have inject : Function.Injective pt := by
-    intro i j eq
-    rcases lt_trichotomy i j with lt | he | gt
-    · exact (distinct lt eq).elim
-    · exact he
-    · exact (distinct gt eq.symm).elim
-  have := inject.countable
-  exact TauCeti.not_countable_Ico_omega_one (omega_pos 1) (countable_coe_iff.mp this)
+  obtain ⟨l,r⟩ := Reaches.limit (isSuccLimit_omega 1) all
+  have hit (i : Ico 0 (ω₁ : Ordinal.{0})) : ∃ x, l x = some (i.val,1) := by
+    obtain ⟨x,hx⟩ := successor_departs
+      (receiver_project r (Order.succ_le_of_lt i.property.2)) 1
+    exact ⟨x,Stamp.eq_of_project_some hx⟩
+  choose pt stamp using hit
+  have inj : Function.Injective pt := fun i j h => Subtype.ext
+    (congrArg Prod.fst (Option.some.inj ((stamp i).symm.trans ((congrArg l h).trans (stamp j)))))
+  exact TauCeti.not_countable_Ico_omega_one (omega_pos 1) (countable_coe_iff.mp inj.countable)
 
 theorem exists_last_stage [Countable M] (base : Reaches M 0) :
     ∃ ρ < ω₁, Reaches M ρ ∧ ¬ Reaches M (Order.succ ρ) := by
