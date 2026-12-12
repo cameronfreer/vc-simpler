@@ -3,6 +3,7 @@ import Lean
 /-!
 Run with `lake env lean scripts/ProofSize.lean` after `lake build`.
 Set PAIRS_FIRST=1 to count the stopping tests before the Scott results.
+Set PROCESS_FIRST=1 for the independent process count before the spectrum.
 Follow constants in theorem types and proofs through local modules only.
 Count each (module, line) once, including lines inside declaration ranges.
 Generated declarations without ranges still contribute their dependencies.
@@ -24,6 +25,16 @@ open Lean
 #print axioms VCSimpler.Scott.internal_count
 #print axioms VCSimpler.Scott.successor_count
 
+#print axioms VCSimpler.Reading.Receiver.age
+#print axioms VCSimpler.Reading.Receiver.occurs_one_iff
+#print axioms VCSimpler.Reading.levelLE_iff
+#print axioms VCSimpler.Reading.stable_iff_generic
+#print axioms VCSimpler.Scott.rank_ge_cut_iff
+#print axioms VCSimpler.Scott.rank_at_limit
+#print axioms VCSimpler.Scott.internal_iff_no_top
+#print axioms VCSimpler.Scott.processEquiv
+#print axioms VCSimpler.Scott.internal_iff_code_zero
+
 run_cmd do
   let e ← getEnv
   let mut seen : NameSet := {}
@@ -34,7 +45,12 @@ run_cmd do
     ``VCSimpler.Reading.peak_iff_stamp]
   let groups := [("Scott counts", scott), ("stopping tests", tests)]
   let rest := if (← IO.getEnv "PAIRS_FIRST") == some "1" then groups.reverse else groups
-  for (title, roots) in ("spectrum", [``VCSimpler.finite_profile_spectrum]) :: rest do
+  let more := [("rooted occurrence and level comparison",
+      [``VCSimpler.Reading.Receiver.occurs_one_iff, ``VCSimpler.Reading.levelLE_iff])]
+  let main := ("spectrum", [``VCSimpler.finite_profile_spectrum]) :: rest ++ more
+  let tasks := if (← IO.getEnv "PROCESS_FIRST") == some "1"
+    then ("process count", [``VCSimpler.Scott.process_count]) :: main else main
+  for (title, roots) in tasks do
     let before := lines.size
     let mut todo := roots
     while !todo.isEmpty do
