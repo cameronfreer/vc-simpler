@@ -32,9 +32,9 @@ theorem process_le (α : Ordinal.{0}) : processRank M ≤ Ordinal.lift.{u} α �
     selfStabilizesCompletely_def,← lift_add_one]
   simp only [BFEquiv.lift]
 
-theorem process_ge_iff (base : Reaches M 0) :
-    Ordinal.lift.{u} (ω₁ : Ordinal.{0}) ≤ processRank M ↔ Reaches M ω₁ := by
-  rw [reaches_iff_unstable base]
+theorem rank_ge_cut_iff {δ : Ordinal.{0}} (closed : ∀ α < δ, α + ω < δ)
+    (base : Reaches M 0) : Ordinal.lift.{u} δ ≤ processRank M ↔ Reaches M δ := by
+  rw [reaches_cut_iff closed base]
   constructor
   · intro ge α lt stable
     exact lt.not_ge (Ordinal.lift_le.mp (ge.trans ((process_le _).mpr stable)))
@@ -42,6 +42,10 @@ theorem process_ge_iff (base : Reaches M 0) :
     by_contra! lt
     obtain ⟨α,ha,eq⟩ := Ordinal.lt_lift_iff.mp lt
     exact never _ ha ((process_le _).mp eq.ge)
+
+theorem process_ge_iff (base : Reaches M 0) :
+    Ordinal.lift.{u} (ω₁ : Ordinal.{0}) ≤ processRank M ↔ Reaches M ω₁ :=
+  rank_ge_cut_iff (fun _ lt => isPrincipal_add_omega 1 lt omega0_lt_omega_one) base
 
 theorem terminal_of_process (base : Reaches M 0)
     (r : processRank M = Ordinal.lift.{u} (ω₁ : Ordinal.{0})) :

@@ -120,26 +120,19 @@ theorem successor_unstable (h : Reaches M (Order.succ ξ)) :
     (stable.bfEquiv_of_bfEquiv (β := Order.succ ξ) (matchXY.depth ξ u u)) 0
   simp [sx,sy] at eq
 
-/-- Stabilization has not occurred below the first uncountable ordinal
-precisely when the receiving tower reaches that ordinal. -/
+/-- A cut closed under addition of ω absorbs the finite covers used to
+transfer a determining root. This includes ω₁ and the computable ordinal cuts. -/
+theorem reaches_cut_iff {δ : Ordinal.{0}} (closed : ∀ α < δ, α + ω < δ)
+    (base : Reaches M 0) : Reaches M δ ↔
+      ∀ ξ < δ, ¬ SelfStabilizesCompletely (L := chartLanguage) M ξ := by
+  refine ⟨fun h _ lt => successor_unstable (h.below (Order.succ_le_of_lt lt)), fun never => ?_⟩
+  apply base.to_cut
+  rintro ξ lt ⟨l,rec⟩
+  by_contra miss
+  exact never _ (closed _ (closed _ lt)) (terminal_stable rec miss)
+
 theorem reaches_iff_unstable (base : Reaches M 0) :
-    Reaches M ω₁ ↔ ∀ ξ < (ω₁ : Ordinal.{0}), ¬ SelfStabilizesCompletely (L := chartLanguage) M ξ := by
-  constructor
-  · exact fun h _ lt => successor_unstable (h.below (Order.succ_le_of_lt lt))
-  intro never
-  suffices go : ∀ ξ ≤ ω₁, Reaches M ξ from go _ le_rfl
-  intro α
-  induction α using Ordinal.limitRecOn with
-  | zero => exact fun _ => base
-  | add_one α ih =>
-    intro le
-    have lt := Order.succ_le_iff.mp le
-    obtain ⟨l,rec⟩ := ih lt.le
-    by_contra miss
-    exact never _ (isPrincipal_add_omega 1 (isPrincipal_add_omega 1 lt omega0_lt_omega_one)
-      omega0_lt_omega_one) (terminal_stable rec miss)
-  | limit α hl ih =>
-    intro le
-    exact Reaches.limit hl (fun β lt => ih β lt (lt.le.trans le))
+    Reaches M ω₁ ↔ ∀ ξ < (ω₁ : Ordinal.{0}), ¬ SelfStabilizesCompletely (L := chartLanguage) M ξ :=
+  reaches_cut_iff (fun _ lt => isPrincipal_add_omega 1 lt omega0_lt_omega_one) base
 
 end VCSimpler.Reading
