@@ -13,16 +13,46 @@ open TauCeti Ordinal Reading UncountableModel FirstOrder.Language Chart Coding
 
 universe u
 
-/-- Each finite grade gives a model of the same sentence. -/
-structure Example (K : ℕ) where
+open Reading.Context
+
+/-- Potential isomorphism preserves every stage bound. A closed singleton
+is enough to witness a strict inequality. -/
+theorem bound_le_of_potential {M N : Type u} [chartLanguage.Structure M] [chartLanguage.Structure N]
+    {ξ : Ordinal.{0}} {l : M → Stamp} {k : N → Stamp} (r : Receiver ξ l) (s : Receiver ξ k)
+    (h : PotentialIso (L := chartLanguage) M N) : gradeBound ξ l ≤ gradeBound ξ k := by
+  apply iSup_le
+  intro C
+  by_cases zero : C.topGrade = 0
+  · simp [zero]
+  let d : ℕ+ := ⟨C.topGrade,Nat.pos_of_ne_zero zero⟩
+  obtain ⟨xs,occ⟩ := r.has_point d C.grade_le_bound
+  have bf := potentialIso_iff_bfEquiv_all.mp h (Ordinal.lift.{u} ξ + 1)
+  obtain ⟨_,forth,_⟩ := (BFEquiv.add_one _ _ _).mp bf
+  obtain ⟨y,byx⟩ := forth (xs 0)
+  have eq : Fin.snoc (Fin.elim0 : Fin 0 → M) (xs 0) = xs := by
+    funext i; fin_cases i; rfl
+  rw [eq] at byx
+  have dst := (depth_iff r s occ).mp ((BFEquiv.lift ξ _ _).mp byx)
+  exact (ENat.natCast_le_natCast.mpr (topPoint_grade ξ d).ge).trans dst.bound
+
+theorem processCode_eq {X : Model.{u}} (h : AtProcess X) {l : X.carrier → Stamp}
+    (r : Receiver first l) :
+    processCode (⟦⟨X,h⟩⟧ : Classes AtProcess) = gradeBound first l := by
+  let q : Classes AtProcess := ⟦⟨X,h⟩⟧
+  have s := ((process_ge_iff q.out.val.base).mp q.out.property.ge).choose_spec
+  have same : PotentialIso (L := chartLanguage) q.out.val.carrier X.carrier :=
+    Quotient.exact (Quotient.out_eq q)
+  exact le_antisymm (bound_le_of_potential s r same) (bound_le_of_potential r s same.symm)
+
+/-- Each bound, including infinity, has a representative on a copy of ω₁. -/
+structure Example (K : ℕ∞) where
   X : Model.{u}
   label : X.carrier → Stamp
   recv : Receiver first label
   generic : ExactAbove label ∅ (boundedClass first K)
-  bound {n} {A : Chart (Fin n) first} {xs} : Occurs label A xs → A.topGrade ≤ K
-  point (d : ℕ+) : d.val ≤ K → ∃ xs, Occurs label (topPoint first d) xs
+  grade : gradeBound first label = K
 
-theorem examples (K : ℕ) : Nonempty (Example.{u} K) := by
+theorem examples (K : ℕ∞) : Nonempty (Example.{u} K) := by
   let X := ULift.{u} first.ToType
   let e : Set.Iio first ≃ X := (Ordinal.ToType.mk (o := first)).toEquiv.trans Equiv.ulift.symm
   have : Infinite X := by
@@ -37,46 +67,39 @@ theorem examples (K : ℕ) : Nonempty (Example.{u} K) := by
       funext x
       rcases U.label x with _ | ⟨β,d⟩ <;> simp [Stamp.project]
     exact receiver_zero_iff.mp (zero ▸ base)
-  refine ⟨⟨⟨X,U.structureOn,sat⟩,U.label,U.receiver,U.generic,fun h => U.bound h,?_⟩⟩
-  intro d small
+  refine ⟨⟨⟨X,U.structureOn,sat⟩,U.label,U.receiver,U.generic,?_⟩⟩
+  change gradeBound first U.label = K
+  apply le_antisymm (iSup_le fun C => U.bound C.occurs)
+  apply ENat.forall_natCast_le_iff_le.mp
+  intro n hn
+  by_cases h : n = 0
+  · simp [h]
+  let d : ℕ+ := ⟨n,Nat.pos_of_ne_zero h⟩
+  have small : ↑(topPoint first d).topGrade ≤ K := by rw [topPoint_grade]; exact hn
   have root : Occurs U.label (Generic.uniform first 0) Fin.elim0 :=
     ⟨names_empty U.lawful,fun i => Fin.elim0 i⟩
-  have le : (topPoint first d).topGrade ≤ K := (topPoint_grade first d).trans_le small
-  obtain ⟨ys,occ⟩ := U.one _ _ (topPoint first d)
-    (Generic.empty_embeds _ (Fin.castAddEmb 1)) False.elim (ENat.natCast_le_natCast.mpr le) _ root
-  exact ⟨_,occ⟩
+  obtain ⟨_,occ⟩ := U.one _ _ (topPoint first d)
+    (Generic.empty_embeds _ (Fin.castAddEmb 1)) False.elim small _ root
+  have bound := occ.bound
+  rw [topPoint_grade] at bound
+  exact bound
 
-namespace Example
-
-variable {K J : ℕ} (s : Example.{u} K) (t : Example.{u} J)
-
-theorem rank : AtProcess s.X :=
+theorem Example.rank {K} (s : Example.{u} K) : AtProcess s.X :=
   le_antisymm ((process_le _).mpr (stable_generic s.recv s.generic))
     ((process_ge_iff s.X.base).mpr ⟨_,s.recv⟩)
 
-theorem le_of_potential (h : PotentialIso (L := chartLanguage) s.X.carrier t.X.carrier) : K ≤ J := by
-  by_cases zero : K = 0
-  · exact zero ▸ Nat.zero_le _
-  let d : ℕ+ := ⟨K,Nat.pos_of_ne_zero zero⟩
-  obtain ⟨xs,occ⟩ := s.point d le_rfl
-  have bf := (potentialIso_iff_bfEquiv_all.mp h) (Ordinal.lift.{u} first + 1)
-  obtain ⟨_,forth,_⟩ := (BFEquiv.add_one _ _ _).mp bf
-  obtain ⟨y,byx⟩ := forth (xs 0)
-  have eq : Fin.snoc (Fin.elim0 : Fin 0 → s.X.carrier) (xs 0) = xs := by
-    funext i; fin_cases i; rfl
-  rw [eq] at byx
-  have same := (BFEquiv.lift first _ _).mp byx
-  exact (topPoint_grade first d).symm.trans_le (t.bound ((depth_iff s.recv t.recv occ).mp same))
+theorem processCode_surjective : Function.Surjective processCode.{u} := by
+  intro K
+  obtain ⟨s⟩ := examples.{u} K
+  exact ⟨⟦⟨s.X,s.rank⟩⟧,(processCode_eq s.rank s.recv).trans s.grade⟩
 
-theorem distinguish (h : PotentialIso (L := chartLanguage) s.X.carrier t.X.carrier) : K = J :=
-  le_antisymm (s.le_of_potential t h) (t.le_of_potential s h.symm)
+/-- Classification of all processes of rank ω₁ by the bound at level ω₁. -/
+noncomputable def processEquiv : Classes AtProcess.{u} ≃ ℕ∞ :=
+  Equiv.ofBijective processCode ⟨processCode_injective, processCode_surjective⟩
 
-end Example
-
-theorem infinite_process : Infinite (Classes AtProcess.{u}) := by
-  let s (n : ℕ) := Classical.choice (examples.{u} n)
-  let code (n : ℕ) : Classes AtProcess.{u} := ⟦⟨(s n).X,(s n).rank⟩⟧
-  exact Infinite.of_injective code fun i j h => (s i).distinguish (s j) (Quotient.exact h)
+theorem infinite_process : Infinite (Classes AtProcess.{u}) :=
+  Infinite.of_injective (fun n : ℕ => processEquiv.symm (n : ℕ∞))
+    (fun _ _ h => ENat.natCast_inj.mp (processEquiv.symm.injective h))
 
 /-- Exactly countably many potential-isomorphism classes have process rank ω₁. -/
 theorem process_count : Cardinal.mk (Classes AtProcess.{u}) = Cardinal.aleph0 := by
