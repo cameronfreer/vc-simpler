@@ -2,7 +2,7 @@
 
 This Lean formalization develops the one-point sentence `Coding.sentence`
 and the spectrum and Scott-process arguments for draft v163. It builds
-on the v157 branch. Import 
+on the v157 branch. Import
 [`VCSimpler.Spectrum`](VCSimpler/Spectrum.lean) for the two main theorems.
 The full [`VCSimpler`](VCSimpler.lean) import adds the
 [weighted pair test](#the-hierarchy-from-weighted-pairs) and
