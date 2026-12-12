@@ -78,23 +78,21 @@ theorem map_threshold (B : Finset β) (r : α → ℕ∞) (t : ℕ∞) :
     (threshold B (r ∘ e) t).map e = threshold (B.map e) r t := by
   simp only [threshold,Finset.filter_map,Function.comp_def]
 
+/-- A block on a closed image can be checked in either indexing. -/
+theorem lawful_pullback_iff {B : Finset β} {r : α → ℕ∞} :
+    (p.pullback e hc).Lawful B (r ∘ e) ↔ p.Lawful (B.map e) r := by
+  have cuts (U V) : (p.pullback e hc).Thin U V ↔ p.Thin (U.map e) (V.map e) := Iff.rfl
+  have tests {γ : Type} [DecidableEq γ] [Fintype γ] (q : Tables γ) (S : Finset γ) (s : γ → ℕ∞) :
+      q.Lawful S s ↔ q.Permitted S (fun i => min (s i) (q.grade S : ℕ∞)) ∧
+        q.Thin (threshold S s (q.grade S)) S ∧
+        ∀ n : ℕ, q.grade S ≤ n → q.Thin (threshold S s (n+1 : ℕ)) (threshold S s n) :=
+    ⟨fun h => ⟨h.cap,h.start,h.step⟩,fun ⟨a,b,c⟩ => ⟨a,b,c⟩⟩
+  simp only [tests,Permitted,pull_grade,cuts,map_threshold,Finset.forall_mem_map]
+  rfl
+
 theorem lawful_pullback {B : Finset β} {r : α → ℕ∞} (hr : p.Lawful (B.map e) r) :
-    (p.pullback e hc).Lawful B (r ∘ e) := by
-  constructor
-  · rw [pull_grade]
-    rcases hr.cap with hl | hu
-    · exact Or.inl fun x hx => hl _ (Finset.mem_map_of_mem _ hx)
-    · exact Or.inr fun x hx => by
-        change min (r (e x)) _ = ((p.pullback e hc).grade B : ℕ∞)
-        rw [pull_grade]
-        exact hu _ (Finset.mem_map_of_mem e hx)
-  · change p.Thin ((threshold B (r ∘ e) _).map e) _
-    rw [pull_grade, map_threshold]
-    exact hr.start
-  · intro n hn
-    change p.Thin ((threshold B (r ∘ e) _).map e) ((threshold B (r ∘ e) _).map e)
-    rw [map_threshold, map_threshold]
-    exact hr.step n (by simpa using hn)
+    (p.pullback e hc).Lawful B (r ∘ e) :=
+  (p.lawful_pullback_iff e hc).mpr hr
 
 theorem legal_pullback (h : p.Legal) : (p.pullback e hc).Legal := by
   constructor

@@ -55,10 +55,12 @@ theorem supporting_cover (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.s
         simpa only [Finset.inter_assoc,Finset.inter_eq_right.mpr sub] using
           congrArg (· ∩ indices C.point (Set.range A.point)) he)
     · have fits := chart_fits rec.1 bc
-      have grade := fits.grade (finalTop B.chart.label)
+      have grade := (chart_embeds rec.1 bc).grade_map (finalTop B.chart.label)
+      rw [Finset.map_eq_image] at grade
+      change B.topGrade = C.chart.tables.grade ((finalTop B.chart.label).image (inclusion bc)) at grade
       rw [top_trace rec.1] at grade
       have row := C.chart.legal.nonminimal ((fits.2.1 _).mp B.chart.tables.univ_closed)
-        (indices_inclusion rec.1 bc ▸ nm) (grade.trans eq)
+        (indices_inclusion rec.1 bc ▸ nm) (grade.symm.trans eq)
       obtain ⟨k,hk⟩ := ab (Set.mem_range_self (f := A.point) i)
       have top := mem_finalTop.mpr ((B.occurs.2 k).symm.trans
         ((congrArg l hk).trans ((A.occurs.2 i).trans (mem_finalTop.mp hi))))
