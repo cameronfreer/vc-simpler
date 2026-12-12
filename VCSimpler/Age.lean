@@ -78,4 +78,35 @@ theorem Receiver.generic_of_stable (r : Receiver ξ l)
   rw [eq] at bf
   exact ⟨ys,(depth_iff r r occ).mp bf⟩
 
+universe u
+
+/-- Inclusion of realized one-point back-and-forth types at a fixed depth.
+The tuples themselves can have any finite length. -/
+def LevelLE (ξ : Ordinal.{0}) (M N : Type*) [chartLanguage.Structure M] [chartLanguage.Structure N] :=
+  ∀ (n : ℕ) (xs : Fin n → M), ∃ ys : Fin n → N, BFEquiv (L := chartLanguage) ξ n xs ys
+
+/-- A chart transfer suffices for arbitrary tuples. Conversely, whole charts are tuples. -/
+theorem levelLE_iff (r : Receiver ξ l) (s : Receiver ξ k) :
+    LevelLE ξ M N ↔ gradeBound ξ l ≤ gradeBound ξ k := by
+  constructor
+  · intro h
+    apply iSup_le
+    intro C
+    obtain ⟨_,bf⟩ := h _ C.point
+    exact ((depth_iff r s C.occurs).mp bf).bound
+  intro le n xs
+  obtain ⟨C,hc⟩ := exists_cover r.1 xs
+  choose f hf using fun i => hc (Set.mem_range_self i)
+  obtain ⟨ys,occ⟩ := (s.age C.chart).mpr (C.grade_le_bound.trans le)
+  exact ⟨ys ∘ f, (show C.point ∘ f = xs from funext hf) ▸
+    ((depth_iff r s C.occurs).mpr occ).comp f⟩
+
+theorem LevelLE.of_potential {X Y : Type u} [chartLanguage.Structure X] [chartLanguage.Structure Y]
+    (h : PotentialIso (L := chartLanguage) X Y) (ξ : Ordinal.{0}) : LevelLE ξ X Y := by
+  intro n xs
+  have agree := potentialIso_iff_bfEquiv_all.mp h (Ordinal.lift.{u} (ξ + n))
+  obtain ⟨ys,bf⟩ := BFEquiv.exists_bfEquiv_append (β := ξ) n
+    ((BFEquiv.lift _ _ _).mp agree) xs
+  exact ⟨ys,by simpa [Function.comp_def] using bf.comp (Fin.natAdd 0)⟩
+
 end VCSimpler.Reading

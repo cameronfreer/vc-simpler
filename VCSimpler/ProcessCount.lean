@@ -3,7 +3,7 @@ module
 public import VCSimpler.StableGeneric
 public import VCSimpler.UncountableGeneric
 
-/-! # Witnesses at every finite grade and the exact process count -/
+/-! # Witnesses at every bound and the exact process count -/
 
 @[expose] public section
 
@@ -15,26 +15,6 @@ universe u
 
 open Reading.Context
 
-/-- Potential isomorphism preserves every stage bound. A closed singleton
-is enough to witness a strict inequality. -/
-theorem bound_le_of_potential {M N : Type u} [chartLanguage.Structure M] [chartLanguage.Structure N]
-    {ξ : Ordinal.{0}} {l : M → Stamp} {k : N → Stamp} (r : Receiver ξ l) (s : Receiver ξ k)
-    (h : PotentialIso (L := chartLanguage) M N) : gradeBound ξ l ≤ gradeBound ξ k := by
-  apply iSup_le
-  intro C
-  by_cases zero : C.topGrade = 0
-  · simp [zero]
-  let d : ℕ+ := ⟨C.topGrade,Nat.pos_of_ne_zero zero⟩
-  obtain ⟨xs,occ⟩ := r.has_point d C.grade_le_bound
-  have bf := potentialIso_iff_bfEquiv_all.mp h (Ordinal.lift.{u} ξ + 1)
-  obtain ⟨_,forth,_⟩ := (BFEquiv.add_one _ _ _).mp bf
-  obtain ⟨y,byx⟩ := forth (xs 0)
-  have eq : Fin.snoc (Fin.elim0 : Fin 0 → M) (xs 0) = xs := by
-    funext i; fin_cases i; rfl
-  rw [eq] at byx
-  have dst := (depth_iff r s occ).mp ((BFEquiv.lift ξ _ _).mp byx)
-  exact (ENat.natCast_le_natCast.mpr (topPoint_grade ξ d).ge).trans dst.bound
-
 theorem processCode_eq {X : Model.{u}} (h : AtProcess X) {l : X.carrier → Stamp}
     (r : Receiver first l) :
     processCode (⟦⟨X,h⟩⟧ : Classes AtProcess) = gradeBound first l := by
@@ -42,7 +22,8 @@ theorem processCode_eq {X : Model.{u}} (h : AtProcess X) {l : X.carrier → Stam
   have s := ((process_ge_iff q.out.val.base).mp q.out.property.ge).choose_spec
   have same : PotentialIso (L := chartLanguage) q.out.val.carrier X.carrier :=
     Quotient.exact (Quotient.out_eq q)
-  exact le_antisymm (bound_le_of_potential s r same) (bound_le_of_potential r s same.symm)
+  exact le_antisymm ((levelLE_iff s r).mp (.of_potential same _))
+    ((levelLE_iff r s).mp (.of_potential same.symm _))
 
 /-- Each bound, including infinity, has a representative on a copy of ω₁. -/
 structure Example (K : ℕ∞) where
@@ -85,8 +66,7 @@ theorem examples (K : ℕ∞) : Nonempty (Example.{u} K) := by
   exact bound
 
 theorem Example.rank {K} (s : Example.{u} K) : AtProcess s.X :=
-  le_antisymm ((process_le _).mpr (stable_generic s.recv s.generic))
-    ((process_ge_iff s.X.base).mpr ⟨_,s.recv⟩)
+  (rank_at_limit (Cardinal.isSuccLimit_omega 1) s.recv).mpr (s.grade.symm ▸ s.generic)
 
 theorem processCode_surjective : Function.Surjective processCode.{u} := by
   intro K

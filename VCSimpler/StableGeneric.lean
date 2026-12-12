@@ -106,3 +106,25 @@ theorem stable_iff_generic (lim : Order.IsSuccLimit ξ) (u : Receiver ξ l) :
   ⟨u.generic_of_stable,stable_at_limit lim u⟩
 
 end VCSimpler.Reading
+
+namespace VCSimpler.Scott
+
+open TauCeti Reading Reading.Context
+
+universe u
+
+variable {M : Type u} [chartLanguage.Structure M] {ξ : Ordinal.{0}} {l : M → Stamp}
+
+/-- Every earlier block splits a singleton type. -/
+theorem reached_le_rank (r : Receiver ξ l) : Ordinal.lift.{u} ξ ≤ processRank M := by
+  by_contra! lt
+  obtain ⟨α,ha,eq⟩ := Ordinal.lt_lift_iff.mp lt
+  exact successor_unstable ⟨_,receiver_project r (Order.succ_le_of_lt ha)⟩
+    ((process_le _).mp eq.ge)
+
+/-- Among models reaching a nonzero limit, precisely the generics stabilize there. -/
+theorem rank_at_limit (lim : Order.IsSuccLimit ξ) (r : Receiver ξ l) :
+    processRank M = Ordinal.lift.{u} ξ ↔ ExactAbove l ∅ (boundedClass ξ (gradeBound ξ l)) := by
+  rw [le_antisymm_iff, and_iff_left (reached_le_rank r), process_le, stable_iff_generic lim r]
+
+end VCSimpler.Scott
