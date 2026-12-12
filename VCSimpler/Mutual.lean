@@ -1,6 +1,7 @@
 module
 
 public import VCSimpler.Span
+public import VCSimpler.UniformExtension
 
 /-! # A common minimal extension forgets the ordinal labels on its two roots -/
 
@@ -19,31 +20,6 @@ theorem mutual_over {A : Chart (Fin k) ξ} {f : Fin k ↪ Fin n} {g : Fin k ↪ 
     C.Mutual D := by
   obtain ⟨_,G,l,r,hl,hr,_,_,left,right⟩ := span hc hd
   exact ⟨_,G,l,r,hl,hr,left md,right mc⟩
-
-def emptyMap (n : ℕ) : Fin 0 ↪ Fin n := ⟨Fin.elim0,Function.injective_of_subsingleton _⟩
-
-theorem fixed_empty_iff (C : Chart (Fin n) ξ) (f : Fin 0 ↪ Fin n) :
-    C.Fixed f ↔ C.topGrade = 0 := by
-  rw [topGrade,C.tables.grade_eq_zero_iff]
-  have e : carrier f = ∅ := by simp [carrier]
-  constructor
-  · intro h
-    exact (h _ (Tables.empty_thin C.legal _) (by simp [e])).symm
-  · intro h W hw _
-    rw [h] at hw ⊢
-    exact Finset.subset_empty.mp (Tables.subset_of_thin C.legal hw)
-
-noncomputable def topPoint (ξ : Ordinal.{0}) (d : ℕ+) : Chart (Fin 1) ξ :=
-  (Chart.allTop (⟨Uniform.tables _ d,Uniform.legal d⟩ : BaseChart 1)).promote bot_le
-
-@[simp] theorem topPoint_grade (ξ : Ordinal.{0}) (d : ℕ+) : (topPoint ξ d).topGrade = d.val :=
-  Uniform.grade d (B := finalTop (topPoint ξ d).label) ⟨0,mem_finalTop.mpr rfl⟩
-
-theorem topPoint_flat (ξ : Ordinal.{0}) (d : ℕ+) : (topPoint ξ d).Flat := by
-  intro i hi
-  rw [topPoint_grade]
-  change (if i ∈ finalTop (topPoint ξ d).label then d.val else 0) = _
-  exact ite_eq_left hi
 
 /-- A positive uniform chart can be tied to one top point of its grade. -/
 theorem mutual_point (flat : C.Flat) {d : ℕ+} (grade : C.topGrade = d.val) :
