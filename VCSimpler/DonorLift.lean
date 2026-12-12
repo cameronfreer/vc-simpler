@@ -49,14 +49,19 @@ noncomputable def project (r : RootLabel p V ξ) (η) (h : η ≤ ξ) : RootLabe
     simpa only [he,Stamp.offset_project hβ] using r.blocks β (hβ.trans_le h)
 
 theorem extend_one (C : Chart X η) (r : RootLabel C.tables V (Order.succ η))
-    (hv : C.tables.closed V) (hm : C.tables.MinimalOver (finalTop C.label) V)
+    (hv : C.tables.closed V) (hm : C.tables.MinimalOver (finalTop C.label) V ∨
+      ∃ e, C.tables.Permitted (finalTop C.label) e ∧ ∀ x ∈ finalTop C.label ∩ V,
+        e x = min ((r.label x).offset η) (C.tables.grade (finalTop C.label) : ℕ∞))
     (matchRoot : ∀ x ∈ V, (r.label x).project η = C.label x) :
     ∃ E : Chart X (Order.succ η), E.tables = C.tables ∧ (∀ x, (E.label x).project η = C.label x) ∧
       (∀ x ∈ V, E.label x = r.label x) ∧ E.tables.MinimalOver (finalTop E.label) V := by
   have sets : startingMask r.label η ∩ V = finalTop C.label ∩ V := by
     ext x; simp only [Finset.mem_inter,mem_startingMask,mem_finalTop, ← Stamp.project_eq_none,and_congr_left_iff]
     intro hx; rw [matchRoot x hx]
-  obtain ⟨v,hl,he,hs⟩ := Tables.lift_on_minimal C.legal hv hm (sets ▸ r.blocks η (Order.lt_succ η))
+  have law := r.blocks η (Order.lt_succ η)
+  rw [sets] at law
+  obtain ⟨v,hl,he,hs⟩ := hm.elim (fun m => Tables.lift_on_minimal C.legal hv m law)
+    (fun ⟨_,perm,cap⟩ => Tables.lift_block C.legal hv law perm cap)
   refine ⟨C.appendBlock hl,rfl,C.append_project v,?_,?_⟩
   · intro x hx
     apply Stamp.successor_ext ((C.appendBlock hl).visible x) (r.visible x)
