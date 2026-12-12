@@ -1,6 +1,6 @@
 module
 
-public import VCSimpler.TerminalTag
+public import VCSimpler.Age
 public import VCSimpler.Exactness
 public import TauCeti.ModelTheory.Scott.Rank
 
@@ -80,45 +80,26 @@ theorem terminal_stable (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.su
   rw [← root,← he]
   exact both.comp _
 
-/-- Any offset can be requested on a point of singleton grade one. -/
-theorem Receiver.unit_offset {η} (rec : Receiver η l) (lt : ξ < η) (d : ℕ+) :
-    ∃ x : M, Names (Generic.uniform ξ 1).base (fun _ => x) ∧ l x = some (ξ,d) := by
-  let D : Chart (Fin 1) η := {
-    tables := Uniform.tables _ 1
-    legal := Uniform.legal _
-    label := fun _ => some (ξ,d)
-    visible := fun _ => by simp [Stamp.project,lt]
-    blocks := by
-      intro β _
-      apply Uniform.lawful_of_cap
-      refine .inr (fun i hi => ?_)
-      rw [Uniform.grade 1 ⟨i,hi⟩]
-      apply min_eq_right
-      by_cases hb : ξ = β
-      · simp [Stamp.offset,hb, show 1 ≤ d.val from d.pos]
-      · simp [Stamp.offset,hb] }
-  let e := Generic.empty_embeds D (Chart.emptyMap 1)
-  have fixed := (Chart.fixed_empty_iff D (Chart.emptyMap 1)).mpr
-    (D.tables.grade_eq_zero_iff.mpr (by ext; simp [D,finalTop]))
-  have root : Occurs l (Generic.uniform η 0) Fin.elim0 :=
-    ⟨names_empty rec.1,fun i => Fin.elim0 i⟩
-  obtain ⟨ys,o,_⟩ := rec.copy e fixed root
-  have eq : (fun _ : Fin 1 => ys 0) = ys := funext fun i => congrArg ys (Subsingleton.elim _ i)
-  exact ⟨ys 0,eq.symm ▸ o.1,o.2 0⟩
-
+/-- A first departure misses a pair of larger weight. Stabilization would
+transport every such pair to the departing point. -/
 theorem successor_unstable (h : Reaches M (Order.succ ξ)) :
     ¬ SelfStabilizesCompletely (L := chartLanguage) M ξ := by
   obtain ⟨k,rec⟩ := h
   intro stable
-  obtain ⟨x,hx,sx⟩ := rec.unit_offset (Order.lt_succ ξ) 1
-  obtain ⟨y,hy,sy⟩ := rec.unit_offset (Order.lt_succ ξ) 2
+  obtain ⟨x,hx⟩ := successor_departs rec 1
+  have present : (k x).Present ξ := by rw [hx]; exact le_rfl
   have u := receiver_project rec (Order.le_succ ξ)
-  have matchXY : Match (fun x => (k x).project ξ) (fun x => (k x).project ξ)
-      (fun _ : Fin 1 => x) (fun _ : Fin 1 => y) :=
-    ⟨_,_,_,_,id,hx,hy,fun _ => by simp [sx,sy,Stamp.project],rfl,rfl⟩
-  have eq := stamps_of_depth _ rec rec
-    (stable.bfEquiv_of_bfEquiv (β := Order.succ ξ) (matchXY.depth ξ u u)) 0
-  simp [sx,sy] at eq
+  obtain ⟨A,o⟩ := singleton_occurs u.1 x
+  let d : ℕ+ := ⟨A.topGrade+2,Nat.succ_pos _⟩
+  obtain ⟨P,e,top,grade,flat,_⟩ := Chart.uniform_extension A d (Nat.le_add_right ..)
+  have left : P.label 0 = none :=
+    (e.label 0).symm.trans ((o.2 0).symm.trans (Stamp.project_eq_none.mpr present))
+  have allowed : (P.topGrade : ℕ∞) ≤ Context.gradeBound ξ (fun x => (k x).project ξ) := by
+    rw [successor_unbounded rec (fun _ => rfl)]; exact le_top
+  have occurs := (u.generic_of_stable stable _ A _ o (empty_subset _) 1 P e.fits e.label).mpr allowed
+  have pair := probe_of_pair left top (show 2 ≤ P.topGrade by rw [grade]; exact Nat.le_add_left ..) flat occurs
+  have ge := (probe_iff rec present 2).mp pair
+  simp [hx,Stamp.offset] at ge
 
 /-- A cut closed under addition of ω absorbs the finite covers used to
 transfer a determining root. This includes ω₁ and the computable ordinal cuts. -/

@@ -42,7 +42,7 @@ theorem process_iff_internal (X : Model.{u}) :
 theorem internal_iff_code_zero (X : Model.{u}) (r : AtProcess X) :
     AtInternal first X ↔ processCode (⟦⟨X,r⟩⟧ : Classes AtProcess) = 0 := by
   obtain ⟨l,u⟩ := (process_ge_iff X.base).mp r.ge
-  rw [processCode_eq r u,AtInternal,internal_iff_no_top u r]
+  rw [processCode_eq r u,AtInternal,internal_iff_no_top (Cardinal.isSuccLimit_omega 1) u]
   constructor
   · intro free
     apply bot_unique
