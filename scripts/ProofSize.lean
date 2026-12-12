@@ -2,6 +2,7 @@ import VCSimpler
 import Lean
 /-!
 Run with `lake env lean scripts/ProofSize.lean` after `lake build`.
+Set PAIRS_FIRST=1 to count the stopping tests before the Scott results.
 Follow constants in theorem types and proofs through local modules only.
 Count each (module, line) once, including lines inside declaration ranges.
 Generated declarations without ranges still contribute their dependencies.
@@ -11,6 +12,11 @@ open Lean
 
 #print axioms VCSimpler.finite_profile_spectrum
 #print axioms VCSimpler.not_vaughtConjecture
+#print axioms VCSimpler.Reading.occurs_iff_cap
+#print axioms VCSimpler.Reading.successor_offset
+#print axioms VCSimpler.Reading.reaches_succ_iff
+#print axioms VCSimpler.Reading.peak_iff_stamp
+#print axioms VCSimpler.Reading.reaches_succ_iff_peaks
 #print axioms VCSimpler.Chart.mutual_of_grade_flat
 #print axioms VCSimpler.Scott.ranks_of_potential
 #print axioms VCSimpler.Scott.process_iff_internal
@@ -24,7 +30,11 @@ run_cmd do
   let mut lines : Std.HashSet (Name × Nat) := {}
   let scott := [``VCSimpler.Scott.process_count, ``VCSimpler.Scott.internal_count,
     ``VCSimpler.Scott.successor_count]
-  for (title, roots) in [("spectrum", [``VCSimpler.finite_profile_spectrum]), ("Scott counts", scott)] do
+  let tests := [``VCSimpler.Reading.reaches_succ_iff, ``VCSimpler.Reading.reaches_succ_iff_peaks,
+    ``VCSimpler.Reading.peak_iff_stamp]
+  let groups := [("Scott counts", scott), ("stopping tests", tests)]
+  let rest := if (← IO.getEnv "PAIRS_FIRST") == some "1" then groups.reverse else groups
+  for (title, roots) in ("spectrum", [``VCSimpler.finite_profile_spectrum]) :: rest do
     let before := lines.size
     let mut todo := roots
     while !todo.isEmpty do
