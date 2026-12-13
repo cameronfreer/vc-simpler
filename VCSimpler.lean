@@ -6,3 +6,4 @@ public import VCSimpler.InternalCount
 public import VCSimpler.RankInvariance
 public import VCSimpler.SingleTest
 public import VCSimpler.Three
+public import VCSimpler.Descriptions

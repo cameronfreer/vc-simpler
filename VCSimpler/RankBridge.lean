@@ -25,7 +25,7 @@ theorem extend_cover {N : Type*} [chartLanguage.Structure N] {m n : ℕ} {a : Fi
     have := same.holds (.eq (Fin.natAdd n (f i)) (Fin.castAdd m i))
     simpa using this.mp (by simpa using congrFun eq i)
 
-theorem extend_at_limit {m n : ℕ} {a b : Fin n → M}
+theorem extend_at_limit {N : Type*} [chartLanguage.Structure N] {m n : ℕ} {a : Fin n → M} {b : Fin n → N}
     (h : BFEquiv (L := chartLanguage) (ξ + ω) n a b)
     (xs : Fin m → M) (f : Fin n → Fin m) (eq : xs ∘ f = a) :
     ∃ ys, BFEquiv (L := chartLanguage) ξ m xs ys ∧ ys ∘ f = b :=
@@ -36,13 +36,14 @@ theorem Determines.larger {U V : Set M} (h : Determines l U ξ) (sub : U ⊆ V) 
   exact (h _ D xs o (sub.trans incl)).mono fun _ i => mem_indices.mpr (sub (mem_indices.mp i))
 
 /-- A further finite cover detects any failure of the determining property. -/
-theorem Determines.transfer {n} {a b : Fin n → M} (u : Receiver ξ l)
+theorem Determines.transfer {N : Type*} [chartLanguage.Structure N] {k : N → Stamp}
+    {n} {a : Fin n → M} {b : Fin n → N} (u : Receiver ξ l) (v : Receiver ξ k)
     (h : Determines l (range a) ξ) (bf : BFEquiv (L := chartLanguage) (ξ + ω) n a b) :
-    Determines l (range b) ξ := by
+    Determines k (range b) ξ := by
   intro m D ys occ sub
   choose f hf using fun i => sub (mem_range_self i)
   obtain ⟨xs,matchD,eq⟩ := extend_at_limit bf.symm ys f (funext hf)
-  have other := (depth_iff u u occ).mp matchD
+  have other := (depth_iff v u occ).mp matchD
   have same : indices xs (range a) = indices ys (range b) := by
     ext i
     simp only [mem_indices,← eq,← show ys ∘ f = b from funext hf,mem_range,Function.comp_apply]
@@ -63,7 +64,7 @@ theorem terminal_stable (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.su
     rcases s with ⟨_,C⟩ | K
     · obtain ⟨xs,_,det⟩ := key
       exact step _ _ (exact_above_determining rec det) (fun _ _ _ sub h =>
-        exact_above_determining rec ((det.larger sub).transfer rec h)) (finite_range _)
+        exact_above_determining rec ((det.larger sub).transfer rec rec h)) (finite_range _)
     · exact step ∅ (boundedClass ξ K) key (fun _ _ _ _ _ m A xs o _ =>
         (show ExactAbove l ∅ (boundedClass ξ K) from key) m A xs o (empty_subset _)) finite_empty
   intro seed P above transfer fin
