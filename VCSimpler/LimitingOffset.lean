@@ -10,32 +10,20 @@ namespace VCSimpler.Tables
 
 variable {α : Type} [DecidableEq α] [Fintype α] {p : Tables α}
 
-private theorem cap_attained {ι : Type*} [Nonempty ι] (f : ι → ℕ∞) (m : ℕ) :
-    ∃ i, min (f i) (m : ℕ∞) = min (⨆ j, f j) (m : ℕ∞) := by
-  rcases eq_or_lt_of_le (le_top : (⨆ j, f j) ≤ ⊤) with ht | ht
-  · obtain ⟨i, hi⟩ := (iSup_eq_top.mp ht) (m : ℕ∞) (by simp)
-    exact ⟨i, by simp [ht, min_eq_right hi.le]⟩
-  · obtain ⟨i, hi⟩ := ENat.exists_eq_iSup_of_lt_top ht
-    exact ⟨i, by rw [hi]⟩
-
-
 /-- Finite capped observations of a directed supremum are already visible together
 on one cover, and remain visible on every larger cover. -/
 theorem finite_cap_attained {X : Type*} [DecidableEq X] {ι : Type*} [Preorder ι] [Nonempty ι] [IsDirectedOrder ι]
     (f : ι → X → ℕ∞) (hmono : Monotone f) (B : Finset X) (m : ℕ) :
     ∃ i, ∀ j ≥ i, ∀ x ∈ B, min (f j x) (m : ℕ∞) = min (⨆ a, f a x) (m : ℕ∞) := by
-  induction B using Finset.induction_on with
-  | empty => exact ⟨Classical.arbitrary _, by simp⟩
-  | insert x B _ ih =>
-    obtain ⟨b, hb⟩ := ih
-    obtain ⟨a, ha⟩ := cap_attained (fun i => f i x) m
-    obtain ⟨c, hac, hbc⟩ := exists_ge_ge a b
-    refine ⟨c, fun j hj y hy => ?_⟩
-    rcases Finset.mem_insert.mp hy with rfl | hy
-    · refine le_antisymm (min_le_min_right _ (le_iSup (fun t => f t y) j)) ?_
-      rw [← ha]
-      exact min_le_min_right _ (hmono (hac.trans hj) y)
-    · exact hb j (hbc.trans hj) y hy
+  have hit (x : X) : ∃ i, min (f i x) (m : ℕ∞) = min (⨆ j, f j x) (m : ℕ∞) := by
+    have h : (⨆ i, min (f i x) (m : ℕ∞)) < ⊤ :=
+      lt_of_le_of_lt (iSup_le fun i => min_le_right ..) (ENat.natCast_lt_top _)
+    simpa only [← iSup_inf_eq] using ENat.exists_eq_iSup_of_lt_top h
+  choose i hi using hit
+  obtain ⟨a,ha⟩ := ((B.finite_toSet).image i).bddAbove
+  refine ⟨a, fun j hj y hy => le_antisymm (min_le_min_right _ (le_iSup (fun t => f t y) j)) ?_⟩
+  rw [← hi y]
+  exact min_le_min_right _ (hmono ((ha (Set.mem_image_of_mem i hy)).trans hj) y)
 
 /-- The next-block conditions are closed under finite-cap agreement. -/
 theorem lawful_of_finite_caps {B : Finset α} {r : α → ℕ∞}

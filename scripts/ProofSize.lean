@@ -4,40 +4,14 @@ import Lean
 Run with `lake env lean scripts/ProofSize.lean` after `lake build`.
 Set PAIRS_FIRST=1 to count the stopping tests before the Scott results.
 Set PROCESS_FIRST=1 for the independent process count before the spectrum.
+Set PROOF_FIRST to a fully qualified audited name to measure that result first.
+The same list drives line counting and the standard-axiom check.
 Follow constants in theorem types and proofs through local modules only.
 Count each (module, line) once, including lines inside declaration ranges.
 Generated declarations without ranges still contribute their dependencies.
 -/
 
 open Lean
-
-#print axioms VCSimpler.finite_profile_spectrum
-#print axioms VCSimpler.not_vaughtConjecture
-#print axioms VCSimpler.Reading.occurs_iff_cap
-#print axioms VCSimpler.Reading.successor_offset
-#print axioms VCSimpler.Reading.reaches_succ_iff
-#print axioms VCSimpler.Reading.peak_iff_stamp
-#print axioms VCSimpler.Reading.reaches_succ_iff_peaks
-#print axioms VCSimpler.Chart.mutual_of_grade_flat
-#print axioms VCSimpler.Scott.ranks_of_potential
-#print axioms VCSimpler.Scott.process_iff_internal
-#print axioms VCSimpler.Scott.process_count
-#print axioms VCSimpler.Scott.internal_count
-#print axioms VCSimpler.Scott.successor_count
-
-#print axioms VCSimpler.Reading.Receiver.age
-#print axioms VCSimpler.Reading.Receiver.occurs_one_iff
-#print axioms VCSimpler.Reading.levelLE_iff
-#print axioms VCSimpler.Reading.stable_iff_generic
-#print axioms VCSimpler.Scott.rank_ge_cut_iff
-#print axioms VCSimpler.Scott.rank_at_limit
-#print axioms VCSimpler.Scott.internal_iff_no_top
-#print axioms VCSimpler.Scott.processEquiv
-#print axioms VCSimpler.Scott.internal_iff_code_zero
-
-#print axioms VCSimpler.Reading.depth_iff_match_at_limit
-#print axioms VCSimpler.Reading.levelLE_below
-#print axioms VCSimpler.Scott.rank_eq_cut_iff
 
 run_cmd do
   let e ← getEnv
@@ -52,10 +26,51 @@ run_cmd do
   let more := [("rooted occurrence and cut comparisons",
       [``VCSimpler.Reading.Receiver.occurs_one_iff, ``VCSimpler.Reading.levelLE_iff,
        ``VCSimpler.Reading.depth_iff_match_at_limit, ``VCSimpler.Reading.levelLE_below,
-       ``VCSimpler.Scott.rank_eq_cut_iff])]
+       ``VCSimpler.Scott.rank_eq_cut_iff]),
+    ("all finite requests", [``VCSimpler.Reading.Receiver.occurs_iff, ``VCSimpler.Reading.single_test,
+      ``VCSimpler.Reading.resolved_receives]),
+    ("size, descriptions and counts", [``VCSimpler.Reading.Reaches.card_eq,
+      ``VCSimpler.Reading.potential_iff_description, ``VCSimpler.Reading.potential_iff_lists,
+      ``VCSimpler.Scott.process_lt_second, ``VCSimpler.Scott.cut_count, ``VCSimpler.Scott.all_processes_count,
+      ``VCSimpler.Scott.initial_iff, ``VCSimpler.Scott.segments_count]),
+    ("remaining audited declarations", [
+      ``VCSimpler.not_vaughtConjecture,
+      ``VCSimpler.Reading.occurs_iff_cap,
+      ``VCSimpler.Reading.successor_offset,
+      ``VCSimpler.Chart.mutual_of_grade_flat,
+      ``VCSimpler.Scott.ranks_of_potential,
+      ``VCSimpler.Scott.process_iff_internal,
+      ``VCSimpler.Reading.Receiver.age,
+      ``VCSimpler.Reading.stable_iff_generic,
+      ``VCSimpler.Scott.rank_ge_cut_iff,
+      ``VCSimpler.Scott.rank_at_limit,
+      ``VCSimpler.Scott.internal_iff_no_top,
+      ``VCSimpler.Scott.processEquiv,
+      ``VCSimpler.Scott.internal_iff_code_zero,
+      ``VCSimpler.Reading.resolved_offset,
+      ``VCSimpler.Reading.probe_iff_limiting,
+      ``VCSimpler.Reading.peak_iff_limiting,
+      ``VCSimpler.Chart.one_point_test,
+      ``VCSimpler.Reading.Lawful.card_le,
+      ``VCSimpler.Reading.Reaches.last_any,
+      ``VCSimpler.Scott.countable_at_rank,
+      ``VCSimpler.Reading.lists_equal,
+      ``VCSimpler.Reading.transfer_one,
+      ``VCSimpler.Reading.terminal_stable])]
   let main := ("spectrum", [``VCSimpler.finite_profile_spectrum]) :: rest ++ more
-  let tasks := if (← IO.getEnv "PROCESS_FIRST") == some "1"
+  let audited := (main.flatMap Prod.snd).eraseDups
+  let standard := [``propext, ``Classical.choice, ``Quot.sound]
+  for target in audited do
+    let axioms ← collectAxioms target
+    logInfo m!"'{target}' depends on axioms: {axioms.toList}"
+    unless axioms.all standard.contains do
+      throwError "nonstandard axioms in {target}: {axioms.toList}"
+  let mut tasks := if (← IO.getEnv "PROCESS_FIRST") == some "1"
     then ("process count", [``VCSimpler.Scott.process_count]) :: main else main
+  if let some requested ← IO.getEnv "PROOF_FIRST" then
+    let some decl := audited.find? (fun name => name.toString == requested)
+      | throwError "unknown audit target {requested}"
+    tasks := (requested, [decl]) :: tasks
   for (title, roots) in tasks do
     let before := lines.size
     let mut todo := roots

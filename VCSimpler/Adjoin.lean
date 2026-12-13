@@ -12,9 +12,38 @@ open Chart Ordinal Set
 
 noncomputable abbrev first := (ω₁ : Ordinal.{0})
 
-structure Node (X : Type*) (K : ℕ∞) where
+structure Stage where
+  ξ : Ordinal.{0}
+  pos : 0 < ξ
+  lt : ξ < ω_ 2
+
+open Cardinal in
+noncomputable def Stage.code (w : Stage) (n : ℕ) : Chart (Fin n) w.ξ ↪ Iio first := by
+  have lim : #(Iio w.ξ) ≤ ℵ₁ := by
+    rw [cardinalMk_Iio,lift_le_aleph_one,← Order.lt_succ_iff, succ_aleph,
+        ← card_omega]
+    rw [one_add_one_eq_two]
+    exact (isInitial_omega 2).card_lt_card.mpr w.lt
+  have size : #(Iio first) = ℵ₁ := by simp [first,cardinalMk_Iio]
+  have big : (ℵ₀ : Cardinal.{1}) ≤ ℵ₁ := aleph0_lt_aleph_one.le
+  apply Classical.choice
+  change #(Chart (Fin n) w.ξ) ≤ #(Iio first)
+  rw [size]
+  apply (mk_le_of_injective (encodeChart w.ξ n).injective).trans
+  rw [mk_prod,mk_arrow,mk_option,mk_prod]
+  apply mul_le_of_le big
+  · exact (lift_le_aleph0.mpr (mk_le_aleph0_iff.mpr inferInstance)).trans big
+  simp only [Cardinal.lift_id',mk_fin,Cardinal.lift_natCast,power_natCast]
+  apply le_trans _ (power_nat_le (n := n) big)
+  apply pow_le_pow_left'
+  apply add_le_of_le big _ (one_le_aleph0.trans big)
+  exact mul_le_of_le big lim ((lift_le_aleph0.mpr (mk_le_aleph0_iff.mpr inferInstance)).trans big)
+
+variable {w : Stage}
+
+structure Node (w : Stage) (X : Type*) (K : ℕ∞) where
   n : ℕ
-  c : Chart (Fin n) first
+  c : Chart (Fin n) w.ξ
   pt : Fin n ↪ X
   bound : c.topGrade ≤ K
 
@@ -25,7 +54,7 @@ theorem bounded_max {i j : ℕ} (hi : ↑i ≤ K) (hj : ↑j ≤ K) : ↑(max i 
 
 namespace Node
 
-instance : Preorder (Node X K) where
+instance : Preorder (Node w X K) where
   le A B := ∃ f : Fin A.n ↪ Fin B.n, A.c.Embeds B.c f ∧ ∀ i, B.pt (f i) = A.pt i
   le_refl A := ⟨Function.Embedding.refl _,⟨by simp,by simp,by simp,fun _ => rfl⟩,fun _ => rfl⟩
   le_trans _ _ _ h k := by
@@ -33,33 +62,33 @@ instance : Preorder (Node X K) where
     obtain ⟨g,hg,eg⟩ := k
     exact ⟨f.trans g,hf.comp hg,fun i => (eg _).trans (ef i)⟩
 
-noncomputable def empty (X : Type*) (K : ℕ∞) : Node X K where
+noncomputable def empty (w : Stage) (X : Type*) (K : ℕ∞) : Node w X K where
   n := 0
-  c := Generic.uniform first 0
+  c := Generic.uniform w.ξ 0
   pt := ⟨Fin.elim0,Function.injective_of_subsingleton _⟩
   bound := by
-    rw [show (Generic.uniform first 0).topGrade = 0 from
-      ((Generic.uniform first 0).tables.grade_eq_zero_iff.mpr (Subsingleton.elim ..))]
+    rw [show (Generic.uniform w.ξ 0).topGrade = 0 from
+      ((Generic.uniform w.ξ 0).tables.grade_eq_zero_iff.mpr (Subsingleton.elim ..))]
     simp
 
-theorem range_le {A B : Node X K} (h : A ≤ B) : range A.pt ⊆ range B.pt := by
+theorem range_le {A B : Node w X K} (h : A ≤ B) : range A.pt ⊆ range B.pt := by
   obtain ⟨f,_,eq⟩ := h
   rintro _ ⟨i,rfl⟩
   exact ⟨f i,eq i⟩
 
 /-- The labels and relations of the enlarged chart are chosen by the strip.
 The map into the carrier always sends the one additional point to x. -/
-structure Extra (A : Node X K) (x : X) where
-  c : Chart (Fin (A.n+1)) first
+structure Extra (A : Node w X K) (x : X) where
+  c : Chart (Fin (A.n+1)) w.ξ
   emb : A.c.Embeds c (Fin.castAddEmb 1)
   bound : c.topGrade ≤ K
   fresh : x ∉ range A.pt
 
 namespace Extra
 
-variable {A B : Node X K} {x : X}
+variable {A B : Node w X K} {x : X}
 
-def node (E : A.Extra x) : Node X K where
+def node (E : A.Extra x) : Node w X K where
   n := A.n+1
   c := E.c
   pt := ⟨Fin.append A.pt (fun _ : Fin 1 => x), Fin.append_injective_iff.mpr
@@ -77,7 +106,7 @@ theorem grow (E : A.Extra x) (h : A ≤ B) (fresh : x ∉ range B.pt) :
   obtain ⟨f,hf,ef⟩ := h
   obtain ⟨G,s⟩ := strip hf E.emb False
   have le : G.topGrade ≤ K := by
-    have grade := s.grade first
+    have grade := s.grade w.ξ
     simp only [atGrade_self] at grade
     rw [grade]
     exact bounded_max B.bound E.bound
@@ -92,16 +121,16 @@ theorem grow (E : A.Extra x) (h : A ≤ B) (fresh : x ∉ range B.pt) :
 end Extra
 end Node
 
-structure Good (S : Set (Node X K)) : Prop where
+structure Good (S : Set (Node w X K)) : Prop where
   count : S.Countable
   dir : DirectedOn (· ≤ ·) S
-  nil : Node.empty X K ∈ S
+  nil : Node.empty w X K ∈ S
 
-variable {S : Set (Node X K)}
+variable {S : Set (Node w X K)}
 
 /-- A countable directed family has an increasing cofinal sequence above A.
 Rebuild the chosen extension along that sequence, keeping its new point fixed. -/
-theorem Good.adjoin (hs : Good S) {A : Node X K} (ha : A ∈ S) {x : X}
+theorem Good.adjoin (hs : Good S) {A : Node w X K} (ha : A ∈ S) {x : X}
     (fresh : ∀ B ∈ S, x ∉ range B.pt) (E : A.Extra x) :
     ∃ T, Good T ∧ S ⊆ T ∧ E.node ∈ T := by
   classical

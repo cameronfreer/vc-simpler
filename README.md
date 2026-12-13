@@ -1,8 +1,8 @@
 # vc-simpler
 
 This Lean formalization develops the one-point sentence `Coding.sentence`
-and the spectrum and Scott-process arguments for draft v163. It builds
-on the v157 branch. Import
+and parts of the spectrum and Scott-process arguments of v164–165.
+Import
 [`VCSimpler.Spectrum`](VCSimpler/Spectrum.lean) for the two main theorems.
 The full [`VCSimpler`](VCSimpler.lean) import adds the
 [weighted pair test](#the-hierarchy-from-weighted-pairs) and
@@ -32,8 +32,9 @@ The full [`VCSimpler`](VCSimpler.lean) import adds the
    entire list of extensions downstairs. [Interlevel](VCSimpler/Interlevel.lean)
    uses this to match any finite tuple at the cost of one stage.
 4. [SuccessorTest](VCSimpler/SuccessorTest.lean) proves uniqueness directly.
-   A departure at offset one forces the whole row on every cover containing
-   it of grade greater than one. Taking arbitrarily high covers identifies
+   Any departure forces the whole row on a cover containing it whose
+   grade is greater than its offset. Even a merely lawful resolved lift
+   at unbounded grade receives, by `resolved_receives`. Taking arbitrarily high covers identifies
    each new offset with the supremum of its local row entries.
    [LastStage](VCSimpler/LastStage.lean) gives each countable model a last stage.
 5. [TerminalAlternative](VCSimpler/TerminalAlternative.lean) finds a single
@@ -60,12 +61,21 @@ on the root, and minimality of the donor if the root determines.
 The finite witness is one common cover of a grade witness, a cap witness
 and a witness to failure of determination. A minimal donor is received directly.
 
+[SingleTest](VCSimpler/SingleTest.lean) proves `Receiver.occurs_iff`
+for **arbitrary finite donors**. The stronger `Chart.one_point_test`
+makes a nonminimal request equivalent to one fixed one-point request over
+every copy of the root. One fresh point carries the requested grade and
+root row. A second strip contains the original donor and is minimal over
+the test. No rectangular protection theorem is used.
+
 ## The hierarchy from weighted pairs
 
 On the remaining points, give each closed pair a weight at each endpoint
 using that endpoint's entry in the pair's least row. The two weights can
 differ. A point has a **peak** at d if an incident weight reaches d and
-none reaches d + 1. An isolated point has no peak.
+none reaches d + 1. `probe_iff_limiting` says that at an old top x some incident weight
+reaches n exactly when the limiting offset at x reaches n. This works
+even at a terminal stage, by tying a duplicate point to x when needed.
 
 * Advance exactly when the finite peaks are unbounded
   (`Reading.reaches_succ_iff_peaks`).
@@ -91,8 +101,12 @@ up to potential isomorphism on arbitrary carriers in each universe.
 | R = ω₁ | ℵ₀ | [`process_count`](VCSimpler/ProcessCount.lean) |
 | S = ω₁ | 1 | [`internal_count`](VCSimpler/InternalCount.lean) |
 | S = ω₁ + 1 | ℵ₀ | [`successor_count`](VCSimpler/InternalCount.lean) |
+| Equal realized levels below ω₁ | ℵ₁ | [`segments_count`](VCSimpler/Segments.lean) |
+| R = δ, any ordinal | ≤ ℵ₀ | [`countable_at_rank`](VCSimpler/TotalCount.lean) |
+| R = δ, a positive limit below ω₂ | ℵ₀ | [`cut_count`](VCSimpler/TotalCount.lean) |
+| All full processes | ℵ₂ | [`all_processes_count`](VCSimpler/TotalCount.lean) |
 
-The new route gives an explicit equivalence
+The proof gives an explicit equivalence
 [`Scott.processEquiv`](VCSimpler/ProcessCount.lean) from the classes
 of process rank ω₁ to `ℕ∞`. Its value on any representative is its
 grade bound at ω₁. Code zero singles out the unique class of internal
@@ -110,20 +124,49 @@ rank ω₁. Every other code, including infinity, gives internal rank ω₁ + 1.
    `depth_iff_match_at_limit` is exact at every nonzero limit.
    [StableGeneric](VCSimpler/StableGeneric.lean) gives `rank_at_limit`.
    [Survivors](VCSimpler/Survivors.lean) gives `internal_iff_no_top`.
-3. [RankBridge](VCSimpler/RankBridge.lean) and
+3. At height ξ, `lists_equal` transfers all extensions of a named closed
+   chart with one more point move. To stabilize an arbitrary tuple, name
+   a cover including a determining root, if there is one, and use that
+   move to transfer determination. Thus `terminal_stable` needs ξ + ω
+   in place of ξ + ω + ω.
+4. [RankBridge](VCSimpler/RankBridge.lean) and
    [ScottClasses](VCSimpler/ScottClasses.lean) compare rank and reachability
    at any cut closed under addition of ω. At a nonzero limit of this kind,
    `rank_eq_cut_iff` tests rank by existence of a generic lift. A successor splits a type because
    a point departing at one cannot realize an incident weight of two.
-4. [UncountableTower](VCSimpler/UncountableTower.lean) builds witnesses on
+5. [UncountableTower](VCSimpler/UncountableTower.lean) builds witnesses on
    a copy of ω₁ for **every** bound. Genericity and the level comparison
    now classify the processes directly. The earlier two-sided amalgamation
    argument in [Mutual](VCSimpler/Mutual.lean) remains available separately.
 
-Here Scott processes are represented by potential-isomorphism classes using
-TauCeti's single-point back-and-forth ranks. The manuscript also studies
-finite-tuple moves. Its individual rank formulas, path topology, unweighted
-forest reconstruction and computability results remain hand proofs.
+[Three](VCSimpler/Three.lean) proves the size bound ℵ₁ on every carrier.
+[Descriptions](VCSimpler/Descriptions.lean) characterizes potential
+isomorphism by a common stage and tag. The upper bound uses a last stage
+below ω₂ plus a countable tag. For the lower bound, finite requests at a
+fixed positive stage below ω₂ fit on an ω₁ schedule by coding whole charts.
+The generic of bound zero at each successor stage suffices.
+
+[TotalCount](VCSimpler/TotalCount.lean) gives a short proof of the fixed-rank
+upper bound. For a process of rank δ the last stage ξ satisfies ξ ≤ δ ≤ ξ + ω.
+If μ is the least possible ξ, all heights contributing to the rank are in
+[μ, μ + ω], a countable interval. At any nonzero limit below ω₂, generics of
+every bound already give the matching lower bound. This includes ω itself,
+where an earlier height could also contribute.
+
+[Segments](VCSimpler/Segments.lean) proves that truncating at any nonzero
+limit stage identifies all models reaching it, and otherwise preserves
+potential-isomorphism distinctions.
+
+### Scope
+
+The Lean statements use TauCeti's single-point back-and-forth, potential
+isomorphism for full processes, and equality of realized tuple levels for
+initial segments. The remaining manuscript results include the general
+linear-order construction, the unweighted forest dictionary, the complete
+terminal realization and individual rank tables, the finite-tuple variants,
+the topology and multiplicity of processes,
+and the degree and index-set results. The ℵ₂ count is for potential-isomorphism
+classes. Multiplicity counts actual isomorphism types within one such class.
 
 ## Verification
 
@@ -133,31 +176,43 @@ The manifest pins TauCeti and mathlib for Lean 4.37.0-rc2.
 lake build VCSimpler.Spectrum
 lake build
 lake env lean scripts/ProofSize.lean
+PROOF_FIRST=VCSimpler.not_vaughtConjecture lake env lean scripts/ProofSize.lean
 PAIRS_FIRST=1 lake env lean scripts/ProofSize.lean
 PROCESS_FIRST=1 lake env lean scripts/ProofSize.lean
 wc -l VCSimpler.lean VCSimpler/*.lean | tail -1
 ```
 
-[ProofSize](scripts/ProofSize.lean) prints the axioms of the main results and
-follows constants used in theorem types and proofs through local modules.
-Each source line in the union of their declaration ranges counts once.
-External libraries and declarations without recorded ranges contribute no
-lines. The default order counts the spectrum first, then the Scott counts,
-the stopping tests and finally the additional extension and comparison
-results. `PAIRS_FIRST=1` puts stopping tests ahead of the Scott counts.
-`PROCESS_FIRST=1` measures `process_count` alone first. The independent
-process count and spectrum count overlap.
+[ProofSize](scripts/ProofSize.lean) follows constants used in theorem types and
+proofs through local modules. Each source line in the union of their declaration
+ranges counts once. External libraries and declarations without recorded
+ranges contribute no lines. This measures the dependencies of the proofs
+as written. Importing the whole library does not charge unrelated results
+to the spectrum.
 
-| Local source lines | v157 (`87f3b21`) | v163 |
+The first group gets its standalone count. Subsequent groups add only lines
+not yet counted. Use `PROOF_FIRST` with any fully qualified audited name to
+measure that declaration first. `PROCESS_FIRST=1` puts the process count first
+and `PAIRS_FIRST=1` moves the stopping tests ahead of the Scott counts.
+The same target list drives both the line count and the axiom check. The
+script fails on any axiom outside `propext`, `Classical.choice` and `Quot.sound`.
+
+| Local source lines | v163 (`95b5fd7`) | v165 |
 | --- | ---: | ---: |
-| Spectrum alone | 3,975 | 3,971 |
-| Process count alone | 4,585 | 4,563 |
-| Spectrum and all three Scott counts | 5,105 | 5,071 |
-| Same plus stopping tests | 5,204 | 5,170 |
-| Same plus rooted one-point criterion and cut comparisons | — | 5,241 |
-| Entire library including imports, comments and blanks | 7,492 | 7,763 |
+| Spectrum alone | 3,971 | 3,952 |
+| TauCeti refutation alone, including the spectrum | — | 3,957 |
+| Process count alone | 4,563 | 4,780 |
+| Spectrum and three Scott counts at ω₁ | 5,071 | 5,294 |
+| Same plus stopping tests | 5,170 | 5,430 |
+| Same plus rooted one-point criterion and cut comparisons | 5,241 | 5,453 |
+| Same plus all finite rooted requests and resolved lifts | — | 5,472 |
+| Same plus size, descriptions, segments and total count | — | 5,966 |
+| Union of all 46 axiom-checked targets | — | 6,013 |
+| Entire library including imports, comments and blanks | 7,763 | 8,511 |
 
-To compare the shared targets with exactly the parent counter, run
-`git show 87f3b21:scripts/ProofSize.lean | lake env lean --stdin` in each
-built checkout. For the process-only baseline put `Scott.process_count`
-first in the parent's group order.
+The standalone spectrum went from 4,159 local lines at `3999b93` to
+4,123, 4,133, 3,975, 3,971 and 3,952 at the heads of PRs #1 through #5.
+To reproduce the series, run the same counter in each built checkout with
+`git show e1c5759:scripts/ProofSize.lean | lake env lean --stdin`.
+The standalone process count now includes the finite request test used in
+the tighter stabilization bound. The stopping test uses the pair-weight
+theorem at every level, including terminal levels.

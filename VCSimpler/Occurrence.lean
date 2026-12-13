@@ -31,6 +31,23 @@ theorem Context.nonminimal_mono (law : Lawful ξ l) {A B C : Context ξ l} (ab :
   rw [indices_inclusion law ab]
   simpa only [Fixed,carrier,Finset.map_eq_image] using! ((chart_embeds law bc).fixed_comp (e := f)).mp fixed |>.2
 
+section
+variable {M : Type*} [chartLanguage.Structure M] {ξ : Ordinal.{0}} {l : M → Stamp}
+  {a k : ℕ} {A : Chart (Fin a) ξ} {D : Chart (Fin (a+k)) ξ} {xs : Fin a → M}
+
+theorem Receiver.tests (r : Receiver ξ l) (hd : A.Embeds D (Fin.castAddEmb k)) (o : Occurs l A xs)
+    (copy : ∃ ys : Fin k → M, Occurs l D (Fin.append xs ys)) :
+    ↑D.topGrade ≤ gradeBound ξ l ∧ Accepts D (limiting ξ l ∘ xs) ∧
+      (Determines l (Set.range xs) ξ → D.Fixed (Fin.castAddEmb k)) := by
+  obtain ⟨ys,occ⟩ := copy
+  let C : Context ξ l := ⟨_,D,_,occ⟩
+  refine ⟨occ.bound,⟨_,(C.limiting_lawful r.1).cap,fun i _ => ?_⟩,fun det => ?_⟩
+  · simp [C,Chart.topGrade]
+  · have m := (exact_above_determining r det _ A xs o (Set.Subset.refl _) k D hd.fits hd.label).mp ⟨ys,occ⟩
+    simpa only [minimalClass,Fixed,carrier,Finset.map_eq_image,Fin.coe_castAddEmb] using m
+
+end
+
 /-- Once the grade, capped trace and determining-root test pass, fitting needs just one
 finite cover. The age supplies a grade witness without any assumption on the bound. -/
 theorem Receiver.occurs_one_iff (r : Receiver ξ l) {n} {A : Chart (Fin n) ξ}
@@ -38,13 +55,7 @@ theorem Receiver.occurs_one_iff (r : Receiver ξ l) {n} {A : Chart (Fin n) ξ}
     (∃ ys : Fin 1 → M, Occurs l D (Fin.append xs ys)) ↔
       ↑D.topGrade ≤ gradeBound ξ l ∧ Accepts D (limiting ξ l ∘ xs) ∧
         (Determines l (Set.range xs) ξ → D.Fixed (Fin.castAddEmb 1)) := by
-  constructor
-  · rintro ⟨ys,occ⟩
-    let C : Context ξ l := ⟨_,D,_,occ⟩
-    refine ⟨occ.bound,⟨_,(C.limiting_lawful r.1).cap,fun i _ => ?_⟩,fun det => ?_⟩
-    · simp [C,Chart.topGrade]
-    · have m := (exact_above_determining r det _ A xs o (Set.Subset.refl _) 1 D hd.fits hd.label).mp ⟨ys,occ⟩
-      simpa only [minimalClass,Fixed,carrier,Finset.map_eq_image,Fin.coe_castAddEmb] using m
+  refine ⟨r.tests hd o,?_⟩
   rintro ⟨le,⟨e,perm,agree⟩,cond⟩
   by_cases fixed : D.Fixed (Fin.castAddEmb 1)
   · exact r.one _ _ D hd (fun _ => fixed) le_top _ o

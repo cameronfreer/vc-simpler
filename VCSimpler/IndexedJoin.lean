@@ -56,10 +56,9 @@ def indexedPlacement (f : Fin a ↪ Fin n) (k : ℕ) (left : k = 1) (right : a+1
       exact Finset.mem_inter.mpr ⟨Finset.mem_map_of_mem _ (Finset.mem_univ (f i)),
         Finset.mem_map.mpr ⟨Fin.castAdd k i,Finset.mem_univ _,donor_left ..⟩⟩
 
-open Ordinal in
-theorem countable_at (ξ : Ordinal.{0}) (hξ : ξ < ω₁) (n : ℕ) : Countable (Chart (Fin n) ξ) := by
+noncomputable def encodeChart (ξ : Ordinal.{0}) (n : ℕ) :
+    Chart (Fin n) ξ ↪ Tables (Fin n) × (Fin n → Option (Set.Iio ξ × ℕ+)) := by
   classical
-  have := (Cardinal.countable_Iio_of_lt_omega_one hξ).to_subtype
   let pack (C : Chart (Fin n) ξ) (i : Fin n) : Option (Set.Iio ξ × ℕ+) :=
     match he : C.label i with
     | none => none
@@ -68,10 +67,15 @@ theorem countable_at (ξ : Ordinal.{0}) (hξ : ξ < ω₁) (n : ℕ) : Countable
   have dec (C : Chart (Fin n) ξ) (i : Fin n) : unpack (pack C i) = C.label i := by
     unfold pack unpack
     split <;> simp_all
-  apply Function.Injective.countable (f := fun C : Chart (Fin n) ξ => (C.tables,pack C))
+  refine ⟨fun C => (C.tables,pack C),?_⟩
   intro C D eq
   apply Chart.ext_tables_label (congrArg Prod.fst eq)
   funext i
   exact (dec C i).symm.trans ((congrArg unpack (congrFun (congrArg Prod.snd eq) i)).trans (dec D i))
+
+open Ordinal in
+theorem countable_at (ξ : Ordinal.{0}) (hξ : ξ < ω₁) (n : ℕ) : Countable (Chart (Fin n) ξ) := by
+  have := (Cardinal.countable_Iio_of_lt_omega_one hξ).to_subtype
+  exact (encodeChart ξ n).injective.countable
 
 end VCSimpler.Chart

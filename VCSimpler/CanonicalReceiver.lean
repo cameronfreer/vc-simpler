@@ -25,19 +25,15 @@ theorem canonical_receives (rec : Receiver ξ l) (unbounded : gradeBound ξ l = 
   have law : Lawful (Order.succ ξ) s := canonical_lawful rec.1
   refine ⟨law,receives_of_one law ?_⟩
   intro n A D dEmbed minimal _ xs occA
-  let a := A.base
-  have named := occA.1
-  let A₀ : Context ξ l := ⟨n,rec.1.namedChart a xs named,xs,named,fun _ => rfl⟩
+  let A₀ : Context ξ l := ⟨n,rec.1.namedChart A.base xs occA.1,xs,occA.1,fun _ => rfl⟩
   let h := D.tables.grade (startingMask D.label ξ)
   let bound := max h (max (limiting ξ l x).toNat
     (Finset.univ.sup (fun i => ((D.label i).offset ξ).toNat)))
-  obtain ⟨R,rx⟩ := exists_cover rec.1 (fun _ : Unit => x)
-  have di := directed rec.1
-  obtain ⟨B,hr,ha⟩ := exists_ge_ge R A₀
+  obtain ⟨B,sub⟩ := exists_cover rec.1 (Sum.elim xs (fun _ : Unit => x))
   obtain ⟨C,hb,large⟩ := B.higher rec.1 unbounded bound
-  have ac := ha.trans hb
+  have ac : A₀ ≤ C := by rintro _ ⟨i,rfl⟩; exact hb (sub ⟨.inl i,rfl⟩)
   let f : Fin n ↪ Fin C.size := ⟨inclusion ac,(chart_fits rec.1 ac).1⟩
-  obtain ⟨i,hi⟩ := hr.trans hb (rx ⟨(),rfl⟩)
+  obtain ⟨i,hi⟩ := hb (sub ⟨.inr (),rfl⟩)
   change C.point i = x at hi
   let U := law.namedChart C.chart.base C.point C.occurs.1
   have pr (j) : (U.label j).project ξ = C.chart.label j := (canonical_project rec.1 _).trans (C.occurs.2 j)
@@ -56,17 +52,14 @@ theorem canonical_receives (rec : Receiver ξ l) (unbounded : gradeBound ξ l = 
     exact_mod_cast (le_max_left .. |>.trans (le_max_right ..) : (limiting ξ l x).toNat ≤ bound).trans_lt large
   have acEmbed : A.Embeds U f := (chart_fits rec.1 ac).embeds_of_labels (A := A) (D := U)
     (fun j => (occA.2 j).symm.trans (congrArg s (point_inclusion ac j).symm))
-  have hm := minimal trivial
-  have above : ∀ j ∈ startingMask D.label ξ, (D.label j).offset ξ ≠ ⊤ →
-      (D.label j).offset ξ < U.tables.grade (startingMask U.label ξ) := by
-    intro j _ finite
-    rw [grade,← ENat.natCast_toNat finite]
-    exact_mod_cast (Finset.le_sup (f := fun i => ((D.label i).offset ξ).toNat) (Finset.mem_univ j)
-      |>.trans (le_max_right ..) |>.trans (le_max_right ..) : ((D.label j).offset ξ).toNat ≤ bound).trans_lt large
-  have full : h ≤ U.tables.grade (startingMask U.label ξ) := grade ▸ (le_max_left .. |>.trans large.le)
   have occ : Occurs s U C.point := ⟨C.occurs.1,fun _ => rfl⟩
-  have ans := receive_over_low rec law (canonical_project rec.1) acEmbed dEmbed C.point occ hm full above ix low
-  have eq : C.point ∘ f = xs := funext (point_inclusion ac)
-  exact eq ▸ ans
+  rw [← show C.point ∘ f = xs from funext (point_inclusion ac)]
+  apply receive_over_low rec law (canonical_project rec.1) acEmbed dEmbed _ occ (minimal trivial)
+    _ _ ix low
+  · rw [grade]; exact (le_max_left ..).trans large.le
+  · intro j _ finite
+    rw [grade,← ENat.natCast_toNat finite]
+    have hj := Finset.le_sup (f := fun i => ((D.label i).offset ξ).toNat) (Finset.mem_univ j)
+    exact ENat.natCast_lt_natCast.mpr ((hj.trans ((le_max_right ..).trans (le_max_right ..))).trans_lt large)
 
 end VCSimpler.Reading

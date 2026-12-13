@@ -40,13 +40,7 @@ theorem reaches_succ_iff {ξ} {l : M → Stamp} (u : Receiver ξ l) :
       | top => rfl
       | coe k =>
         obtain ⟨x,hx,lt,_⟩ := high k
-        apply (lt.not_ge (iSup_le fun C => ?_)).elim
-        by_cases h : x ∈ Set.range C.point
-        · obtain ⟨i,rfl⟩ := h
-          rw [C.local_point u.1]
-          exact (ENat.natCast_le_natCast.mpr (C.chart.tables.row_le_grade
-            (mem_finalTop.mpr ((C.occurs.2 i).symm.trans hx)))).trans (C.grade_le_bound.trans_eq eq)
-        · simp [Context.localOffset,h]
+        exact (lt.not_ge ((Context.limiting_le u.1 hx).trans_eq eq)).elim
     obtain ⟨_,top,_,finite⟩ := high 0
     exact ⟨_,canonical_receives u bound top finite.ne⟩
 
@@ -56,18 +50,22 @@ theorem Reaches.limit {δ} (hd : Order.IsSuccLimit δ) (h : ∀ η < δ, Reaches
   have coherent (i j : Set.Iio δ) (he : i ≤ j) := receiver_unique (receiver_project (recv j) he) (recv i)
   exact receiver_limit hd tower recv (fun i j he => congrFun (coherent i j he))
 
-theorem misses_countable_stage [Countable M] : ∃ ξ < ω₁, ¬ Reaches M ξ := by
-  classical
-  by_contra! all
-  obtain ⟨l,r⟩ := Reaches.limit (isSuccLimit_omega 1) all
-  have hit (i : Ico 0 (ω₁ : Ordinal.{0})) : ∃ x, l x = some (i.val,1) := by
+theorem Receiver.stage_embedding {ξ} {l : M → Stamp} (r : Receiver ξ l) : Nonempty (Set.Iio ξ ↪ M) := by
+  have hit (i : Set.Iio ξ) : ∃ x, l x = some (i.val,1) := by
     obtain ⟨x,hx⟩ := successor_departs
-      (receiver_project r (Order.succ_le_of_lt i.property.2)) 1
+      (receiver_project r (Order.succ_le_of_lt i.property)) 1
     exact ⟨x,Stamp.eq_of_project_some hx⟩
   choose pt stamp using hit
   have inj : Function.Injective pt := fun i j h => Subtype.ext
     (congrArg Prod.fst (Option.some.inj ((stamp i).symm.trans ((congrArg l h).trans (stamp j)))))
-  exact TauCeti.not_countable_Ico_omega_one (omega_pos 1) (countable_coe_iff.mp inj.countable)
+  exact ⟨⟨pt,inj⟩⟩
+
+theorem misses_countable_stage [Countable M] : ∃ ξ < ω₁, ¬ Reaches M ξ := by
+  by_contra! all
+  obtain ⟨_,r⟩ := Reaches.limit (isSuccLimit_omega 1) all
+  obtain ⟨e⟩ := r.stage_embedding
+  exact TauCeti.not_countable_Ico_omega_one (omega_pos 1)
+    ((countable_coe_iff.mp e.injective.countable).mono Ico_subset_Iio_self)
 
 /-- A tower which stops below a given cut has a final receiver below that cut. -/
 theorem Reaches.to_cut {δ : Ordinal.{0}} (base : Reaches M 0)

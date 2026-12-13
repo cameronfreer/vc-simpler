@@ -28,10 +28,10 @@ theorem successor_unbounded (v : Receiver (Order.succ ξ) q)
 
 /-- One departure forces every finite observation of every other offset.
 All claims here are on the original carrier, with no game or pair test. -/
-theorem successor_offset (v : Receiver (Order.succ ξ) q) (proj : ∀ x, (q x).project ξ = l x)
+theorem resolved_offset (v : Lawful (Order.succ ξ) q) (proj : ∀ x, (q x).project ξ = l x)
+    (bound : gradeBound ξ l = ⊤) {y d} (hy : q y = some (ξ,d))
     {x} (hx : l x = none) : (q x).offset ξ = limiting ξ l x := by
-  have law : Lawful ξ l := (funext proj) ▸ lawful_project v.1 (Order.le_succ ξ)
-  obtain ⟨y,hy⟩ := successor_departs v 1
+  have law : Lawful ξ l := (funext proj) ▸ lawful_project v (Order.le_succ ξ)
   obtain ⟨A,ha⟩ := exists_cover law ![x,y]
   obtain ⟨i,hi⟩ := ha (Set.mem_range_self 0)
   obtain ⟨j,hj⟩ := ha (Set.mem_range_self 1)
@@ -41,8 +41,8 @@ theorem successor_offset (v : Receiver (Order.succ ξ) q) (proj : ∀ x, (q x).p
   apply ENat.eq_of_forall_natCast_le_iff
   intro n
   obtain ⟨B,ab,cap⟩ := A.approximate law n
-  obtain ⟨C,bc,gt⟩ := B.higher law (successor_unbounded v proj) (n+1)
-  have off := v.1.blocks _ _ C.occurs.1 ξ (Order.lt_succ ξ)
+  obtain ⟨C,bc,gt⟩ := B.higher law bound (max n d.val)
+  have off := v.blocks _ _ C.occurs.1 ξ (Order.lt_succ ξ)
   have start : startingMask (q ∘ C.point) ξ = finalTop C.chart.label := by
     ext t; simp only [mem_startingMask,mem_finalTop,Function.comp_apply,← Stamp.project_eq_none,proj,C.occurs.2]
   rw [start] at off
@@ -53,12 +53,37 @@ theorem successor_offset (v : Receiver (Order.succ ξ) q) (proj : ∀ x, (q x).p
   have ty := mem_finalTop.mpr ((C.occurs.2 (inclusion ac j)).symm.trans
     ((proj _).symm.trans (Stamp.project_eq_none.mpr (cy ▸ hy ▸ le_rfl))))
   have low : (q (C.point (inclusion ac j))).offset ξ < C.topGrade := by
-    rw [cy,hy]; simpa [Stamp.offset] using (Nat.succ_le_succ (Nat.zero_le n)).trans_lt gt
+    rw [cy,hy]; simpa [Stamp.offset] using (le_max_right ..).trans_lt gt
   have row := C.chart.tables.low_forces_row off ty low _ tx
   have eq := cap C bc i ti
   rw [← point_inclusion ac i,C.local_point law,← row,point_inclusion,hi,min_assoc] at eq
-  erw [min_eq_right (ENat.natCast_le_natCast.mpr ((Nat.lt_of_succ_lt gt).le))] at eq
+  erw [min_eq_right (ENat.natCast_le_natCast.mpr ((le_max_left ..).trans gt.le))] at eq
   exact min_eq_right_iff.symm.trans ((congrArg (· = (n : ℕ∞)) eq).to_iff.trans min_eq_right_iff)
+
+theorem successor_offset (v : Receiver (Order.succ ξ) q) (proj : ∀ x, (q x).project ξ = l x)
+    {x} (hx : l x = none) : (q x).offset ξ = limiting ξ l x := by
+  obtain ⟨_,hy⟩ := successor_departs v 1
+  exact resolved_offset v.1 proj (successor_unbounded v proj) hy hx
+
+theorem resolved_receives (r : Receiver ξ l) (v : Lawful (Order.succ ξ) q)
+    (proj : ∀ x, (q x).project ξ = l x) (bound : gradeBound ξ l = ⊤) {y d}
+    (hy : q y = some (ξ,d)) : Receiver (Order.succ ξ) q := by
+  have top : l y = none := (proj y).symm.trans (Stamp.project_eq_none.mpr (hy ▸ le_rfl))
+  have eq : q = canonical ξ l := by
+    funext x
+    apply Stamp.successor_ext (v.visible x) ((canonical_lawful r.1).visible x)
+      ((proj x).trans (canonical_project r.1 x).symm)
+    intro p
+    have h := (proj x).symm.trans (Stamp.project_eq_none.mpr p)
+    have val := resolved_offset v proj bound hy h
+    have pos : 0 < limiting ξ l x := by
+      rw [← val]
+      rcases Stamp.offset_at_successor (v.visible x) p with e|⟨n,e⟩ <;> simp [e,Stamp.offset]
+    simpa [canonical,h,Stamp.offset_depart ξ pos] using val
+  rw [eq]
+  apply canonical_receives r bound top
+  rw [← resolved_offset v proj bound hy top,hy]
+  simp [Stamp.offset]
 
 theorem receiver_unique {r : M → Stamp} (u : Receiver ξ l) (v : Receiver ξ r) : l = r := by
   induction ξ using Ordinal.limitRecOn generalizing l r with
