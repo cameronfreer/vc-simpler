@@ -10,9 +10,9 @@ namespace VCSimpler.UncountableModel
 
 open Chart Ordinal Set
 
-variable {X : Type*} {K : ℕ∞} {S : Set (Node X K)}
+variable {w : Stage} {X : Type*} {K : ℕ∞} {S : Set (Node w X K)}
 
-def Accepts (A : Node X K) (D : Chart (Fin (A.n+1)) first) (B : Node X K) :=
+def Accepts (A : Node w X K) (D : Chart (Fin (A.n+1)) w.ξ) (B : Node w X K) :=
   ∃ f : Fin (A.n+1) ↪ Fin B.n, D.Embeds B.c f ∧ ∀ i, B.pt (f (Fin.castAdd 1 i)) = A.pt i
 
 theorem Good.fresh (hs : Good S) (e : Iio first ≃ X) :
@@ -26,8 +26,8 @@ theorem Good.fresh (hs : Good S) (e : Iio first ≃ X) :
   have cnt : (Iio first).Countable := countable_coe_iff.mp e.injective.countable
   exact TauCeti.not_countable_Ico_omega_one (omega_pos 1) (cnt.mono Ico_subset_Iio_self)
 
-theorem Good.realize (hs : Good S) (e : Iio first ≃ X) {A : Node X K} (h : A ∈ S)
-    {D : Chart (Fin (A.n+1)) first} (hd : A.c.Embeds D (Fin.castAddEmb 1)) (le : D.topGrade ≤ K) :
+theorem Good.realize (hs : Good S) (e : Iio first ≃ X) {A : Node w X K} (h : A ∈ S)
+    {D : Chart (Fin (A.n+1)) w.ξ} (hd : A.c.Embeds D (Fin.castAddEmb 1)) (le : D.topGrade ≤ K) :
     ∃ T, Good T ∧ S ⊆ T ∧ ∃ B ∈ T, Accepts A D B := by
   obtain ⟨x,hx⟩ := hs.fresh e
   let E : A.Extra x := ⟨D,hd,le,hx A h⟩
@@ -42,14 +42,14 @@ theorem Good.cover (hs : Good S) (x : X) :
   by_cases old : ∃ B ∈ S, x ∈ range B.pt
   · exact ⟨S,hs,Subset.rfl,old⟩
   push Not at old
-  let D := Uniform.departing (Fin 1) 1 (omega_pos 1)
+  let D := Uniform.departing (Fin 1) 1 w.pos
   have grade : D.topGrade = 0 := D.tables.grade_eq_zero_iff.mpr (by ext; simp [D,Uniform.departing,finalTop])
-  let E : (Node.empty X K).Extra x :=
+  let E : (Node.empty w X K).Extra x :=
     ⟨D,Generic.empty_embeds D (Fin.castAddEmb 1),show (D.topGrade : ℕ∞) ≤ K by simp [grade],old _ hs.nil⟩
   obtain ⟨T,ht,st,mem⟩ := hs.adjoin hs.nil old E
   exact ⟨T,ht,st,E.node,mem,E.last⟩
 
-theorem Good.meet {I : Type*} [Countable I] (hs : Good S) (Q : I → Node X K → Prop)
+theorem Good.meet {I : Type*} [Countable I] (hs : Good S) (Q : I → Node w X K → Prop)
     (dense : ∀ i T, Good T → S ⊆ T → ∃ U, Good U ∧ T ⊆ U ∧ ∃ B ∈ U, Q i B) :
     ∃ T, Good T ∧ S ⊆ T ∧ ∀ i, ∃ B ∈ T, Q i B := by
   classical
@@ -57,7 +57,7 @@ theorem Good.meet {I : Type*} [Countable I] (hs : Good S) (Q : I → Node X K �
   | inl empty => exact ⟨S,hs,Subset.rfl,fun i => isEmptyElim i⟩
   | inr nonempty =>
   obtain ⟨f,hf⟩ := exists_surjective_nat I
-  let State := {T : Set (Node X K) // Good T ∧ S ⊆ T}
+  let State := {T : Set (Node w X K) // Good T ∧ S ⊆ T}
   have step (i) (s : State) : ∃ t : State, s.val ⊆ t.val ∧ ∃ B ∈ t.val, Q (f i) B := by
     obtain ⟨U,hu,su,h⟩ := dense (f i) _ s.property.1 s.property.2
     exact ⟨⟨U,hu,s.property.2.trans su⟩,su,h⟩
@@ -72,31 +72,31 @@ theorem Good.meet {I : Type*} [Countable I] (hs : Good S) (Q : I → Node X K �
   obtain ⟨B,hb,h⟩ := (step j (p j)).choose_spec.2
   exact ⟨B,mem_iUnion.mpr ⟨j+1,hb⟩,h⟩
 
-def Handles (S T : Set (Node X K)) (α : Iio first) :=
-  ∀ A ∈ S, ∀ η < α.val, ∀ D : Chart (Fin (A.n+1)) η, ∀ h : η ≤ first,
-    A.c.Embeds (D.promote h) (Fin.castAddEmb 1) → D.topGrade ≤ K →
-    ∃ B ∈ T, Accepts A (D.promote h) B
+def Handles (S T : Set (Node w X K)) (α : Iio first) :=
+  ∀ A ∈ S, ∀ D : Chart (Fin (A.n+1)) w.ξ, (w.code _ D).val < α.val →
+    A.c.Embeds D (Fin.castAddEmb 1) → D.topGrade ≤ K → ∃ B ∈ T, Accepts A D B
 
 theorem Good.advance (hs : Good S) (e : Iio first ≃ X) (α : Iio first) :
     ∃ T, Good T ∧ S ⊆ T ∧ (∃ B ∈ T, e α ∈ range B.pt) ∧ Handles S T α := by
-  let I := Σ A : S, Σ η : Iio α.val, Chart (Fin (A.val.n+1)) η.val
-  let le (η : Iio α.val) : η.val ≤ first := η.property.le.trans α.property.le
+  let F (A : S) := {D : Chart (Fin (A.val.n+1)) w.ξ // (w.code _ D).val < α.val}
   have := hs.count.to_subtype
-  have := (Cardinal.countable_Iio_of_lt_omega_one α.property).to_subtype
-  have cnt (A : S) (η : Iio α.val) := Chart.countable_at η.val (η.property.trans α.property) (A.val.n+1)
-  have : Countable I := inferInstanceAs (Countable (Σ A : S, Σ η : Iio α.val, Chart (Fin (A.val.n+1)) η.val))
-  let Q (i : I) (B : Node X K) :=
-    i.1.val.c.Embeds (i.2.2.promote (le i.2.1)) (Fin.castAddEmb 1) →
-    i.2.2.topGrade ≤ K → Accepts i.1.val (i.2.2.promote (le i.2.1)) B
+  have cnt (A : S) : Countable (F A) := by
+    have := (Cardinal.countable_Iio_of_lt_omega_one α.property).to_subtype
+    exact Function.Injective.countable (f := fun d : F A =>
+      (⟨(w.code _ d.val).val,d.property⟩ : Iio α.val))
+      fun _ _ h => Subtype.ext ((w.code _).injective (Subtype.ext (congrArg (fun t : Iio α.val => t.val) h)))
+  let Q (i : Σ A, F A) (B : Node w X K) :=
+    i.1.val.c.Embeds i.2.val (Fin.castAddEmb 1) →
+    i.2.val.topGrade ≤ K → Accepts i.1.val i.2.val B
   obtain ⟨R,hr,sr,P,hp,x⟩ := hs.cover (e α)
   suffices dense : ∀ i T, Good T → R ⊆ T → ∃ U, Good U ∧ T ⊆ U ∧ ∃ B ∈ U, Q i B by
     obtain ⟨T,ht,rt,all⟩ := hr.meet Q dense
     refine ⟨T,ht,sr.trans rt,⟨P,rt hp,x⟩,?_⟩
-    intro A ha η hη D h hd small
-    obtain ⟨B,hb,ok⟩ := all ⟨⟨A,ha⟩,⟨η,hη⟩,D⟩
+    intro A ha D late hd small
+    obtain ⟨B,hb,ok⟩ := all ⟨⟨A,ha⟩,D,late⟩
     exact ⟨B,hb,ok hd small⟩
-  rintro ⟨A,η,D⟩ T ht rt
-  by_cases ready : A.val.c.Embeds (D.promote (le η)) (Fin.castAddEmb 1) ∧ D.topGrade ≤ K
+  rintro ⟨A,D,late⟩ T ht rt
+  by_cases ready : A.val.c.Embeds D (Fin.castAddEmb 1) ∧ D.topGrade ≤ K
   · obtain ⟨U,hu,tu,B,hb,ok⟩ := ht.realize e (rt (sr A.property)) ready.1 ready.2
     exact ⟨U,hu,tu,B,hb,fun _ _ => ok⟩
   exact ⟨T,ht,Subset.rfl,_,ht.nil,fun h g => (ready ⟨h,g⟩).elim⟩
