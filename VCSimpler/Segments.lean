@@ -26,9 +26,9 @@ def initial (δ : Ordinal.{0}) : Setoid Model.{u} where
     exact ⟨fun X α _ => ⟨refl X α,refl X α⟩,fun f α h => (f α h).symm,
       fun f g α h => ⟨comp (f α h).1 (g α h).1,comp (g α h).2 (f α h).2⟩⟩
 
-/-- For a cut closed under adding ω, the only information forgotten by truncation
+/-- For a limit cut, the only information forgotten by truncation
 is the distinction between models that have both reached the cut. -/
-theorem initial_iff {δ : Ordinal.{0}} (closed : ∀ α < δ, α + ω < δ) (X Y : Model.{u}) :
+theorem initial_iff {δ : Ordinal.{0}} (lim : Order.IsSuccLimit δ) (X Y : Model.{u}) :
     (initial δ).r X Y ↔ PotentialIso (L := chartLanguage) X.carrier Y.carrier ∨
       Reaches X.carrier δ ∧ Reaches Y.carrier δ := by
   constructor
@@ -39,7 +39,7 @@ theorem initial_iff {δ : Ordinal.{0}} (closed : ∀ α < δ, α + ω < δ) (X Y
     · exact .inr ⟨⟨_,receiver_project r (le_min_iff.mp big).1⟩,
         ⟨_,receiver_project s (le_min_iff.mp big).2⟩⟩
     left
-    have both := h _ (closed _ (lt_of_not_ge big))
+    have both := h _ (lim.add_one_lt (lt_of_not_ge big))
     rcases le_total α β with le|le
     · rw [min_eq_left le] at both
       exact (potential_iff_lists r (receiver_project s le) (.inl a)).mpr both
@@ -55,7 +55,7 @@ abbrev Segments := Quotient (initial.{u} (ω₁ : Ordinal.{0}))
 theorem segments_count : #Segments.{u} = ℵ₁ := by
   let I := Set.Iio (ω₁ : Ordinal.{0})
   have sz : #I = ℵ₁ := by unfold I; simp [cardinalMk_Iio]
-  have cut := initial_iff.{u} (δ := ω₁) (fun _ lt => isPrincipal_add_omega 1 lt omega0_lt_omega_one)
+  have cut := initial_iff.{u} (δ := ω₁) (isSuccLimit_omega 1)
   apply le_antisymm
   · have spec (q : Segments.{u}) :
         ∃ p : Option (I × Tag), match p with

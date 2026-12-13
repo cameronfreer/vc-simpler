@@ -55,6 +55,8 @@ open Lean
 #print axioms VCSimpler.Scott.cut_count
 #print axioms VCSimpler.Scott.all_processes_count
 
+#print axioms VCSimpler.Reading.lists_equal
+#print axioms VCSimpler.Reading.transfer_one
 #print axioms VCSimpler.Scott.initial_iff
 #print axioms VCSimpler.Scott.segments_count
 
