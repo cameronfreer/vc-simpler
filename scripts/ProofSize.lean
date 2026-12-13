@@ -52,6 +52,7 @@ open Lean
 #print axioms VCSimpler.Scott.process_lt_second
 #print axioms VCSimpler.Reading.potential_iff_lists
 #print axioms VCSimpler.Reading.potential_iff_description
+#print axioms VCSimpler.Scott.countable_at_rank
 #print axioms VCSimpler.Scott.cut_count
 #print axioms VCSimpler.Scott.all_processes_count
 

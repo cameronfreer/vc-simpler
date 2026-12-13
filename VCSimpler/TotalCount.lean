@@ -3,7 +3,7 @@ module
 public import VCSimpler.ProcessCount
 public import VCSimpler.Descriptions
 
-/-! # The total process count and the count at arbitrary closed cuts -/
+/-! # The total process count and counts at prescribed ranks -/
 
 @[expose] public section
 
@@ -55,28 +55,53 @@ theorem all_processes_count : #AllProcesses.{u} = ℵ_ 2 := by
 
 def AtRank (ξ : Ordinal.{0}) (X : Model.{u}) := processRank X.carrier = Ordinal.lift.{u} ξ
 
-/-- In particular this covers all uncountable cardinals below the size bound,
-and also cuts of countable cofinality such as omega squared. -/
-theorem cut_count (w : Stage) (lim : Order.IsSuccLimit w.ξ)
-    (closed : ∀ α < w.ξ, α + ω < w.ξ) :
+/-- At a fixed rank only a countable interval of heights can contribute.
+Take its least member; all the others are at most omega steps above it. -/
+theorem countable_heights (δ : Ordinal.{0}) :
+    {ξ : Ordinal.{0} | ξ ≤ δ ∧ δ ≤ ξ + ω}.Countable := by
+  let S := {ξ : Ordinal.{0} | ξ ≤ δ ∧ δ ≤ ξ + ω}
+  obtain ⟨μ,h,first⟩ := wellFounded_lt.has_min S ⟨δ,le_rfl,le_self_add⟩
+  apply ((Set.countable_range fun i : ℕ => μ + (i : Ordinal)).insert (μ + ω)).mono
+  intro ξ hx
+  have lo : μ ≤ ξ := le_of_not_gt (first ξ hx)
+  rcases (hx.1.trans h.2).eq_or_lt with e|lt
+  · exact Or.inl e
+  obtain ⟨n,hn⟩ := Ordinal.lt_omega0.mp (Ordinal.sub_lt_of_lt_add lt omega0_pos)
+  exact Or.inr ⟨n, by simpa only [hn] using Ordinal.add_sub_cancel_of_le lo⟩
+
+/-- This includes successor ranks and the first limit, without computing
+the individual orbit ranks or identifying the precise last stage. -/
+theorem countable_at_rank (δ : Ordinal.{0}) : Countable (Classes (AtRank.{u} δ)) := by
+  let S := {ξ : Ordinal.{0} | ξ ≤ δ ∧ δ ≤ ξ + ω}
+  have : Countable S := (countable_heights δ).to_subtype
+  have spec (q : Classes (AtRank.{u} δ)) :
+      ∃ p : S × Tag, Describes q.out.val.carrier p.1 p.2 := by
+    obtain ⟨ξ,_,stop,t,l,r,a,h,e⟩ := description q.out.val.base
+    have eq : processRank q.out.val.carrier = Ordinal.lift.{u} δ := q.out.property
+    have lo := Ordinal.lift_le.mp ((reached_le_rank r).trans_eq eq)
+    have hi := Ordinal.lift_le.mp (eq.ge.trans ((process_le _).mpr (terminal_stable r stop)))
+    exact ⟨(⟨ξ,lo,hi⟩,t),l,r,a,h,e⟩
+  choose code witness using spec
+  have inj : Function.Injective code := by
+    intro p q eq
+    have k := witness p
+    rw [eq] at k
+    obtain ⟨_,r,_,ha,e⟩ := k
+    obtain ⟨_,s,_,hb,f⟩ := witness q
+    rw [← Quotient.out_eq p,← Quotient.out_eq q]
+    exact Quotient.sound (potential_of_tag r s ha hb (e.trans f.symm))
+  exact inj.countable
+
+/-- Every nonzero limit below omega two has exactly countably many processes. -/
+theorem cut_count (w : Stage) (lim : Order.IsSuccLimit w.ξ) :
     #(Classes (AtRank.{u} w.ξ)) = ℵ₀ := by
   let s (K : ℕ∞) := Classical.choice (samples.{u} w K)
   have r (K) : AtRank w.ξ (s K).X :=
     (rank_at_limit lim (s K).recv).mpr ((s K).grade.symm ▸ (s K).generic)
   let q (K) : Classes (AtRank.{u} w.ξ) := ⟦⟨(s K).X,r K⟩⟧
-  have bij : Function.Bijective q := by
-    refine ⟨fun i j eq => ((s i).same (s j)).mp (Quotient.exact eq),?_⟩
-    intro x
-    obtain ⟨l,u,g⟩ := (rank_eq_cut_iff lim closed x.out.val.base).mp x.out.property
-    let K := gradeBound w.ξ l
-    refine ⟨K,?_⟩
-    apply Eq.trans _ (Quotient.out_eq x)
-    apply Quotient.sound
-    exact potential_of_exact_empty (s K).recv.1 u.1 (s K).generic
-      (show ExactAbove l ∅ (boundedClass w.ξ K) from g)
-  let e := Equiv.ofBijective q bij
-  let := e.symm.injective.countable
-  let := Infinite.of_injective (fun i : ℕ => q ↑i) (fun _ _ h => ENat.natCast_inj.mp (bij.1 h))
+  have inj : Function.Injective q := fun i j eq => ((s i).same (s j)).mp (Quotient.exact eq)
+  let := countable_at_rank.{u} w.ξ
+  let := Infinite.of_injective (fun i : ℕ => q ↑i) (fun _ _ h => ENat.natCast_inj.mp (inj h))
   exact Cardinal.mk_eq_aleph0 _
 
 end VCSimpler.Scott
