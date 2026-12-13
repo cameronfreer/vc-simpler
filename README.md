@@ -123,12 +123,17 @@ rank ω₁. Every other code, including infinity, gives internal rank ω₁ + 1.
    `depth_iff_match_at_limit` is exact at every nonzero limit.
    [StableGeneric](VCSimpler/StableGeneric.lean) gives `rank_at_limit`.
    [Survivors](VCSimpler/Survivors.lean) gives `internal_iff_no_top`.
-3. [RankBridge](VCSimpler/RankBridge.lean) and
+3. At height ξ, `lists_equal` transfers all extensions of a named closed
+   chart with one more point move. To stabilize an arbitrary tuple, name
+   a cover including a determining root, if there is one, and use that
+   move to transfer determination. Thus `terminal_stable` needs ξ + ω
+   in place of ξ + ω + ω.
+4. [RankBridge](VCSimpler/RankBridge.lean) and
    [ScottClasses](VCSimpler/ScottClasses.lean) compare rank and reachability
    at any cut closed under addition of ω. At a nonzero limit of this kind,
    `rank_eq_cut_iff` tests rank by existence of a generic lift. A successor splits a type because
    a point departing at one cannot realize an incident weight of two.
-4. [UncountableTower](VCSimpler/UncountableTower.lean) builds witnesses on
+5. [UncountableTower](VCSimpler/UncountableTower.lean) builds witnesses on
    a copy of ω₁ for **every** bound. Genericity and the level comparison
    now classify the processes directly. The earlier two-sided amalgamation
    argument in [Mutual](VCSimpler/Mutual.lean) remains available separately.
@@ -139,8 +144,8 @@ isomorphism by a common stage and tag. The upper bound uses a last stage
 below ω₂ plus a countable tag. For the lower bound, finite requests at a
 fixed positive stage below ω₂ fit on an ω₁ schedule by coding whole charts.
 The generic of bound zero at each successor stage suffices.
-[Segments](VCSimpler/Segments.lean) proves that truncating at a cut closed
-under adding ω identifies all models reaching it, and otherwise preserves
+[Segments](VCSimpler/Segments.lean) proves that truncating at any nonzero
+limit stage identifies all models reaching it, and otherwise preserves
 potential-isomorphism distinctions.
 
 ### Scope
@@ -180,15 +185,16 @@ process count and spectrum count overlap.
 | Local source lines | v163 (`95b5fd7`) | v165 |
 | --- | ---: | ---: |
 | Spectrum alone | 3,971 | 3,952 |
-| Process count alone | 4,563 | 4,563 |
-| Spectrum and three Scott counts at ω₁ | 5,071 | 5,077 |
-| Same plus stopping tests | 5,170 | 5,265 |
-| Same plus rooted one-point criterion and cut comparisons | 5,241 | 5,288 |
-| Same plus all finite rooted requests and resolved lifts | — | 5,438 |
-| All audited targets including size, segments and total count | — | 5,924 |
-| Entire library including imports, comments and blanks | 7,763 | 8,459 |
+| Process count alone | 4,563 | 4,780 |
+| Spectrum and three Scott counts at ω₁ | 5,071 | 5,294 |
+| Same plus stopping tests | 5,170 | 5,430 |
+| Same plus rooted one-point criterion and cut comparisons | 5,241 | 5,453 |
+| Same plus all finite rooted requests and resolved lifts | — | 5,472 |
+| All audited targets including size, segments and total count | — | 5,943 |
+| Entire library including imports, comments and blanks | 7,763 | 8,486 |
 
-The stopping test now uses the pair-weight theorem for every level, including
+The standalone process count now includes the finite request test used in
+the tighter stabilization bound. The stopping test now uses the pair-weight theorem for every level, including
 terminal levels. To compare just the previous targets use
 `git show 95b5fd7:scripts/ProofSize.lean | lake env lean --stdin` in each
 built checkout.
