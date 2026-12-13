@@ -55,6 +55,9 @@ open Lean
 #print axioms VCSimpler.Scott.cut_count
 #print axioms VCSimpler.Scott.all_processes_count
 
+#print axioms VCSimpler.Scott.initial_iff
+#print axioms VCSimpler.Scott.segments_count
+
 run_cmd do
   let e ← getEnv
   let mut seen : NameSet := {}
@@ -73,7 +76,8 @@ run_cmd do
       ``VCSimpler.Reading.resolved_receives]),
     ("size, descriptions and counts", [``VCSimpler.Reading.Reaches.card_eq,
       ``VCSimpler.Reading.potential_iff_description, ``VCSimpler.Reading.potential_iff_lists,
-      ``VCSimpler.Scott.process_lt_second, ``VCSimpler.Scott.cut_count, ``VCSimpler.Scott.all_processes_count])]
+      ``VCSimpler.Scott.process_lt_second, ``VCSimpler.Scott.cut_count, ``VCSimpler.Scott.all_processes_count,
+      ``VCSimpler.Scott.initial_iff, ``VCSimpler.Scott.segments_count])]
   let main := ("spectrum", [``VCSimpler.finite_profile_spectrum]) :: rest ++ more
   let tasks := if (← IO.getEnv "PROCESS_FIRST") == some "1"
     then ("process count", [``VCSimpler.Scott.process_count]) :: main else main

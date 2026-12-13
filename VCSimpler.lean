@@ -8,3 +8,4 @@ public import VCSimpler.SingleTest
 public import VCSimpler.Three
 public import VCSimpler.Descriptions
 public import VCSimpler.TotalCount
+public import VCSimpler.Segments
