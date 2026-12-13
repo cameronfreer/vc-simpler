@@ -100,15 +100,9 @@ open Ordinal
 
 /-- Every block is used. This works without countability of the carrier. -/
 theorem Receiver.card_ge (r : Receiver ξ l) : Cardinal.lift.{u} ξ.card ≤ #M := by
-  have hit (i : Set.Iio ξ) : ∃ x, l x = some (i.val,1) := by
-    obtain ⟨x,hx⟩ := successor_departs
-      (receiver_project r (Order.succ_le_of_lt i.property)) 1
-    exact ⟨x,Stamp.eq_of_project_some hx⟩
-  choose pt stamp using hit
-  have inj : Function.Injective pt := fun i j h => Subtype.ext
-    (congrArg Prod.fst (Option.some.inj ((stamp i).symm.trans ((congrArg l h).trans (stamp j)))))
+  obtain ⟨pt⟩ := r.stage_embedding
   have e := (Ordinal.ToType.mk (o := ξ)).toEquiv.symm.injective
-  simpa using Cardinal.lift_mk_le_lift_mk_of_injective (inj.comp e)
+  simpa using Cardinal.lift_mk_le_lift_mk_of_injective (pt.injective.comp e)
 
 theorem Reaches.card_eq (r : Reaches M ω₁) : #M = ℵ₁ := by
   obtain ⟨l,h⟩ := r

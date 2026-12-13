@@ -56,18 +56,22 @@ theorem Reaches.limit {δ} (hd : Order.IsSuccLimit δ) (h : ∀ η < δ, Reaches
   have coherent (i j : Set.Iio δ) (he : i ≤ j) := receiver_unique (receiver_project (recv j) he) (recv i)
   exact receiver_limit hd tower recv (fun i j he => congrFun (coherent i j he))
 
-theorem misses_countable_stage [Countable M] : ∃ ξ < ω₁, ¬ Reaches M ξ := by
-  classical
-  by_contra! all
-  obtain ⟨l,r⟩ := Reaches.limit (isSuccLimit_omega 1) all
-  have hit (i : Ico 0 (ω₁ : Ordinal.{0})) : ∃ x, l x = some (i.val,1) := by
+theorem Receiver.stage_embedding {ξ} {l : M → Stamp} (r : Receiver ξ l) : Nonempty (Set.Iio ξ ↪ M) := by
+  have hit (i : Set.Iio ξ) : ∃ x, l x = some (i.val,1) := by
     obtain ⟨x,hx⟩ := successor_departs
-      (receiver_project r (Order.succ_le_of_lt i.property.2)) 1
+      (receiver_project r (Order.succ_le_of_lt i.property)) 1
     exact ⟨x,Stamp.eq_of_project_some hx⟩
   choose pt stamp using hit
   have inj : Function.Injective pt := fun i j h => Subtype.ext
     (congrArg Prod.fst (Option.some.inj ((stamp i).symm.trans ((congrArg l h).trans (stamp j)))))
-  exact TauCeti.not_countable_Ico_omega_one (omega_pos 1) (countable_coe_iff.mp inj.countable)
+  exact ⟨⟨pt,inj⟩⟩
+
+theorem misses_countable_stage [Countable M] : ∃ ξ < ω₁, ¬ Reaches M ξ := by
+  by_contra! all
+  obtain ⟨_,r⟩ := Reaches.limit (isSuccLimit_omega 1) all
+  obtain ⟨e⟩ := r.stage_embedding
+  exact TauCeti.not_countable_Ico_omega_one (omega_pos 1)
+    ((countable_coe_iff.mp e.injective.countable).mono Ico_subset_Iio_self)
 
 /-- A tower which stops below a given cut has a final receiver below that cut. -/
 theorem Reaches.to_cut {δ : Ordinal.{0}} (base : Reaches M 0)
