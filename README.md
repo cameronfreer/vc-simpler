@@ -1,7 +1,7 @@
 # vc-simpler
 
 This Lean formalization develops the one-point sentence `Coding.sentence`
-and parts of the spectrum and Scott-process arguments of v164–165.
+and parts of the spectrum and Scott-process arguments of v164–165, with the v167 degree and chain results below.
 Import
 [`VCSimpler.Spectrum`](VCSimpler/Spectrum.lean) for the two main theorems.
 The full [`VCSimpler`](VCSimpler.lean) import adds the
@@ -157,6 +157,23 @@ where an earlier height could also contribute.
 limit stage identifies all models reaching it, and otherwise preserves
 potential-isomorphism distinctions.
 
+### Tuple degrees and elementary chains
+
+[Degrees](VCSimpler/Degrees.lean) takes the smallest top grade of a
+closed cover of a tuple. At any nonzero limit below ω₂, a receiver realizes
+the tuple's back-and-forth type exactly when its bound reaches that grade.
+`rkLe_iff` computes semantic implication of realization over all small
+models reaching the level. The separating models have size ℵ₁.
+Every natural degree occurs and every nonempty lower set is realized.
+
+[PrimeChains](VCSimpler/PrimeChains.lean) proves a sufficient condition
+for the unbounded generic. Each point must belong to images of receivers
+with flat determining roots of arbitrarily large grade, under maps
+preserving tuple types at the level. This includes an elementary union
+with cofinally many such stages. The construction of all the other
+limits, the results for arbitrary counterexamples and the descriptive
+set theory of transition maps remain hand arguments.
+
 ### Scope
 
 The Lean statements use TauCeti's single-point back-and-forth, potential
@@ -165,7 +182,7 @@ initial segments. The remaining manuscript results include the general
 linear-order construction, the unweighted forest dictionary, the complete
 terminal realization and individual rank tables, the finite-tuple variants,
 the topology and multiplicity of processes,
-and the degree and index-set results. The ℵ₂ count is for potential-isomorphism
+and the Turing degree and index-set results. The ℵ₂ count is for potential-isomorphism
 classes. Multiplicity counts actual isomorphism types within one such class.
 
 ## Verification
@@ -208,6 +225,10 @@ script fails on any axiom outside `propext`, `Classical.choice` and `Quot.sound`
 | Same plus size, descriptions, segments and total count | — | 5,966 |
 | Union of all 46 axiom-checked targets | — | 6,013 |
 | Entire library including imports, comments and blanks | 7,763 | 8,511 |
+
+On the v167 branch the degree and ideal theorems add 81 lines to the
+audited union and the pointed-chain results add 58. The 53 targets use
+6,152 local lines in total. The spectrum still uses 3,952 lines.
 
 The standalone spectrum went from 4,159 local lines at `3999b93` to
 4,123, 4,133, 3,975, 3,971 and 3,952 at the heads of PRs #1 through #5.

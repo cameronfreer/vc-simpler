@@ -114,4 +114,3 @@ theorem realizes_ideal (I : Set ℕ) (ne : I.Nonempty)
   rw [realized_iff_grade lim r U.recv a,U.grade,hK]
 
 end VCSimpler.Reading
-

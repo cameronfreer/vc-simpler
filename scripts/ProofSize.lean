@@ -56,7 +56,11 @@ run_cmd do
       ``VCSimpler.Scott.countable_at_rank,
       ``VCSimpler.Reading.lists_equal,
       ``VCSimpler.Reading.transfer_one,
-      ``VCSimpler.Reading.terminal_stable])]
+      ``VCSimpler.Reading.terminal_stable]),
+    ("tuple degrees and ideals", [``VCSimpler.Reading.realized_iff_grade,
+      ``VCSimpler.Reading.rkLe_iff, ``VCSimpler.Reading.tupleGrade_of_occurs,
+      ``VCSimpler.Reading.tupleGrade_surjective, ``VCSimpler.Reading.realizes_ideal]),
+    ("pointed chains", [``VCSimpler.Reading.flat_image, ``VCSimpler.Reading.generic_of_pointed_cover])]
   let main := ("spectrum", [``VCSimpler.finite_profile_spectrum]) :: rest ++ more
   let audited := (main.flatMap Prod.snd).eraseDups
   let standard := [``propext, ``Classical.choice, ``Quot.sound]
