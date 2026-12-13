@@ -15,19 +15,11 @@ instance {α : Type} [DecidableEq α] [Fintype α] : Countable (Tables α) := by
   let code (p : Tables α) := (p.closed, p.order.le, p.row)
   apply Function.Injective.countable (f := code)
   intro p q he
-  have hc := congrArg Prod.fst he
-  have hl := congrArg (fun z => z.2.1) he
-  have hr := congrArg (fun z => z.2.2) he
-  change p.closed = q.closed at hc
-  change p.order.le = q.order.le at hl
-  change p.row = q.row at hr
-  have ho : p.order = q.order := PartialOrder.ext fun x y => Iff.of_eq (congrFun (congrFun hl x) y)
-  cases p
-  cases q
-  cases hc
-  cases ho
-  cases hr
-  rfl
+  obtain ⟨hc,ho,hr⟩ := (show p.closed = q.closed ∧ p.order.le = q.order.le ∧ p.row = q.row by
+    simpa only [code,Prod.mk.injEq] using he)
+  exact Tables.ext_data (fun V => iff_of_eq (congrFun hc V))
+    (fun W B => iff_of_eq (congrFun (congrFun ho W) B))
+    (fun B x _ => congrFun (congrFun hr B) x)
 
 abbrev BaseChart (n : ℕ) := {p : Tables (Fin n) // p.Legal}
 
@@ -50,8 +42,8 @@ def Fits {m n} (a : BaseChart m) (d : BaseChart n) (f : Fin m → Fin n) : Prop 
   (∀ W B, a.val.Thin W B ↔ d.val.Thin (W.image f) (B.image f)) ∧
   (∀ B, ∀ x ∈ B, a.val.row B x = d.val.row (B.image f) (f x))
 
-def Requested {n k} (a : BaseChart n) (d : BaseChart (n+k)) : Prop :=
-  a.Fits d (Fin.castAdd k) ∧ d.val.MinimalOver Finset.univ (Finset.univ.image (Fin.castAdd k))
+def Requested {n} (a : BaseChart n) (d : BaseChart (n+1)) : Prop :=
+  a.Fits d (Fin.castAdd 1) ∧ d.val.MinimalOver Finset.univ (Finset.univ.image (Fin.castAdd 1))
 
 end BaseChart
 
@@ -83,8 +75,8 @@ noncomputable def covers : chartLanguage.Sentenceω :=
 
 noncomputable def requests : chartLanguage.Sentenceω := by
   classical
-  exact .iInf fun n => allOf fun a : BaseChart n => .iInf fun k =>
-    allOf fun d : BaseChart (n + k) => if a.Requested d then
+  exact .iInf fun n => allOf fun a : BaseChart n =>
+    allOf fun d : BaseChart (n + 1) => if a.Requested d then
       ((atom a id).imp ((atom d id).exsLast)).alls else ⊤
 
 noncomputable def sentence : chartLanguage.Sentenceω :=

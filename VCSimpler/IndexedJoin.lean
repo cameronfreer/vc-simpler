@@ -1,7 +1,6 @@
 module
 
 public import VCSimpler.FreeSpan
-public import VCSimpler.Limit
 public import VCSimpler.Successor
 public import TauCeti.SetTheory.Cardinal.AlephOne
 
@@ -27,9 +26,12 @@ theorem donor_left (f : Fin a ↪ Fin n) (k : ℕ) (i : Fin a) :
 theorem donor_right (f : Fin a ↪ Fin n) (k : ℕ) (i : Fin k) :
     donorInclusion f k (Fin.natAdd a i) = Fin.natAdd n i := by simp [donorInclusion]
 
-def indexedPlacement (f : Fin a ↪ Fin n) (k : ℕ) : Placement f (Fin.castAddEmb k) (Fin (n+k)) where
+def indexedPlacement (f : Fin a ↪ Fin n) (k : ℕ) (left : k = 1) (right : a+1=n) (protect : Prop) : Placement f (Fin.castAddEmb k) (Fin (n+k)) where
   left := Fin.castAddEmb k
   right := donorInclusion f k
+  left_step := by simp [left]
+  right_step := by simp [← right, left]
+  protectLeft := protect
   commute := by apply Function.Embedding.ext; intro i; exact (donor_left f k i).symm
   cover := by
     apply Finset.eq_univ_of_forall
@@ -53,12 +55,6 @@ def indexedPlacement (f : Fin a ↪ Fin n) (k : ℕ) : Placement f (Fin.castAddE
       obtain ⟨i,_,rfl⟩ := Finset.mem_map.mp hx
       exact Finset.mem_inter.mpr ⟨Finset.mem_map_of_mem _ (Finset.mem_univ (f i)),
         Finset.mem_map.mpr ⟨Fin.castAdd k i,Finset.mem_univ _,donor_left ..⟩⟩
-
-theorem indexed_amalgamation {ξ : Ordinal.{0}} {k} {A : Chart (Fin a) ξ} {C : Chart (Fin n) ξ}
-    {D : Chart (Fin (a+k)) ξ} {f : Fin a ↪ Fin n} (hc : A.Embeds C f)
-    (hd : A.Embeds D (Fin.castAddEmb k)) :
-    ∃ G : Chart (Fin (n+k)) ξ, C.Embeds G (Fin.castAddEmb k) ∧ D.Embeds G (donorInclusion f k) :=
-  (indexedPlacement f k).amalgamate hc hd
 
 open Ordinal in
 theorem countable_at (ξ : Ordinal.{0}) (hξ : ξ < ω₁) (n : ℕ) : Countable (Chart (Fin n) ξ) := by

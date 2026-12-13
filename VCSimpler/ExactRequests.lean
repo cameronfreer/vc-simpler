@@ -56,21 +56,22 @@ theorem realize_covers : SentenceInf.Realize covers M ↔
     realize_diagram]
 
 theorem realize_requests : SentenceInf.Realize requests M ↔
-    ∀ n (a : BaseChart n) k (d : BaseChart (n+k)), a.Requested d →
-      ∀ xs : Fin n → M, Names a xs → ∃ ys : Fin k → M, Names d (Fin.append xs ys) := by
+    ∀ n (a : BaseChart n) (d : BaseChart (n+1)), a.Requested d →
+      ∀ xs : Fin n → M, Names a xs → ∃ ys : Fin 1 → M, Names d (Fin.append xs ys) := by
   classical
   simp only [requests, SentenceInf.realize_def, FormulaInf.realize_def, realize_iInf, allOf,
     realize_iInfAlong]
   repeat' apply forall_congr'; intro _
-  rename_i n a k d
-  by_cases h : a.Requested d <;> simp [h, realize_atom]
+  rename_i n a d
+  by_cases h : a.Requested d <;> simp only [h,ite_true,realize_alls,
+    realize_imp,realize_exsLast,realize_atom,Function.comp_id,ite_false,realize_top] <;> simp
 
 theorem realize_sentence : SentenceInf.Realize sentence M ↔
     (Infinite M ∧
       ∀ n (xs : Fin n → M), Function.Injective xs → ∃ k, ∃ d : BaseChart (n+k), ∃ ys : Fin k → M,
         ExactDiagram d (Fin.append xs ys)) ∧
-    ∀ n (a : BaseChart n) k (d : BaseChart (n+k)), a.Requested d →
-      ∀ xs : Fin n → M, Names a xs → ∃ ys : Fin k → M, Names d (Fin.append xs ys) := by
+    ∀ n (a : BaseChart n) (d : BaseChart (n+1)), a.Requested d →
+      ∀ xs : Fin n → M, Names a xs → ∃ ys : Fin 1 → M, Names d (Fin.append xs ys) := by
   simp only [sentence, SentenceInf.realize_inf, realize_infiniteSentence_iff,
     realize_covers, realize_requests]
 

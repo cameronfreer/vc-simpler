@@ -11,6 +11,37 @@ namespace VCSimpler.Tables
 variable {α β : Type} [DecidableEq α] [Fintype α] [DecidableEq β] [Fintype β]
     (p : Tables α) (e : β ↪ α) (hc : p.closed (Finset.univ.map e))
 
+omit [Fintype α] [Fintype β] [DecidableEq β] in
+theorem exists_map_of_subset {B : Finset β} {W : Finset α} (hw : W ⊆ B.map e) :
+    ∃ R : Finset β, R.map e = W := by
+  refine ⟨B.filter ((· ∈ W) ∘ e), ?_⟩
+  rw [← Finset.filter_map, Finset.filter_mem_eq_inter, Finset.inter_eq_right.mpr hw]
+
+omit [Fintype α] [Fintype β] [DecidableEq β] in
+theorem splits_map {U : Finset β} {P : Finset β → Prop} {Q : Finset α → Prop}
+    (compat : ∀ V, V ⊆ U → (P V ↔ Q (V.map e))) :
+    Splits P U ↔ Splits Q (U.map e) := by
+  constructor
+  · rintro ⟨C,D,c,d,hc,hd,ne,lc,ld,cover⟩
+    refine ⟨C.map e,D.map e,Finset.map_subset_map.mpr c,Finset.map_subset_map.mpr d,
+      (compat C c).mp hc,(compat D d).mp hd,fun h => ne (Finset.map_injective e h),
+      by simpa using lc,by simpa using ld,?_⟩
+    intro V hv sub
+    obtain ⟨W,rfl⟩ := exists_map_of_subset e sub.1
+    have s := Finset.map_subset_map.mp sub.1
+    simpa only [Finset.map_subset_map] using
+      cover W ((compat W s).mpr hv) ⟨s,fun h => sub.2 (Finset.map_subset_map.mpr h)⟩
+  · rintro ⟨C,D,c,d,hc,hd,ne,lc,ld,cover⟩
+    obtain ⟨L,rfl⟩ := exists_map_of_subset e c
+    obtain ⟨R,rfl⟩ := exists_map_of_subset e d
+    have l := Finset.map_subset_map.mp c
+    have r := Finset.map_subset_map.mp d
+    refine ⟨L,R,l,r,(compat L l).mpr hc,(compat R r).mpr hd,fun h => ne (h ▸ rfl),
+      by simpa using lc,by simpa using ld,?_⟩
+    intro V hv sub
+    simpa only [Finset.map_subset_map] using cover (V.map e) ((compat V sub.1).mp hv)
+      ⟨Finset.map_subset_map.mpr sub.1,fun h => sub.2 (Finset.map_subset_map.mp h)⟩
+
 def pullback : Tables β where
   closed B := p.closed (B.map e)
   empty_closed := by simpa using p.empty_closed
@@ -19,6 +50,8 @@ def pullback : Tables β where
   inter_closed := by
     intro B V hB hV
     simpa only [Finset.map_inter] using p.inter_closed hB hV
+  binary {U} hu size := (splits_map e (fun _ _ => Iff.rfl)).mpr
+    (p.binary hu (by simpa using size))
   order := by
     let _ := p.order
     exact PartialOrder.lift (Finset.map e) (Finset.map_injective e)
@@ -28,19 +61,6 @@ def pullback : Tables β where
 
 @[simp] theorem pull_grade (B : Finset β) : (p.pullback e hc).grade B = p.grade (B.map e) := by
   simp [grade, pullback, Finset.sup_map, Function.comp_def]
-
-omit [Fintype α] [Fintype β] [DecidableEq β] in
-theorem exists_map_of_subset {B : Finset β} {W : Finset α} (hw : W ⊆ B.map e) :
-    ∃ R : Finset β, R.map e = W := by
-  refine ⟨B.filter fun x => e x ∈ W, ?_⟩
-  ext y
-  constructor
-  · rintro hy
-    obtain ⟨x, hx, rfl⟩ := Finset.mem_map.mp hy
-    exact (Finset.mem_filter.mp hx).2
-  · intro hy
-    obtain ⟨x, hx, rfl⟩ := Finset.mem_map.mp (hw hy)
-    exact Finset.mem_map_of_mem _ (Finset.mem_filter.mpr ⟨hx, hy⟩)
 
 theorem minimal_pullback_iff (h : p.Legal) (B V : Finset β) :
     (p.pullback e hc).MinimalOver B V ↔ p.MinimalOver (B.map e) (V.map e) := by
@@ -56,13 +76,7 @@ theorem minimal_pullback_iff (h : p.Legal) (B V : Finset β) :
 omit [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β] in
 theorem map_threshold (B : Finset β) (r : α → ℕ∞) (t : ℕ∞) :
     (threshold B (r ∘ e) t).map e = threshold (B.map e) r t := by
-  ext y
-  simp only [Finset.mem_map, mem_threshold, Function.comp_apply]
-  constructor
-  · rintro ⟨x, ⟨hx, ht⟩, rfl⟩
-    exact ⟨⟨x, hx, rfl⟩, ht⟩
-  · rintro ⟨⟨x, hx, rfl⟩, ht⟩
-    exact ⟨x, ⟨hx, ht⟩, rfl⟩
+  simp only [threshold,Finset.filter_map,Function.comp_def]
 
 theorem lawful_pullback {B : Finset β} {r : α → ℕ∞} (hr : p.Lawful (B.map e) r) :
     (p.pullback e hc).Lawful B (r ∘ e) := by

@@ -68,24 +68,8 @@ theorem lawful_project {ξ η : Ordinal.{0}} {l : M → Stamp} (h : Lawful ξ l)
       Stamp.present_project hβ]
   simpa only [hm, Stamp.offset_project hβ] using h.blocks d xs hx β (hβ.trans_le he)
 
-/-- The base of the hierarchy is precisely the countable-model sentence on its
-fixed carrier. The equivalence also holds for carriers of any cardinality. -/
-theorem receiver_zero_iff : Receiver 0 (fun _ : M => none) ↔ SentenceInf.Realize sentence M := by
-  rw [Coding.realize_sentence]
-  constructor
-  · rintro ⟨law, recv⟩
-    refine ⟨⟨law.infinite, realize_covers.mp law.covers⟩, ?_⟩
-    intro n a k d hd xs hx
-    have htop : finalTop (Chart.allTop d).label = Finset.univ := by
-      ext; simp [finalTop, Chart.allTop]
-    obtain ⟨ys, hys, _⟩ := recv n a k (Chart.allTop d) hd.1 (htop ▸ hd.2) xs hx (fun _ => rfl)
-    exact ⟨ys, hys⟩
-  · rintro ⟨⟨hinf, hcov⟩, req⟩
-    refine ⟨⟨hinf, realize_covers.mpr hcov, fun _ => rfl, fun _ _ _ _ h => (not_lt_of_ge bot_le h).elim⟩, ?_⟩
-    intro n a k D hf hm xs hx _
-    have htop : finalTop D.label = Finset.univ := by ext; simp [finalTop, Chart.label_zero]
-    obtain ⟨ys, hys⟩ := req n a k D.base ⟨hf, htop ▸ hm⟩ xs hx
-    exact ⟨ys, hys, fun i => (D.label_zero i).symm⟩
+def Occurs {ξ : Ordinal.{0}} (l : M → Stamp) {n} (C : Chart (Fin n) ξ) (xs : Fin n → M) :=
+  Names C.base xs ∧ ∀ i, l (xs i) = C.label i
 
 end Reading
 end VCSimpler

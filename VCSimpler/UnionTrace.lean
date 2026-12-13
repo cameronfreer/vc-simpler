@@ -10,23 +10,6 @@ namespace VCSimpler
 
 variable {X : Type} [DecidableEq X]
 
-namespace Piece
-
-theorem trace_thin (C : Piece X) {W B V} (h : C.thin W B) (hv : C.closed V) :
-    C.thin (W ∩ V) (B ∩ V) := by
-  simpa only [thin, cut_inter] using C.legal.trace hv.2 h
-
-theorem lift_thin (C : Piece X) {R B V} (hv : C.closed V) (h : C.thin R (B ∩ V)) :
-    ∃ W, C.thin W B ∧ W ∩ V = R ∩ C.points := by
-  obtain ⟨w,hw,he⟩ := C.legal.lift hv.2 (show C.tables.Thin (C.cut R) (C.cut B ∩ C.cut V) by
-    simpa only [thin, cut_inter] using h)
-  refine ⟨C.ambient w, by simpa only [thin,cut_ambient] using hw, ?_⟩
-  have eq := congrArg C.ambient he
-  have distributes (s t : Finset C.points) : C.ambient (s ∩ t) = C.ambient s ∩ C.ambient t := Finset.map_inter ..
-  simpa only [distributes, ambient_cut,Finset.inter_eq_left.mpr hv.1] using eq
-
-end Piece
-
 namespace BinaryJoin
 
 variable [Fintype X] (J : BinaryJoin X) (m : J.Marks)
@@ -62,7 +45,7 @@ private theorem lift_inside {C : Piece X}
     (lift : ∀ {R B}, C.thin R B → ∃ W, (J.order m).le W B ∧ W ∩ C.points = R ∩ C.points)
     {R B V : Finset X} (hv : C.closed V) (hr : R ⊆ V) (h : C.thin R (B ∩ V)) :
     ∃ W, (J.order m).le W B ∧ W ∩ V = R := by
-  obtain ⟨U,hu,he⟩ := C.lift_thin hv h
+  obtain ⟨U,hu,he,_⟩ := C.lift_minimal hv h
   obtain ⟨W,hw,eq⟩ := lift hu
   have restrict := congrArg (· ∩ V) eq
   rw [Finset.inter_assoc, Finset.inter_eq_right.mpr hv.1, Finset.inter_assoc,

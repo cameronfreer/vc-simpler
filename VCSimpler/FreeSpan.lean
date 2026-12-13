@@ -15,6 +15,9 @@ variable {A C D X : Type} [DecidableEq A] [Fintype A] [DecidableEq C] [Fintype C
 structure Placement (f : A ↪ C) (g : A ↪ D) (X : Type) [DecidableEq X] [Fintype X] where
   left : C ↪ X
   right : D ↪ X
+  left_step : Fintype.card C + 1 = Fintype.card X
+  right_step : Fintype.card D + 1 = Fintype.card X
+  protectLeft : Prop
   commute : f.trans left = g.trans right
   cover : carrier left ∪ carrier right = Finset.univ
   meet : carrier left ∩ carrier right = carrier (f.trans left)
@@ -58,6 +61,9 @@ noncomputable def join {a : Chart A ξ} {c : Chart C ξ} {d : Chart D ξ} (hc : 
   left := c.piece p.left
   right := d.piece p.right
   cover := p.cover
+  left_step := by simpa [piece,carrier] using p.left_step
+  right_step := by simpa [piece,carrier] using p.right_step
+  protectLeft := p.protectLeft
   agree := p.agree hc hd
 
 noncomputable def input {a : Chart A ξ} {c : Chart C ξ} {d : Chart D ξ}
@@ -83,12 +89,6 @@ theorem embeds_of_exact {Y : Type} [DecidableEq Y] [Fintype Y] (c : Chart Y ξ) 
   row S x hx := ((c.piece_row e S hx).symm).trans ((h.row (Finset.map_subset_map.mpr (Finset.subset_univ S))
     (e x) (Finset.mem_map_of_mem e hx)).symm)
   label x := ((c.image_label e x).symm).trans (h.labels (ontoCarrier e x)).symm
-
-theorem amalgamate {a : Chart A ξ} {c : Chart C ξ} {d : Chart D ξ}
-    (hc : a.Embeds c f) (hd : a.Embeds d g) :
-    ∃ G : Chart X ξ, c.Embeds G p.left ∧ d.Embeds G p.right :=
-  ⟨(p.input hc hd).amalgam, embeds_of_exact _ _ _ (p.input hc hd).exact_left,
-    embeds_of_exact _ _ _ (p.input hc hd).exact_right⟩
 
 end Placement
 end VCSimpler.Chart

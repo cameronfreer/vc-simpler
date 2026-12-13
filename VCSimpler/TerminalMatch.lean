@@ -14,9 +14,6 @@ open Coding TauCeti FirstOrder
 
 variable {M N : Type*} [chartLanguage.Structure M] [chartLanguage.Structure N] {ξ : Ordinal.{0}}
 
-def Occurs (l : M → Stamp) {n} (C : Chart (Fin n) ξ) (xs : Fin n → M) :=
-  Names C.base xs ∧ ∀ i, l (xs i) = C.label i
-
 def RequestClass (ξ : Ordinal.{0}) := ∀ n, Chart (Fin n) ξ → ∀ k, Chart (Fin (n+k)) ξ → Prop
 
 /-- Above a finite seed, each occurring extension belongs to the indicated
@@ -46,13 +43,13 @@ private theorem extend_seed {l : M → Stamp} {k : N → Stamp} {sm sn n a b} {P
     (h : SeedMatch (ξ := ξ) (n := n) l k sm sn a b) (x : M) :
     ∃ y, SeedMatch (ξ := ξ) l k sm sn (Fin.snoc a x) (Fin.snoc b y) := by
   obtain ⟨m,C,xs,ys,f,src,dst,hm,hn,rfl,rfl⟩ := h
-  obtain ⟨d,D,zs,diag,j,hj⟩ := cover_next u xs (diagram_of_names u src.1).1 x
+  obtain ⟨d,D,zs,diag,p,hp⟩ := cover_tuple u xs (diagram_of_names u src.1).1 (fun _ : Fin 1 => x)
+  let j := p 0
+  have hj : Fin.append xs zs j = x := hp 0
   let sides := Fin.append xs zs
-  let F : Chart (Fin (m+d)) ξ := {
-    tables := D.val, legal := D.property, label := l ∘ sides, visible := fun _ => u.visible _
-    blocks := fun β hb => u.blocks D sides (names_self diag) β hb }
+  let F := u.namedChart D sides (names_self diag)
   have ok : C.base.Fits D (Fin.castAdd d) := fits_of_names diag C.base _ (by simpa [Function.comp_def] using src.1)
-  have labels (i) : C.label i = F.label (Fin.castAdd d i) := by simpa [F,sides] using (src.2 i).symm
+  have labels (i) : C.label i = F.label (Fin.castAdd d i) := by simpa [F,sides,Lawful.namedChart] using (src.2 i).symm
   have req := (um _ _ xs src hm d F ok labels).mp ⟨zs,names_self diag,fun _ => rfl⟩
   obtain ⟨ws,occ⟩ := (vn _ _ ys dst hn d F ok labels).mpr req
   let image := Fin.append ys ws

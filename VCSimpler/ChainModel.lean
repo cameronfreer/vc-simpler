@@ -46,23 +46,6 @@ theorem label_at (i : ℕ) (x : Fin (T.node i).size) : T.label x.val = (T.stageC
 
 theorem visible (x : ℕ) : (T.label x).project ξ = T.label x := (T.stageChart _).visible _
 
-theorem chart_diagram (i : ℕ) :
-    @ExactDiagram ℕ T.structureOn _ (T.stageChart i).base Fin.val :=
-  ⟨Fin.val_injective, fun _ a f => T.names_at i a f⟩
-
-omit T in
-/-- Put any finite injective tuple at the front of an enumeration of an
-entire chain node. -/
-theorem enumerate_node {n m : ℕ} (f : Fin n ↪ Fin m) :
-    ∃ k, ∃ e : Fin (n+k) ≃ Fin m, ∀ i, e (Fin.castAdd k i) = f i := by
-  classical
-  let P (x : Fin m) := x ∈ Set.range f
-  let k := Fintype.card {x // ¬ P x}
-  let e₁ : Fin n ≃ {x // P x} := Equiv.ofInjective f f.injective
-  let e₂ : Fin k ≃ {x // ¬ P x} := (Fintype.equivFin _).symm
-  exact ⟨k,finSumFinEquiv.symm.trans ((Equiv.sumCongr e₁ e₂).trans (Equiv.sumCompl P)),
-    fun i => by simp [e₁,P]⟩
-
 theorem covers : @SentenceInf.Realize chartLanguage ℕ Coding.covers ℕ T.structureOn := by
   let := T.structureOn
   apply realize_covers.mpr
@@ -71,7 +54,7 @@ theorem covers : @SentenceInf.Realize chartLanguage ℕ Coding.covers ℕ T.stru
   have bound (z : Fin n) : xs z < (T.node i).size :=
     ((Finset.le_sup (f := xs) (Finset.mem_univ z)).trans_lt (Nat.lt_succ_self _)).trans_le (T.grows i)
   let f : Fin n ↪ Fin (T.node i).size := ⟨fun z => ⟨xs z,bound z⟩,fun _ _ eq => inj (congrArg Fin.val eq)⟩
-  obtain ⟨k,e,he⟩ := enumerate_node f
+  obtain ⟨k,e,he⟩ := Chart.enumerate_node f
   let D := (T.stageChart i).reindex e
   let ys (j : Fin k) := (e (Fin.natAdd n j)).val
   have eq : Fin.append xs ys = Fin.val ∘ e := by

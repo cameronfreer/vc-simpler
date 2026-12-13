@@ -7,7 +7,7 @@ public import Mathlib.Data.ENat.Lattice
 
 @[expose] public section
 
-/-! # Finite profile systems (v146, §1)
+/-! # Finite profile systems
 
 Rows are totalized by zero away from their mask. The thinning order is a field
 so that the ordinary inclusion order on finsets remains available.
@@ -17,12 +17,20 @@ namespace VCSimpler
 
 variable {α : Type} [DecidableEq α] [Fintype α]
 
+/-- The proper closed subsets of a nontrivial chart are covered by two
+distinct closed subcharts obtained by deleting one point each. -/
+def Splits {X : Type} (closed : Finset X → Prop) (U : Finset X) : Prop :=
+  ∃ C D, C ⊆ U ∧ D ⊆ U ∧ closed C ∧ closed D ∧ C ≠ D ∧
+    C.card + 1 = U.card ∧ D.card + 1 = U.card ∧
+    ∀ V, closed V → V ⊂ U → V ⊆ C ∨ V ⊆ D
+
 structure Tables (α : Type) [DecidableEq α] [Fintype α] where
   closed : Finset α → Prop
   empty_closed : closed ∅
   univ_closed : closed Finset.univ
   singleton_closed (x : α) : closed {x}
   inter_closed {U V} : closed U → closed V → closed (U ∩ V)
+  binary {U} : closed U → 1 < U.card → Splits closed U
   order : PartialOrder (Finset α)
   row : Finset α → α → ℕ
   row_pos {B x} : x ∈ B → 0 < row B x
@@ -30,9 +38,21 @@ structure Tables (α : Type) [DecidableEq α] [Fintype α] where
 
 namespace Tables
 
-variable (p : Tables α)
+abbrev Thin (p : Tables α) (W B : Finset α) : Prop := p.order.le W B
 
-abbrev Thin (W B : Finset α) : Prop := p.order.le W B
+theorem ext_data {p q : Tables α}
+    (closed : ∀ V, p.closed V ↔ q.closed V) (order : ∀ B W, p.Thin B W ↔ q.Thin B W)
+    (row : ∀ B x, x ∈ B → p.row B x = q.row B x) : p = q := by
+  have hc := funext fun V => propext (closed V)
+  have ho : p.order = q.order := PartialOrder.ext order
+  have hr : p.row = q.row := by
+    funext B x
+    by_cases hx : x ∈ B
+    · exact row B x hx
+    · rw [p.row_outside hx,q.row_outside hx]
+  cases p; cases q; cases hc; cases ho; cases hr; rfl
+
+variable (p : Tables α)
 
 def grade (B : Finset α) : ℕ := B.sup (p.row B)
 

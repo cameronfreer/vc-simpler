@@ -12,12 +12,16 @@ variable {α : Type} [Fintype α] [DecidableEq α]
 
 namespace Uniform
 
-def tables (α : Type) [Fintype α] [DecidableEq α] (d : ℕ+) : Tables α where
+variable [Subsingleton α]
+
+def tables (α : Type) [Fintype α] [DecidableEq α] [Subsingleton α] (d : ℕ+) : Tables α where
   closed _ := True
   empty_closed := trivial
   univ_closed := trivial
   singleton_closed _ := trivial
   inter_closed _ _ := trivial
+  binary {U} _ size := False.elim ((not_lt_of_ge (Finset.card_le_one.mpr
+    (fun _ _ _ _ => Subsingleton.elim ..))) size)
   order := inferInstance
   row B x := if x ∈ B then d.val else 0
   row_pos hx := by simp [hx]
@@ -61,7 +65,7 @@ theorem legal (d : ℕ+) : (tables α d).Legal := by
     simp [tables, hb]
 
 /-- A finite homogeneous chart may depart as a whole at any specified block. -/
-noncomputable def departing (α : Type) [DecidableEq α] [Fintype α] (d : ℕ+)
+noncomputable def departing (α : Type) [DecidableEq α] [Fintype α] [Subsingleton α] (d : ℕ+)
     {β ξ : Ordinal.{0}} (hβ : β < ξ) : Chart α ξ where
   tables := tables α d
   legal := legal d
@@ -76,18 +80,13 @@ noncomputable def departing (α : Type) [DecidableEq α] [Fintype α] (d : ℕ+)
 abbrev emptyChart : BaseChart 0 := ⟨tables (Fin 0) 1, legal 1⟩
 
 theorem empty_fits {n} (D : BaseChart n) (f : Fin 0 → Fin n) : emptyChart.Fits D f := by
-  refine ⟨Function.injective_of_subsingleton _, ?_, ?_, ?_⟩
+  refine ⟨Function.injective_of_subsingleton _, ?_, ?_, fun _ i => Fin.elim0 i⟩
   · intro B
-    have hb : B = ∅ := Subsingleton.elim _ _
-    simp only [hb, Finset.image_empty]
+    rw [show B = ∅ from Subsingleton.elim .., Finset.image_empty]
     exact ⟨fun _ => D.val.empty_closed, fun _ => trivial⟩
   · intro W B
-    have hw : W = ∅ := Subsingleton.elim _ _
-    have hb : B = ∅ := Subsingleton.elim _ _
-    simp only [hw, hb, Finset.image_empty]
+    rw [show W = ∅ from Subsingleton.elim .., show B = ∅ from Subsingleton.elim .., Finset.image_empty]
     exact ⟨fun _ => D.val.order.le_refl _, fun _ => Finset.Subset.refl _⟩
-  · intro B x
-    exact Fin.elim0 x
 
 end Uniform
 
@@ -107,25 +106,15 @@ theorem names_empty {ξ : Ordinal.{0}} {l : M → Stamp} (h : Lawful ξ l) :
   have hn := (hd 0 emptyChart f).mpr (empty_fits _ _)
   exact Subsingleton.elim (Fin.append Fin.elim0 ys ∘ f) Fin.elim0 ▸ hn
 
-/-- A receiving stage realizes the grade-d homogeneous chart, of each finite
-size, resolving at offset d in each earlier block. -/
-theorem realizes_departing {ξ β : Ordinal.{0}} {l : M → Stamp} (h : Receiver ξ l)
-    (hb : β < ξ) (d : ℕ+) (n : ℕ) :
-    ∃ ys : Fin (0+n) → M, Names (departing (Fin (0+n)) d hb).base ys ∧
-      ∀ i, l (ys i) = some (β,d) := by
-  let D := departing (Fin (0+n)) d hb
-  have ht : finalTop D.label = ∅ := by ext; simp [D, departing, finalTop]
-  have hm : D.tables.MinimalOver (finalTop D.label) (Finset.univ.image (Fin.castAdd n)) := by
-    rw [ht]
-    exact fun w hw _ => Finset.subset_empty.mp hw
-  obtain ⟨ys, hn, hl⟩ := h.2 0 emptyChart n D (empty_fits D.base _) hm Fin.elim0
-    (names_empty h.1) (fun i => Fin.elim0 i)
-  exact ⟨_, hn, hl⟩
-
+/-- The singleton departing at offset d has empty top, hence is requested over ∅. -/
 theorem successor_departs {ξ : Ordinal.{0}} {l : M → Stamp} (h : Receiver (Order.succ ξ) l)
     (d : ℕ+) : ∃ x, l x = some (ξ,d) := by
-  obtain ⟨ys, _, hl⟩ := realizes_departing h (Order.lt_succ ξ) d 1
-  exact ⟨ys 0, hl 0⟩
+  let D := departing (Fin 1) d (Order.lt_succ ξ)
+  have ht : finalTop D.label = ∅ := by ext; simp [D, departing, finalTop]
+  obtain ⟨_, _, hl⟩ := h.2 0 emptyChart 1 D (empty_fits D.base _)
+    (by rw [ht]; exact fun _ hw _ => Finset.subset_empty.mp hw)
+    Fin.elim0 (names_empty h.1) (fun i => Fin.elim0 i)
+  exact ⟨_, hl 0⟩
 
 end Reading
 end VCSimpler

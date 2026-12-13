@@ -31,6 +31,15 @@ theorem Embeds.fits {n m} {c : Chart (Fin n) ξ} {d : Chart (Fin m) ξ} {f : Fin
   ⟨f.injective,by simpa only [Finset.map_eq_image] using h.closed,
     by simpa only [Finset.map_eq_image] using h.order,by simpa only [Finset.map_eq_image] using h.row⟩
 
+omit [DecidableEq A] in
+theorem start_map (l : B → Stamp) (f : A ↪ B) (β) :
+    (startingMask (l ∘ f) β).map f = startingMask l β ∩ (Finset.univ.map f) := by
+  ext x
+  simp only [Finset.mem_map,Finset.mem_inter,Finset.mem_univ,true_and,mem_startingMask,Function.comp_apply]
+  constructor
+  · rintro ⟨z,hz,rfl⟩; exact ⟨hz,z,rfl⟩
+  · rintro ⟨hp,z,rfl⟩; exact ⟨z,hp,rfl⟩
+
 noncomputable def restrict (c : Chart B ξ) (f : A ↪ B) (hv : c.tables.closed (Finset.univ.map f)) :
     Chart A ξ where
   tables := c.tables.pullback f hv
@@ -38,14 +47,8 @@ noncomputable def restrict (c : Chart B ξ) (f : A ↪ B) (hv : c.tables.closed 
   label := c.label ∘ f
   visible x := c.visible _
   blocks β hb := by
-    have eq : (startingMask (c.label ∘ f) β).map f = startingMask c.label β ∩ (Finset.univ.map f) := by
-      ext x
-      simp only [Finset.mem_map,Finset.mem_inter,Finset.mem_univ,true_and,mem_startingMask,Function.comp_apply]
-      constructor
-      · rintro ⟨z,hz,rfl⟩; exact ⟨hz,z,rfl⟩
-      · rintro ⟨hp,z,rfl⟩; exact ⟨z,hp,rfl⟩
     apply Tables.lawful_pullback (r := fun x => (c.label x).offset β)
-    rw [eq]
+    rw [start_map]
     exact Tables.restrict_lawful c.legal hv (c.blocks β hb)
 
 theorem restrict_embeds (c : Chart B ξ) (f : A ↪ B) (hv) : (c.restrict f hv).Embeds c f :=

@@ -2,7 +2,7 @@ module
 
 public import VCSimpler.InstalledRows
 
-/-! # Binary amalgamation of labeled, overlapping charts (v146, §2) -/
+/-! # Binary amalgamation of labeled, overlapping charts -/
 
 @[expose] public section
 
@@ -74,14 +74,14 @@ noncomputable def amalgam : Chart X ξ where
   blocks := d.blocks
 
 theorem protects_left (B : Finset X) (hB : B = finalTop d.label)
-    (hn : ¬ J.left.minimal B J.overlap) (full : J.left.grade B = J.height B)
+    (enable : J.protectLeft) (hn : ¬ J.left.minimal B J.overlap) (full : J.left.grade B = J.height B)
     (uniform : ∀ x ∈ B, x ∈ J.left.points → J.left.row B x = J.left.grade B) :
     d.amalgam.tables.MinimalOver B J.left.points := by
   apply (J.minimal_left d.protection B).mpr
   by_cases hm : J.right.minimal B J.overlap
   · exact Or.inl hm
   have hu := d.uniform_inactive (hB ▸ d.inactive_top) hn hm
-  refine Or.inr ⟨⟨hn,hm⟩,full,Or.inr ⟨hB,hu,?_⟩⟩
+  refine Or.inr ⟨⟨hn,hm⟩,full,Or.inr ⟨hB,hu,?_,Or.inl enable⟩⟩
   intro x hx hs
   exact (hu x hx).trans (congrArg Nat.cast ((uniform x hx hs).trans full).symm)
 
@@ -93,7 +93,7 @@ theorem protects_right (B : Finset X) (hB : B = finalTop d.label)
   by_cases hm : J.left.minimal B J.overlap
   · exact Or.inl hm
   have hu := d.uniform_inactive (hB ▸ d.inactive_top) hm hn
-  refine Or.inr ⟨⟨hm,hn⟩,full,Or.inr ⟨hB,hu,?_⟩⟩
+  refine Or.inr ⟨⟨hm,hn⟩,full,Or.inr ⟨hB,hu,?_,Or.inr rfl⟩⟩
   intro x hx hs
   exact (hu x hx).trans (congrArg Nat.cast ((uniform x hx hs).trans full).symm)
 

@@ -11,17 +11,6 @@ namespace VCSimpler.Chart
 
 variable {X : Type} [DecidableEq X] [Fintype X] {ξ : Ordinal.{0}}
 
-theorem top_eq_last_threshold (D : Chart X (Order.succ ξ)) :
-    finalTop D.label = Tables.threshold (startingMask D.label ξ) (fun i => (D.label i).offset ξ) ⊤ := by
-  ext i
-  simp only [mem_finalTop,Tables.mem_threshold,mem_startingMask,top_le_iff]
-  constructor
-  · intro h; simp [h,Stamp.Present,Stamp.offset]
-  · rintro ⟨hp,h⟩
-    rcases Stamp.offset_at_successor (D.visible i) hp with done | ⟨n,hn⟩
-    · exact done
-    · simp [hn,Stamp.offset] at h
-
 theorem rigid_at_cap {D E : Chart X (Order.succ ξ)} (tables : E.tables = D.tables)
     (proj : ∀ i, (E.label i).project ξ = (D.label i).project ξ)
     {V : Finset X} (root : ∀ i ∈ V, E.label i = D.label i)

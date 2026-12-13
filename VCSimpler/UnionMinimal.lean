@@ -10,40 +10,6 @@ namespace VCSimpler
 
 variable {X : Type} [DecidableEq X]
 
-namespace Piece
-
-theorem minimal_iff_ambient (C : Piece X) {B V : Finset X} (hv : V ⊆ C.points) :
-    C.minimal B V ↔ ∀ W, C.thin W B → W ∩ V = B ∩ V → W ∩ C.points = B ∩ C.points := by
-  constructor
-  · intro hm W hw he
-    exact C.cut_eq_iff.mp (hm _ hw (by simpa only [← C.cut_inter] using congrArg C.cut he))
-  · intro hm w hw he
-    have eq := congrArg C.ambient he
-    change C.ambient (w ∩ C.cut V) = C.ambient (C.cut B ∩ C.cut V) at eq
-    rw [← C.cut_inter, ambient, Finset.map_inter] at eq
-    change C.ambient w ∩ C.ambient (C.cut V) = C.ambient (C.cut (B ∩ V)) at eq
-    rw [ambient_cut, ambient_cut, Finset.inter_eq_left.mpr hv,
-      Finset.inter_eq_left.mpr (Finset.inter_subset_right.trans hv)] at eq
-    have equal := hm (C.ambient w) (by simpa only [thin,cut_ambient] using hw) eq
-    simpa only [cut_ambient] using C.cut_eq_iff.mpr equal
-
-theorem minimal_of_contained (C : Piece X) {B V : Finset X} (hv : V ⊆ C.points)
-    (hb : B ∩ C.points ⊆ V) : C.minimal B V := by
-  apply (C.minimal_iff_ambient hv).mpr
-  intro W hw eq
-  have hs : W ∩ C.points ⊆ B ∩ C.points := by
-    intro x hx
-    obtain ⟨hw',hc⟩ := Finset.mem_inter.mp hx
-    exact Finset.mem_inter.mpr ⟨C.mem_cut.mp (Tables.subset_of_thin C.legal hw
-      ((C.mem_cut (x := ⟨x,hc⟩)).mpr hw')),hc⟩
-  have shrink (U : Finset X) (hu : U ∩ C.points ⊆ V) : U ∩ V = U ∩ C.points := by
-    apply Finset.Subset.antisymm
-    · exact Finset.inter_subset_inter_left hv
-    · exact Finset.subset_inter Finset.inter_subset_left hu
-  rwa [shrink _ (hs.trans hb),shrink _ hb] at eq
-
-end Piece
-
 namespace BinaryJoin
 
 variable [Fintype X] (J : BinaryJoin X) (m : J.Marks)

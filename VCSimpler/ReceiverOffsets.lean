@@ -43,22 +43,10 @@ noncomputable def gradeBound (ξ : Ordinal.{0}) (l : M → Stamp) : ℕ∞ :=
 
 theorem restrict_offset (law : Lawful ξ l) {C D : Context ξ l} (h : C ≤ D) :
     C.chart.tables.Lawful (finalTop C.chart.label) (D.localOffset ∘ C.point) := by
-  let f := inclusion h
-  have fits := chart_fits law h
-  have hv := (fits.2.1 Finset.univ).mp C.chart.tables.univ_closed
-  have hr := D.chart.legal.row_lawful (B := finalTop D.chart.label) hv
-  rw [← top_trace h] at hr
-  let e : Fin C.size ↪ Fin D.size := ⟨f,fits.1⟩
-  let v (j : Fin D.size) := (D.chart.tables.row (finalTop D.chart.label) j : ℕ∞)
-  have hi : D.chart.tables.Lawful ((finalTop C.chart.label).map e) v := by
-    rw [Finset.map_eq_image]; exact hr
-  have pull := D.chart.tables.lawful_pullback e fits.closed_image hi
-  change fits.subchart.tables.Lawful _ (v ∘ e) at pull
-  rw [fits.subchart_tables] at pull
-  apply Tables.lawful_congr (r := v ∘ e) _ pull
+  apply Tables.lawful_congr _ (chart_embeds law h).restrict_top_row
   intro i _
-  change v (f i) = D.localOffset (C.point i)
-  rw [← point_inclusion h i,D.local_point law]
+  rw [Function.comp_apply, ← point_inclusion h i, D.local_point law]
+  rfl
 
 theorem limiting_lawful (law : Lawful ξ l) (C : Context ξ l) :
     C.chart.tables.Lawful (finalTop C.chart.label) (limiting ξ l ∘ C.point) := by
@@ -73,15 +61,6 @@ theorem limiting_lawful (law : Lawful ξ l) (C : Context ξ l) :
   obtain ⟨E,hc,hd⟩ := exists_ge_ge C D
   exact ⟨_,restrict_offset law hc,hD E hd⟩
 
-theorem finite_witness (law : Lawful ξ l) (C : Context ξ l) (S : Finset M) (m : ℕ) :
-    ∃ D ≥ C, ∀ x ∈ S, min (D.localOffset x) (m : ℕ∞) = min (limiting ξ l x) m := by
-  classical
-  let := directed law
-  have := nonempty_context law
-  obtain ⟨E,hE⟩ := Tables.finite_cap_attained localOffset (offset_mono law) S m
-  obtain ⟨D,hc,he⟩ := exists_ge_ge C E
-  exact ⟨D,hc,hE D he⟩
-
 end Context
 
 noncomputable def canonical (ξ : Ordinal.{0}) (l : M → Stamp) (x : M) : Stamp :=
@@ -94,9 +73,7 @@ theorem canonical_lawful (law : Lawful ξ l) : Lawful (Order.succ ξ) (canonical
     · simpa [canonical,he] using Stamp.visible_depart ξ (Context.limiting ξ l x)
     · simpa [canonical,he] using Stamp.project_of_visible (Order.le_succ ξ) (law.visible x)
   · intro n a xs hn β hb
-    let c : Chart (Fin n) ξ := {
-      tables := a.val, legal := a.property,label := l ∘ xs, visible := fun _ => law.visible _
-      blocks := fun β h => law.blocks a xs hn β h }
+    let c := law.namedChart a xs hn
     let C : Context ξ l := ⟨n,c,xs,hn,fun _ => rfl⟩
     exact (c.appendBlock (C.limiting_lawful law)).blocks β hb
 
