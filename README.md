@@ -102,7 +102,8 @@ up to potential isomorphism on arbitrary carriers in each universe.
 | S = ω₁ | 1 | [`internal_count`](VCSimpler/InternalCount.lean) |
 | S = ω₁ + 1 | ℵ₀ | [`successor_count`](VCSimpler/InternalCount.lean) |
 | Equal realized levels below ω₁ | ℵ₁ | [`segments_count`](VCSimpler/Segments.lean) |
-| R = δ, a positive limit below ω₂ closed under adding ω | ℵ₀ | [`cut_count`](VCSimpler/TotalCount.lean) |
+| R = δ, any ordinal | ≤ ℵ₀ | [`countable_at_rank`](VCSimpler/TotalCount.lean) |
+| R = δ, a positive limit below ω₂ | ℵ₀ | [`cut_count`](VCSimpler/TotalCount.lean) |
 | All full processes | ℵ₂ | [`all_processes_count`](VCSimpler/TotalCount.lean) |
 
 The proof gives an explicit equivalence
@@ -144,6 +145,14 @@ isomorphism by a common stage and tag. The upper bound uses a last stage
 below ω₂ plus a countable tag. For the lower bound, finite requests at a
 fixed positive stage below ω₂ fit on an ω₁ schedule by coding whole charts.
 The generic of bound zero at each successor stage suffices.
+
+[TotalCount](VCSimpler/TotalCount.lean) gives a short proof of the fixed-rank
+upper bound. For a process of rank δ the last stage ξ satisfies ξ ≤ δ ≤ ξ + ω.
+If μ is the least possible ξ, all heights contributing to the rank are in
+[μ, μ + ω], a countable interval. At any nonzero limit below ω₂, generics of
+every bound already give the matching lower bound. This includes ω itself,
+where an earlier height could also contribute.
+
 [Segments](VCSimpler/Segments.lean) proves that truncating at any nonzero
 limit stage identifies all models reaching it, and otherwise preserves
 potential-isomorphism distinctions.
@@ -190,8 +199,8 @@ process count and spectrum count overlap.
 | Same plus stopping tests | 5,170 | 5,430 |
 | Same plus rooted one-point criterion and cut comparisons | 5,241 | 5,453 |
 | Same plus all finite rooted requests and resolved lifts | — | 5,472 |
-| All audited targets including size, segments and total count | — | 5,943 |
-| Entire library including imports, comments and blanks | 7,763 | 8,486 |
+| All audited targets including size, segments and total count | — | 5,966 |
+| Entire library including imports, comments and blanks | 7,763 | 8,511 |
 
 The standalone process count now includes the finite request test used in
 the tighter stabilization bound. The stopping test now uses the pair-weight theorem for every level, including
