@@ -25,16 +25,12 @@ theorem rigid_at_cap {D E : Chart X (Order.succ ξ)} (tables : E.tables = D.tabl
   have start : startingMask E.label ξ = B := by
     ext i; simp only [B,mem_startingMask,← Stamp.project_eq_none,proj]
   have atH : Tables.threshold B v H = finalTop D.label := by
-    rw [D.top_eq_last_threshold]
+    rw [D.top_eq_last_threshold,← Tables.threshold_cap (le_refl (H : ℕ∞)),
+      Tables.threshold_congr cap,Tables.threshold_cap le_rfl]
     ext i
-    simp only [Tables.mem_threshold,top_le_iff]
-    constructor
-    · rintro ⟨hi,h⟩
-      refine ⟨hi,by_contra fun n => ?_⟩
-      have lt := above i hi n
-      exact lt.ne ((min_eq_left lt.le).symm.trans ((cap i hi).symm.trans (min_eq_right h)))
-    · rintro ⟨hi,ht⟩
-      exact ⟨hi,min_eq_right_iff.mp (by simpa [ht] using cap i hi)⟩
+    simp only [Tables.mem_threshold,and_congr_right_iff,top_le_iff]
+    intro hi
+    exact ⟨fun h => by_contra fun ne => (above i hi ne).not_ge h, fun h => h ▸ le_top⟩
   have thin := Tables.survivors_thin_threshold (E.blocks ξ (Order.lt_succ ξ)) (show
     E.tables.grade (startingMask E.label ξ) ≤ H by simpa only [tables,start] using high)
   rw [← E.top_eq_last_threshold] at thin
@@ -55,8 +51,6 @@ theorem rigid_at_cap {D E : Chart X (Order.succ ξ)} (tables : E.tables = D.tabl
     rw [et,ht]; rfl
   · have lt := above i hi ht
     have eq := (cap i hi).trans (min_eq_left lt.le)
-    rcases le_total ((E.label i).offset ξ) (H : ℕ∞) with h | h
-    · exact (min_eq_left h).symm.trans eq
-    · exact (lt.ne (eq.symm.trans (min_eq_right h))).elim
+    exact (min_eq_left (le_of_not_ge fun h => lt.ne (eq.symm.trans (min_eq_right h)))).symm.trans eq
 
 end VCSimpler.Chart

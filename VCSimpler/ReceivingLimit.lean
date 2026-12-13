@@ -2,7 +2,7 @@ module
 
 public import VCSimpler.Descent
 public import VCSimpler.LimitStamps
-public import VCSimpler.Reading
+public import VCSimpler.OnePoint
 
 /-! # Reception survives countable limits on the fixed coded domain -/
 
@@ -42,26 +42,20 @@ theorem receiver_limit (hd : Order.IsSuccLimit δ) (tower : Set.Iio δ → M →
   obtain ⟨ys,copy,atStage⟩ := (recv i).2 n a k E fits emin xs names
     (fun x => by rw [← hp,root]; rfl)
   let tuple := Fin.append xs ys
-  let U : Chart (Fin (n+k)) δ := {
-    tables := D.tables, legal := D.legal, label := l ∘ tuple, visible := fun x => vis _
-    blocks := fun β hb => law.blocks D.base tuple copy β hb }
+  let U := law.namedChart D.base tuple copy
   have eq (x) : (U.label x).project i = D.label x :=
     (hp i (tuple x)).trans ((atStage x).trans (congrFun same x))
   have matchTop : startingMask U.label i = finalTop D.label := by
     rw [← U.top_after_projection i.property.le]
     exact congrArg finalTop (funext eq)
   have shrink : D.tables.Thin (finalTop U.label) (finalTop D.label) := matchTop ▸ U.final_thin_start i.property
-  have onRoot (x : Fin n) : U.label (Fin.castAdd k x) = D.label (Fin.castAdd k x) := by
-    change l (Fin.append xs ys (Fin.castAdd k x)) = _
-    simpa using root x
-  have trace : finalTop U.label ∩ Finset.univ.image (Fin.castAdd k) =
-      finalTop D.label ∩ Finset.univ.image (Fin.castAdd k) := by
+  have ht := minimal _ shrink (by
     ext x
     simp only [Finset.mem_inter,mem_finalTop,and_congr_left_iff]
-    intro hx
+    rintro hx
     obtain ⟨z,_,rfl⟩ := Finset.mem_image.mp hx
-    rw [onRoot]
-  have ht := minimal _ shrink trace
+    change l (Fin.append xs ys (Fin.castAdd k z)) = none ↔ _
+    rw [Fin.append_left,root])
   refine ⟨ys,copy,fun x => ?_⟩
   change U.label x = D.label x
   cases he : D.label x with
