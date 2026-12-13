@@ -58,6 +58,23 @@ theorem no_rectangles {I : Type*} (l : I → C → Prop) (r : I → X → Prop)
   obtain ⟨y,hy,v⟩ := right i x hx q
   exact no ⟨a,y,ha,hy,sound i a y ha hy u v⟩
 
+/-- The face disjunct may use both marks. Its witnesses transfer over
+a proper face of the parameters, so this disjunct need not be a rectangle. -/
+theorem no_mixed_cover {I : Type*} (l : I → C → Prop) (r : I → X → Prop)
+    (l' : I → C' → Prop) (r' : I → X' → Prop)
+    (left : ∀ i c, B.first c → l' i c → ∃ a, A.first a ∧ l i a)
+    (right : ∀ i x, B.second x → r' i x → ∃ y, A.second y ∧ r i y)
+    (face : C' → X' → Prop)
+    (transfer : ∀ c x, B.first c → B.second x → face c x → A.sees d)
+    (yes : B.sees d) (no : ¬A.sees d)
+    (sound : ∀ i a y, A.first a → A.second y → l i a → r i y → A.occurs a y d) :
+    ¬∀ c x, B.first c → B.second x → B.occurs c x d →
+      face c x ∨ ∃ i, l' i c ∧ r' i x := by
+  intro cover
+  apply no_rectangles l r l' r' left right yes no sound
+  exact fun c x hc hx hit =>
+    (cover c x hc hx hit).resolve_left (fun u => no (transfer c x hc hx u))
+
 /-- Initial segments indexed by a directed family. In the application
 X is the lower part of the second cut, C the first exceptional tuples. -/
 structure Sections (C X : Type*) [Preorder C] [Preorder X] where
