@@ -39,6 +39,17 @@ open Lean
 #print axioms VCSimpler.Reading.levelLE_below
 #print axioms VCSimpler.Scott.rank_eq_cut_iff
 
+#print axioms VCSimpler.Chart.one_point_test
+#print axioms VCSimpler.Reading.Receiver.occurs_iff
+#print axioms VCSimpler.Reading.Lawful.card_le
+#print axioms VCSimpler.Reading.Reaches.card_eq
+#print axioms VCSimpler.Reading.Reaches.last_any
+#print axioms VCSimpler.Scott.process_lt_second
+#print axioms VCSimpler.Reading.potential_iff_lists
+#print axioms VCSimpler.Reading.potential_iff_description
+#print axioms VCSimpler.Scott.cut_count
+#print axioms VCSimpler.Scott.all_processes_count
+
 run_cmd do
   let e ← getEnv
   let mut seen : NameSet := {}
@@ -52,7 +63,11 @@ run_cmd do
   let more := [("rooted occurrence and cut comparisons",
       [``VCSimpler.Reading.Receiver.occurs_one_iff, ``VCSimpler.Reading.levelLE_iff,
        ``VCSimpler.Reading.depth_iff_match_at_limit, ``VCSimpler.Reading.levelLE_below,
-       ``VCSimpler.Scott.rank_eq_cut_iff])]
+       ``VCSimpler.Scott.rank_eq_cut_iff]),
+    ("all finite requests", [``VCSimpler.Reading.Receiver.occurs_iff]),
+    ("size, descriptions and counts", [``VCSimpler.Reading.Reaches.card_eq,
+      ``VCSimpler.Reading.potential_iff_description, ``VCSimpler.Reading.potential_iff_lists,
+      ``VCSimpler.Scott.process_lt_second, ``VCSimpler.Scott.cut_count, ``VCSimpler.Scott.all_processes_count])]
   let main := ("spectrum", [``VCSimpler.finite_profile_spectrum]) :: rest ++ more
   let tasks := if (← IO.getEnv "PROCESS_FIRST") == some "1"
     then ("process count", [``VCSimpler.Scott.process_count]) :: main else main
