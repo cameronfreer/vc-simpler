@@ -11,3 +11,4 @@ public import VCSimpler.TotalCount
 public import VCSimpler.Segments
 public import VCSimpler.PrimeChains
 public import VCSimpler.CountableDegrees
+public import VCSimpler.TupleMoves

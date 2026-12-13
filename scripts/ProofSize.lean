@@ -63,7 +63,9 @@ run_cmd do
     ("pointed chains", [``VCSimpler.Reading.flat_image, ``VCSimpler.Reading.generic_of_pointed_cover]),
     ("countable degree witnesses", [``VCSimpler.Reading.countable_samples,
       ``VCSimpler.Reading.countable_rkLe_iff, ``VCSimpler.Reading.countable_realizes_ideal,
-      ``VCSimpler.Reading.countable_tupleGrade_surjective])]
+      ``VCSimpler.Reading.countable_tupleGrade_surjective]),
+    ("two moves over a base", [``VCSimpler.TupleMoves.transfer_base,
+      ``VCSimpler.TupleMoves.two_moves_stable])]
   let main := ("spectrum", [``VCSimpler.finite_profile_spectrum]) :: rest ++ more
   let audited := (main.flatMap Prod.snd).eraseDups
   let standard := [``propext, ``Classical.choice, ``Quot.sound]

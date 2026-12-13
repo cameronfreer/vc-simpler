@@ -173,9 +173,15 @@ the same bounded finite conditions used in the construction on ω₁.
 for the unbounded generic. Each point must belong to images of receivers
 with flat determining roots of arbitrarily large grade, under maps
 preserving tuple types at the level. This includes an elementary union
-with cofinally many such stages. The construction of all the other
-limits, the results for arbitrary counterexamples and the descriptive
-set theory of transition maps remain hand arguments.
+with cofinally many such stages. The construction of the other limits
+and the descriptive set theory of transition maps remain hand arguments.
+
+[TupleMoves](VCSimpler/TupleMoves.lean) proves the abstract two-move
+bound from v167, independently of the charts. A tuple relation with the
+coordinate laws and one base over which extensions are compulsory
+stabilizes after at most two refinements by finite tuple moves. The
+identification of this hypothesis with isolation in a fragment and the
+general existence proof for primes remain on paper.
 
 ### Scope
 
@@ -231,7 +237,8 @@ script fails on any axiom outside `propext`, `Classical.choice` and `Quot.sound`
 
 On the v167 branch generalizing the sample construction adds 2 lines,
 tuple degrees and ideals add 81, pointed chains add 58 and countable
-witnesses add 100. The 57 targets use 6,254 local lines in total.
+witnesses add 100. The general two-move bound adds 72 lines.
+The 59 targets use 6,326 local lines in total.
 The spectrum still uses 3,952 lines.
 
 The standalone spectrum went from 4,159 local lines at `3999b93` to
