@@ -40,13 +40,7 @@ theorem reaches_succ_iff {ξ} {l : M → Stamp} (u : Receiver ξ l) :
       | top => rfl
       | coe k =>
         obtain ⟨x,hx,lt,_⟩ := high k
-        apply (lt.not_ge (iSup_le fun C => ?_)).elim
-        by_cases h : x ∈ Set.range C.point
-        · obtain ⟨i,rfl⟩ := h
-          rw [C.local_point u.1]
-          exact (ENat.natCast_le_natCast.mpr (C.chart.tables.row_le_grade
-            (mem_finalTop.mpr ((C.occurs.2 i).symm.trans hx)))).trans (C.grade_le_bound.trans_eq eq)
-        · simp [Context.localOffset,h]
+        exact (lt.not_ge ((Context.limiting_le u.1 hx).trans_eq eq)).elim
     obtain ⟨_,top,_,finite⟩ := high 0
     exact ⟨_,canonical_receives u bound top finite.ne⟩
 

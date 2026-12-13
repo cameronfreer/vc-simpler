@@ -39,6 +39,11 @@ open Lean
 #print axioms VCSimpler.Reading.levelLE_below
 #print axioms VCSimpler.Scott.rank_eq_cut_iff
 
+#print axioms VCSimpler.Reading.resolved_offset
+#print axioms VCSimpler.Reading.resolved_receives
+#print axioms VCSimpler.Reading.probe_iff_limiting
+#print axioms VCSimpler.Reading.peak_iff_limiting
+#print axioms VCSimpler.Reading.single_test
 #print axioms VCSimpler.Chart.one_point_test
 #print axioms VCSimpler.Reading.Receiver.occurs_iff
 #print axioms VCSimpler.Reading.Lawful.card_le
@@ -64,7 +69,8 @@ run_cmd do
       [``VCSimpler.Reading.Receiver.occurs_one_iff, ``VCSimpler.Reading.levelLE_iff,
        ``VCSimpler.Reading.depth_iff_match_at_limit, ``VCSimpler.Reading.levelLE_below,
        ``VCSimpler.Scott.rank_eq_cut_iff]),
-    ("all finite requests", [``VCSimpler.Reading.Receiver.occurs_iff]),
+    ("all finite requests", [``VCSimpler.Reading.Receiver.occurs_iff, ``VCSimpler.Reading.single_test,
+      ``VCSimpler.Reading.resolved_receives]),
     ("size, descriptions and counts", [``VCSimpler.Reading.Reaches.card_eq,
       ``VCSimpler.Reading.potential_iff_description, ``VCSimpler.Reading.potential_iff_lists,
       ``VCSimpler.Scott.process_lt_second, ``VCSimpler.Scott.cut_count, ``VCSimpler.Scott.all_processes_count])]
