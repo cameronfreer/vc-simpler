@@ -4,4 +4,4 @@ public import VCSimpler.Spectrum
 public import VCSimpler.PairStep
 public import VCSimpler.InternalCount
 public import VCSimpler.RankInvariance
-public import VCSimpler.Occurrence
+public import VCSimpler.SingleTest
