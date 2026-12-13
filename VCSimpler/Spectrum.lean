@@ -10,6 +10,10 @@ namespace VCSimpler
 
 open Cardinal TauCeti TauCeti.RelationalConfiguration
 
+/-- At each countable depth one class contains all but countably many types. -/
+theorem finite_profile_minimal : MinimallyUncountable Coding.sentence :=
+  Reading.minimal_of_countable_fibers fun _ h => Reading.count_fiber h
+
 /-- The sentence requesting exact reception of the minimal one-point donors
 has exactly ℵ₁ countable isomorphism types and no nonempty perfect family of
 pairwise nonisomorphic countable models. -/
