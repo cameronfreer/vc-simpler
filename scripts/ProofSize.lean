@@ -80,7 +80,22 @@ run_cmd do
       ``VCSimpler.Chart.colored_span, ``VCSimpler.Reading.names_iff_pattern]),
     ("sharp color bound", [``VCSimpler.ColorFork.sharp]),
     ("two-sided colored protection", [``VCSimpler.Chart.Painted.Joined.meet,
-      ``VCSimpler.Chart.Painted.amalgamate])]
+      ``VCSimpler.Chart.Painted.amalgamate]),
+    ("earlier bases in actual receivers", [``VCSimpler.Reading.Context.earlierBase_iff,
+      ``VCSimpler.Reading.Context.earlierBase_exists_iff,
+      ``VCSimpler.Reading.Context.no_earlierBase_of_successor]),
+    ("two copies of a row", [``VCSimpler.RowCost.low_on_trace]),
+    ("missing lists", [``VCSimpler.ListDescent.infinitely_many,
+      ``VCSimpler.ListDescent.two_steps]),
+    ("imitation over a parameter", [``VCSimpler.Cuts.no_cofinal_test,
+      ``VCSimpler.Cuts.cut_test]),
+    ("two marks and half graphs", [``VCSimpler.Cuts.split_marks,
+      ``VCSimpler.Cuts.no_rectangles, ``VCSimpler.Cuts.no_mixed_cover,
+      ``VCSimpler.Cuts.half_graph]),
+    ("a single finite diagram", [``VCSimpler.Cuts.one_diagram,
+      ``VCSimpler.Cuts.raw_half_graph]),
+    ("diagrams or profiles", [``VCSimpler.Cuts.profile_half_graph,
+      ``VCSimpler.Cuts.diagram_or_profiles])]
   let main := ("spectrum", [``VCSimpler.finite_profile_spectrum]) :: rest ++ more
   let audited := (main.flatMap Prod.snd).eraseDups
   let standard := [``propext, ``Classical.choice, ``Quot.sound]

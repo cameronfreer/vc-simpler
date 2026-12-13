@@ -15,3 +15,9 @@ public import VCSimpler.TupleMoves
 public import VCSimpler.ColorNames
 public import VCSimpler.ColorCost
 public import VCSimpler.ProtectionRouting
+public import VCSimpler.FirstBase
+public import VCSimpler.RowCost
+public import VCSimpler.ListDescent
+public import VCSimpler.CutImitation
+public import VCSimpler.JointTrace
+public import VCSimpler.OneDiagram

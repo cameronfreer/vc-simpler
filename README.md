@@ -2,7 +2,7 @@
 
 This Lean formalization develops the one-point sentence `Coding.sentence`
 and parts of the spectrum and Scott-process arguments of v164–165, with the v167 degree and chain
-results and the v168 minimality and color theorems below.
+results, the v168 minimality and color theorems, and the v169 results on earlier bases and cuts.
 Import
 [`VCSimpler.Spectrum`](VCSimpler/Spectrum.lean) for the main theorems.
 The full [`VCSimpler`](VCSimpler.lean) import adds the
@@ -224,6 +224,40 @@ finite tests with limit types, and the application to Larson's question
 remain hand proofs. The spectrum and minimality theorems above concern
 the original sentence.
 
+### Earlier bases and exceptional lists
+
+[FirstBase](VCSimpler/FirstBase.lean) works in the original receivers
+on arbitrary carriers. For a finite closed root, `EarlierBase` asks that
+each finite closed extension have a cover whose lower diagram forces
+agreement on the extension at every depth over the root. At the preceding
+stage this holds exactly when the root determines the successor receiver
+and contains a new departure. The file also proves the existence criterion
+and excludes earlier bases in receivers admitting a further successor.
+
+The other v169 results are independent implications with explicit inputs.
+
+* [RowCost](VCSimpler/RowCost.lean) uses two copies of one extension to
+  show why a low has to remain visible on a minimal trace.
+* [ListDescent](VCSimpler/ListDescent.lean) traces an omission through
+  two tables with attainable upper bounds and finite positive witnesses.
+  It gives either approximation by strict sublists or a missing joint
+  diagram. [CutImitation](VCSimpler/CutImitation.lean) derives imitation
+  from the transfer properties of an anchor in a pointed model.
+* [JointTrace](VCSimpler/JointTrace.lean) proves the obstruction to
+  separate tests, even allowing extra tests that transfer over proper
+  faces. A directed cover by proper lower sets gives a cofinal half graph.
+* [OneDiagram](VCSimpler/OneDiagram.lean) proves `diagram_or_profiles`.
+  Given simultaneous matches for finite sets of columns, a diagram for
+  each match covering its columns, and a missed upper cone in every
+  individual row, a half graph occurs either for one diagram or in
+  membership in the matching lists.
+
+Identifying the earlier-base property with existential orbit tests in
+the manuscript, counting first bases, constructing pointed generics,
+and obtaining the transfer and comparison hypotheses from their tuple
+codes are hand arguments. These modules do not assume a solution to
+the general three-model question.
+
 ### Scope
 
 The Lean statements use TauCeti's single-point back-and-forth, potential
@@ -286,6 +320,10 @@ In v168 the concentration proof brings the original spectrum path to
 theorem adds 3 lines and the color theorems add 970. The 79 audited
 targets together use 7,295 local lines. All counts exclude TauCeti and
 mathlib and use the same declaration-range method.
+
+In v169 the original spectrum still uses 3,948 local lines. The earlier
+base results add 279 lines to the previous union. The row, list and cut
+results add another 399. All 95 audited targets together use 7,973 lines.
 
 The standalone spectrum went from 4,159 local lines at `3999b93` to
 4,123, 4,133, 3,975, 3,971 and 3,952 at the heads of PRs #1 through #5.
