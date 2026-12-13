@@ -1,6 +1,6 @@
 module
 
-public import VCSimpler.TerminalTag
+public import VCSimpler.Age
 public import VCSimpler.Exactness
 public import TauCeti.ModelTheory.Scott.Rank
 
@@ -14,17 +14,22 @@ open TauCeti Ordinal Set Coding
 
 variable {M : Type*} [chartLanguage.Structure M] {ξ : Ordinal.{0}} {l : M → Stamp}
 
-theorem extend_at_limit {m n : ℕ} {a b : Fin n → M}
-    (h : BFEquiv (L := chartLanguage) (ξ + ω) n a b)
+theorem extend_cover {N : Type*} [chartLanguage.Structure N] {m n : ℕ} {a : Fin n → M} {b : Fin n → N}
+    (h : BFEquiv (L := chartLanguage) (ξ + m) n a b)
     (xs : Fin m → M) (f : Fin n → Fin m) (eq : xs ∘ f = a) :
     ∃ ys, BFEquiv (L := chartLanguage) ξ m xs ys ∧ ys ∘ f = b := by
-  have smaller := h.mono (add_le_add_right (natCast_lt_omega0 m).le ξ)
-  obtain ⟨ys,hs⟩ := BFEquiv.exists_bfEquiv_append m smaller xs
+  obtain ⟨ys,hs⟩ := BFEquiv.exists_bfEquiv_append m h xs
   refine ⟨ys,?_,funext fun i => ?_⟩
   · simpa [Function.comp_def] using hs.comp (Fin.natAdd n)
   · have same := BFEquiv.zero.mp (hs.mono bot_le)
     have := same.holds (.eq (Fin.natAdd n (f i)) (Fin.castAdd m i))
     simpa using this.mp (by simpa using congrFun eq i)
+
+theorem extend_at_limit {m n : ℕ} {a b : Fin n → M}
+    (h : BFEquiv (L := chartLanguage) (ξ + ω) n a b)
+    (xs : Fin m → M) (f : Fin n → Fin m) (eq : xs ∘ f = a) :
+    ∃ ys, BFEquiv (L := chartLanguage) ξ m xs ys ∧ ys ∘ f = b :=
+  extend_cover (h.mono (add_le_add_right (natCast_lt_omega0 m).le ξ)) xs f eq
 
 theorem Determines.larger {U V : Set M} (h : Determines l U ξ) (sub : U ⊆ V) : Determines l V ξ := by
   intro n D xs o incl
@@ -75,66 +80,40 @@ theorem terminal_stable (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.su
   rw [← root,← he]
   exact both.comp _
 
-/-- Any offset can be requested on a point of singleton grade one. -/
-theorem Receiver.unit_offset {η} (rec : Receiver η l) (lt : ξ < η) (d : ℕ+) :
-    ∃ x : M, Names (Generic.uniform ξ 1).base (fun _ => x) ∧ l x = some (ξ,d) := by
-  let D : Chart (Fin 1) η := {
-    tables := Uniform.tables _ 1
-    legal := Uniform.legal _
-    label := fun _ => some (ξ,d)
-    visible := fun _ => by simp [Stamp.project,lt]
-    blocks := by
-      intro β _
-      apply Uniform.lawful_of_cap
-      refine .inr (fun i hi => ?_)
-      rw [Uniform.grade 1 ⟨i,hi⟩]
-      apply min_eq_right
-      by_cases hb : ξ = β
-      · simp [Stamp.offset,hb, show 1 ≤ d.val from d.pos]
-      · simp [Stamp.offset,hb] }
-  let e := Generic.empty_embeds D (Chart.emptyMap 1)
-  have fixed := (Chart.fixed_empty_iff D (Chart.emptyMap 1)).mpr
-    (D.tables.grade_eq_zero_iff.mpr (by ext; simp [D,finalTop]))
-  have root : Occurs l (Generic.uniform η 0) Fin.elim0 :=
-    ⟨names_empty rec.1,fun i => Fin.elim0 i⟩
-  obtain ⟨ys,o,_⟩ := rec.copy e fixed root
-  have eq : (fun _ : Fin 1 => ys 0) = ys := funext fun i => congrArg ys (Subsingleton.elim _ i)
-  exact ⟨ys 0,eq.symm ▸ o.1,o.2 0⟩
-
+/-- A first departure misses a pair of larger weight. Stabilization would
+transport every such pair to the departing point. -/
 theorem successor_unstable (h : Reaches M (Order.succ ξ)) :
     ¬ SelfStabilizesCompletely (L := chartLanguage) M ξ := by
   obtain ⟨k,rec⟩ := h
   intro stable
-  obtain ⟨x,hx,sx⟩ := rec.unit_offset (Order.lt_succ ξ) 1
-  obtain ⟨y,hy,sy⟩ := rec.unit_offset (Order.lt_succ ξ) 2
+  obtain ⟨x,hx⟩ := successor_departs rec 1
+  have present : (k x).Present ξ := by rw [hx]; exact le_rfl
   have u := receiver_project rec (Order.le_succ ξ)
-  have matchXY : Match (fun x => (k x).project ξ) (fun x => (k x).project ξ)
-      (fun _ : Fin 1 => x) (fun _ : Fin 1 => y) :=
-    ⟨_,_,_,_,id,hx,hy,fun _ => by simp [sx,sy,Stamp.project],rfl,rfl⟩
-  have eq := stamps_of_depth _ rec rec
-    (stable.bfEquiv_of_bfEquiv (β := Order.succ ξ) (matchXY.depth ξ u u)) 0
-  simp [sx,sy] at eq
+  obtain ⟨A,o⟩ := singleton_occurs u.1 x
+  let d : ℕ+ := ⟨A.topGrade+2,Nat.succ_pos _⟩
+  obtain ⟨P,e,top,grade,flat,_⟩ := Chart.uniform_extension A d (Nat.le_add_right ..)
+  have left : P.label 0 = none :=
+    (e.label 0).symm.trans ((o.2 0).symm.trans (Stamp.project_eq_none.mpr present))
+  have allowed : (P.topGrade : ℕ∞) ≤ Context.gradeBound ξ (fun x => (k x).project ξ) := by
+    rw [successor_unbounded rec (fun _ => rfl)]; exact le_top
+  have occurs := (u.generic_of_stable stable _ A _ o (empty_subset _) 1 P e.fits e.label).mpr allowed
+  have pair := probe_of_pair left top (show 2 ≤ P.topGrade by rw [grade]; exact Nat.le_add_left ..) flat occurs
+  have ge := (probe_iff rec present 2).mp pair
+  simp [hx,Stamp.offset] at ge
 
-/-- Stabilization has not occurred below the first uncountable ordinal
-precisely when the receiving tower reaches that ordinal. -/
+/-- A cut closed under addition of ω absorbs the finite covers used to
+transfer a determining root. This includes ω₁ and the computable ordinal cuts. -/
+theorem reaches_cut_iff {δ : Ordinal.{0}} (closed : ∀ α < δ, α + ω < δ)
+    (base : Reaches M 0) : Reaches M δ ↔
+      ∀ ξ < δ, ¬ SelfStabilizesCompletely (L := chartLanguage) M ξ := by
+  refine ⟨fun h _ lt => successor_unstable (h.below (Order.succ_le_of_lt lt)), fun never => ?_⟩
+  apply base.to_cut
+  rintro ξ lt ⟨l,rec⟩
+  by_contra miss
+  exact never _ (closed _ (closed _ lt)) (terminal_stable rec miss)
+
 theorem reaches_iff_unstable (base : Reaches M 0) :
-    Reaches M ω₁ ↔ ∀ ξ < (ω₁ : Ordinal.{0}), ¬ SelfStabilizesCompletely (L := chartLanguage) M ξ := by
-  constructor
-  · exact fun h _ lt => successor_unstable (h.below (Order.succ_le_of_lt lt))
-  intro never
-  suffices go : ∀ ξ ≤ ω₁, Reaches M ξ from go _ le_rfl
-  intro α
-  induction α using Ordinal.limitRecOn with
-  | zero => exact fun _ => base
-  | add_one α ih =>
-    intro le
-    have lt := Order.succ_le_iff.mp le
-    obtain ⟨l,rec⟩ := ih lt.le
-    by_contra miss
-    exact never _ (isPrincipal_add_omega 1 (isPrincipal_add_omega 1 lt omega0_lt_omega_one)
-      omega0_lt_omega_one) (terminal_stable rec miss)
-  | limit α hl ih =>
-    intro le
-    exact Reaches.limit hl (fun β lt => ih β lt (lt.le.trans le))
+    Reaches M ω₁ ↔ ∀ ξ < (ω₁ : Ordinal.{0}), ¬ SelfStabilizesCompletely (L := chartLanguage) M ξ :=
+  reaches_cut_iff (fun _ lt => isPrincipal_add_omega 1 lt omega0_lt_omega_one) base
 
 end VCSimpler.Reading

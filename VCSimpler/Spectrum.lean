@@ -1,6 +1,6 @@
 module
 
-public import VCSimpler.TerminalAlternative
+public import VCSimpler.TerminalCount
 
 /-! # The finite-profile counterexample to the infinitary Vaught conjecture -/
 
@@ -16,7 +16,7 @@ pairwise nonisomorphic countable models. -/
 theorem finite_profile_spectrum :
     countableModelCount Coding.sentence = ℵ₁ ∧
       ¬ HasPerfectlyManyCountableModels Coding.sentence :=
-  Reading.spectrum_of_terminal_alternatives fun ξ _ => Reading.terminal_alternative ξ
+  spectrum_of_countable_fibers fun _ h => Reading.count_fiber h
 
 /-- The concrete witness refutes TauCeti's perfect-set formulation for countable
 relational languages and countable infinitary sentences. -/

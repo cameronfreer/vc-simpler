@@ -10,7 +10,7 @@ namespace VCSimpler.UncountableModel
 
 open Chart Ordinal Set
 
-variable {X : Type*} {K : ℕ} {S : Set (Node X K)}
+variable {X : Type*} {K : ℕ∞} {S : Set (Node X K)}
 
 structure Complete (S : Set (Node X K)) : Prop where
   dir : DirectedOn (· ≤ ·) S
@@ -37,7 +37,7 @@ theorem included (α : Index) (S : Set (Node X K)) : S ⊆ advance e α S := by
   · rename_i h; exact (h.advance e α).choose_spec.2.1
   · exact Subset.rfl
 
-noncomputable def stage (K : ℕ) : Index → Set (Node X K) :=
+noncomputable def stage (K : ℕ∞) : Index → Set (Node X K) :=
   wellFounded_lt.fix (fun α p => advance e α (prior α p))
 
 noncomputable def before (α : Index) : Set (Node X K) :=
@@ -90,7 +90,7 @@ theorem spec (α : Index) : Good (stage e K α) ∧ before e α ⊆ stage e K α
   rw [stage_eq,advance,dite_eq_left prev]
   exact (prev.advance e α).choose_spec
 
-theorem complete (K : ℕ) : Complete (⋃ i, stage e K i) := by
+theorem complete (K : ℕ∞) : Complete (⋃ i, stage e K i) := by
   refine ⟨directedOn_iUnion (mono e).directed_le (fun i => (spec e i).1.dir),
     mem_iUnion.mpr ⟨⟨0,omega_pos 1⟩,(spec e _).1.nil⟩,?_,?_⟩
   · intro x

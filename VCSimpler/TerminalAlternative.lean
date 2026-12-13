@@ -2,7 +2,8 @@ module
 
 public import VCSimpler.CanonicalReceiver
 public import VCSimpler.FitDonor
-public import VCSimpler.TerminalCount
+public import VCSimpler.KnightDepth
+public import VCSimpler.Determining
 
 /-! # Every terminal receiver has a determining root or is generic within its grade bound -/
 
@@ -66,26 +67,24 @@ theorem supporting_cover (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.s
 
 end Context
 
-theorem terminal_exact (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.succ ξ))
-    (noSeed : ∀ C : Context ξ l, ¬ Determines l (Set.range C.point) ξ) :
-    ExactAbove l ∅ (boundedClass ξ (gradeBound ξ l)) := by
-  suffices p : OnePoint ξ l False (gradeBound ξ l) by
-    intro n a xs occ _ k D fit labels
-    exact ⟨fun ⟨ys,h⟩ => (⟨_,D,Fin.append xs ys,h⟩ : Context ξ l).grade_le_bound,
-      fun allowed => p.finite rec.1 (fit.embeds_of_labels labels) False.elim allowed occ⟩
-  intro n a D hd _ allowed xs occ
-  let A : Context ξ l := ⟨_,a,xs,occ⟩
-  obtain ⟨C,ac,full,nm,high⟩ := supporting_cover rec terminal noSeed A allowed
+theorem receive_at_cover (rec : Receiver ξ l) (A C : Context ξ l) (ac : A ≤ C)
+    {D : Chart (Fin (A.size+1)) ξ} (hd : A.chart.Embeds D (Fin.castAddEmb 1))
+    (full : D.topGrade ≤ C.topGrade)
+    (nm : ¬ C.chart.tables.MinimalOver (finalTop C.chart.label) (indices C.point (Set.range A.point)))
+    (cap : Accepts D (C.localOffset ∘ A.point)) :
+    ∃ ys : Fin 1 → M, Occurs l D (Fin.append A.point ys) := by
   let f : Fin A.size ↪ Fin C.size := ⟨inclusion ac,(chart_fits rec.1 ac).1⟩
   have emb := chart_embeds rec.1 ac
   have map : indices C.point (Set.range A.point) = carrier f := by
     rw [indices_inclusion rec.1 ac,carrier,Finset.map_eq_image]; rfl
-  have shared (i) (hi : i ∈ finalTop A.chart.label) :
-      D.topGrade ≤ C.chart.tables.row (finalTop C.chart.label) (f i) := by
-    have ge := high i hi
-    rw [← point_inclusion ac i,C.local_point rec.1] at ge
-    exact ENat.natCast_le_natCast.mp ge
-  obtain ⟨G,hC,hD,hm⟩ := fit_over_context emb hd full (map ▸ nm) shared
+  obtain ⟨e,he,agree⟩ := cap
+  have shared : Accepts D (fun i => (C.chart.tables.row (finalTop C.chart.label) (f i) : ℕ∞)) := by
+    refine ⟨e,he,fun i hi => ?_⟩
+    have eq := agree i hi
+    simp only [Function.comp_apply] at eq
+    rw [← point_inclusion ac i,C.local_point rec.1] at eq
+    exact eq
+  obtain ⟨G,hC,hD,hm⟩ := fit_with_cap emb hd full (map ▸ nm) shared
   obtain ⟨ys,named,lab⟩ := rec.2 _ C.chart.base _ G hC.fits
     (by simpa only [carrier,Finset.map_eq_image,Fin.coe_castAddEmb] using hm)
     C.point C.occurs.1 (fun i => (C.occurs.2 i).trans (hC.label i))
@@ -96,6 +95,26 @@ theorem terminal_exact (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.suc
     | right i => simp [donor_right]
   exact ⟨ys,tuple ▸ (show Occurs l G _ from ⟨named,lab⟩).pull rec.1 hD⟩
 
+theorem terminal_exact (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.succ ξ))
+    (noSeed : ∀ C : Context ξ l, ¬ Determines l (Set.range C.point) ξ) :
+    ExactAbove l ∅ (boundedClass ξ (gradeBound ξ l)) := by
+  suffices p : OnePoint ξ l False (gradeBound ξ l) by
+    intro n a xs occ _ k D fit labels
+    exact ⟨fun ⟨ys,h⟩ => (⟨_,D,Fin.append xs ys,h⟩ : Context ξ l).grade_le_bound,
+      fun allowed => p.finite rec.1 (fit.embeds_of_labels labels) False.elim allowed occ⟩
+  intro n a D hd _ allowed xs occ
+  let A : Context ξ l := ⟨_,a,xs,occ⟩
+  obtain ⟨C,ac,full,nm,high⟩ := supporting_cover rec terminal noSeed A allowed
+  apply receive_at_cover rec A C ac hd full nm
+  refine ⟨_,.inr (fun _ _ => rfl),fun i hi => (min_eq_right ?_).symm⟩
+  exact high i (mem_finalTop.mpr ((hd.label i).trans (mem_finalTop.mp hi)))
+
+abbrev Key (ξ : Ordinal.{0}) := (Σ n : ℕ, Chart (Fin n) ξ) ⊕ ℕ∞
+
+def HasKey {M : Type*} [chartLanguage.Structure M] {ξ : Ordinal.{0}} (l : M → Stamp) : Key ξ → Prop
+  | .inl ⟨_,C⟩ => ∃ xs, Occurs l C xs ∧ Determines l (Set.range xs) ξ
+  | .inr K => ExactAbove l ∅ (boundedClass ξ K)
+
 theorem terminal_key (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.succ ξ)) :
     ∃ s : Key ξ, HasKey l s := by
   classical
@@ -104,8 +123,5 @@ theorem terminal_key (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.succ 
     exact ⟨.inl ⟨C.size,C.chart⟩,C.point,C.occurs,det⟩
   push Not at seed
   exact ⟨.inr (gradeBound ξ l),terminal_exact rec terminal seed⟩
-
-theorem terminal_alternative (ξ : Ordinal.{0}) : TerminalAlternative ξ :=
-  fun c _ rec terminal => @terminal_key ℕ c.val.toStructure ξ _ rec terminal
 
 end VCSimpler.Reading

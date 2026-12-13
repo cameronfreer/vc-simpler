@@ -23,10 +23,16 @@ theorem project_appendBlock {X : Type} [DecidableEq X] [Fintype X] (c : Chart X 
     (c.appendBlock law).project ξ (Order.le_succ ξ) = c :=
   Chart.ext_tables_label rfl (funext (c.append_project r))
 
-theorem fit_over_context (hc : A.Embeds C f) (hd : A.Embeds D (Fin.castAddEmb 1))
+/-- The donor need only agree on the old top points, and either permitted cap works. -/
+def Accepts {a b : ℕ} (D : Chart (Fin (a+b)) ξ) (r : Fin a → ℕ∞) : Prop :=
+  ∃ e, D.tables.Permitted (finalTop D.label) e ∧
+    ∀ i, Fin.castAdd b i ∈ finalTop D.label →
+      e (Fin.castAdd b i) = min (r i) (D.topGrade : ℕ∞)
+
+theorem fit_with_cap (hc : A.Embeds C f) (hd : A.Embeds D (Fin.castAddEmb 1))
     (full : D.tables.grade (finalTop D.label) ≤ C.tables.grade (finalTop C.label))
     (nm : ¬ C.tables.MinimalOver (finalTop C.label) (carrier f))
-    (shared : ∀ i ∈ finalTop A.label, D.tables.grade (finalTop D.label) ≤ C.tables.row (finalTop C.label) (f i)) :
+    (shared : Accepts D (fun i => (C.tables.row (finalTop C.label) (f i) : ℕ∞))) :
     ∃ G : Chart (Fin (m+1)) ξ, C.Embeds G (Fin.castAddEmb 1) ∧ D.Embeds G (donorInclusion f 1) ∧
       G.tables.MinimalOver (finalTop G.label) (carrier (Fin.castAddEmb 1)) := by
   classical
@@ -44,10 +50,11 @@ theorem fit_over_context (hc : A.Embeds C f) (hd : A.Embeds D (Fin.castAddEmb 1)
     change (A.label i).or _ = (C.label (f i)).or _
     rw [hc.label]⟩
   have cap : Reading.CapTest (n := n) (k := 1) D A'.label := by
-    refine ⟨_,Or.inr (fun _ _ => rfl),fun i hi => (min_eq_right ?_).symm⟩
+    obtain ⟨e,perm,agree⟩ := shared
+    refine ⟨e,perm,fun i hi => ?_⟩
     have top := mem_finalTop.mpr ((hd.label i).trans (mem_finalTop.mp hi))
-    exact (ENat.natCast_le_natCast.mpr (shared i top)).trans_eq
-      (A.append_offset hc.restrict_top_row top).symm
+    erw [A.append_offset hc.restrict_top_row top]
+    exact agree i hi
   obtain ⟨D',pr,hd',_⟩ := Reading.lift_indexed (Order.le_succ ξ) A' (D := D) hd.fits
     (fun i => (A.append_project (c ∘ f) i).trans (hd.label i)) (.inr ⟨rfl,cap⟩)
   have start : startingMask C'.label ξ = B := by
@@ -68,5 +75,15 @@ theorem fit_over_context (hc : A.Embeds C f) (hd : A.Embeds D (Fin.castAddEmb 1)
   refine ⟨U.project ξ (Order.le_succ ξ),C.project_appendBlock law ▸ hL,pr ▸ hR,?_⟩
   rw [U.top_after_projection]
   exact s.left.minimal_start_of_low ((s.grade ξ).trans (max_eq_left grades)) (start ▸ hx) low
+
+theorem fit_over_context (hc : A.Embeds C f) (hd : A.Embeds D (Fin.castAddEmb 1))
+    (full : D.tables.grade (finalTop D.label) ≤ C.tables.grade (finalTop C.label))
+    (nm : ¬ C.tables.MinimalOver (finalTop C.label) (carrier f))
+    (shared : ∀ i ∈ finalTop A.label, D.tables.grade (finalTop D.label) ≤ C.tables.row (finalTop C.label) (f i)) :
+    ∃ G : Chart (Fin (m+1)) ξ, C.Embeds G (Fin.castAddEmb 1) ∧ D.Embeds G (donorInclusion f 1) ∧
+      G.tables.MinimalOver (finalTop G.label) (carrier (Fin.castAddEmb 1)) := by
+  apply fit_with_cap hc hd full nm
+  refine ⟨_,.inr (fun _ _ => rfl),fun i hi => (min_eq_right ?_).symm⟩
+  exact ENat.natCast_le_natCast.mpr (shared i (mem_finalTop.mpr ((hd.label i).trans (mem_finalTop.mp hi))))
 
 end VCSimpler.Chart

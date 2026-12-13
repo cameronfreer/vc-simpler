@@ -10,7 +10,7 @@ namespace VCSimpler.UncountableModel
 
 open Chart Ordinal Set
 
-variable {X : Type*} {K : ℕ} {S : Set (Node X K)}
+variable {X : Type*} {K : ℕ∞} {S : Set (Node X K)}
 
 open Coding Reading FirstOrder.Language
 
@@ -98,7 +98,7 @@ theorem bound {n} {A : Chart (Fin n) first} {xs} (h : @Occurs X u.structureOn fi
   obtain ⟨B,_,_,emb,_⟩ := u.inside h
   have le := emb.atGrade_le first
   rw [atGrade_self,atGrade_self] at le
-  exact le.trans B.bound
+  exact (ENat.natCast_le_natCast.mpr le).trans B.bound
 
 theorem one : @OnePoint X u.structureOn first u.label False K := by
   let := u.structureOn
@@ -107,8 +107,9 @@ theorem one : @OnePoint X u.structureOn first u.label False K := by
   obtain ⟨E,s⟩ := strip hf hd False
   have grade := s.grade first
   simp only [atGrade_self] at grade
-  have small : E.topGrade ≤ K :=
-    grade.trans_le (max_le B.bound (ENat.natCast_le_natCast.mp le))
+  have small : E.topGrade ≤ K := by
+    rw [grade]
+    exact bounded_max B.bound le
   obtain ⟨G,hg,g,he,root⟩ := u.realize B hb E s.left small
   let t := (donorInclusion f 1).trans g
   let ys (i : Fin 1) := G.pt (t (Fin.natAdd n i))
@@ -127,13 +128,14 @@ theorem receiver [Infinite X] : @Receiver X u.structureOn first u.label := by
   let := u.structureOn
   refine ⟨u.lawful,receives_of_one u.lawful ?_⟩
   intro n A D hd fixed _ xs occ
-  have le := (hd.fixed_grade (fixed trivial)).symm.trans_le (u.bound occ)
-  exact u.one n A D hd False.elim (ENat.natCast_le_natCast.mpr le) xs occ
+  have le := u.bound occ
+  rw [hd.fixed_grade (fixed trivial)] at le
+  exact u.one n A D hd False.elim le xs occ
 
 theorem generic [Infinite X] : @ExactAbove X u.structureOn first u.label ∅ (boundedClass first K) := by
   let := u.structureOn
   intro n A xs o _ k D fit labels
-  exact ⟨fun ⟨_,h⟩ => ENat.natCast_le_natCast.mpr (u.bound h),
+  exact ⟨fun ⟨_,h⟩ => u.bound h,
     fun le => u.one.finite u.lawful (fit.embeds_of_labels labels) False.elim le o⟩
 
 end Complete

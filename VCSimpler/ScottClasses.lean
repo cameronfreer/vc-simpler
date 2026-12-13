@@ -1,6 +1,7 @@
 module
 
 public import VCSimpler.RankBridge
+public import VCSimpler.Age
 
 /-! # Scott classes of the finite-profile sentence -/
 
@@ -8,7 +9,7 @@ public import VCSimpler.RankBridge
 
 namespace VCSimpler.Scott
 
-open TauCeti Ordinal FirstOrder.Language Reading
+open TauCeti Ordinal FirstOrder.Language Reading Reading.Context
 
 universe u
 
@@ -31,9 +32,9 @@ theorem process_le (α : Ordinal.{0}) : processRank M ≤ Ordinal.lift.{u} α �
     selfStabilizesCompletely_def,← lift_add_one]
   simp only [BFEquiv.lift]
 
-theorem process_ge_iff (base : Reaches M 0) :
-    Ordinal.lift.{u} (ω₁ : Ordinal.{0}) ≤ processRank M ↔ Reaches M ω₁ := by
-  rw [reaches_iff_unstable base]
+theorem rank_ge_cut_iff {δ : Ordinal.{0}} (closed : ∀ α < δ, α + ω < δ)
+    (base : Reaches M 0) : Ordinal.lift.{u} δ ≤ processRank M ↔ Reaches M δ := by
+  rw [reaches_cut_iff closed base]
   constructor
   · intro ge α lt stable
     exact lt.not_ge (Ordinal.lift_le.mp (ge.trans ((process_le _).mpr stable)))
@@ -41,6 +42,10 @@ theorem process_ge_iff (base : Reaches M 0) :
     by_contra! lt
     obtain ⟨α,ha,eq⟩ := Ordinal.lt_lift_iff.mp lt
     exact never _ ha ((process_le _).mp eq.ge)
+
+theorem process_ge_iff (base : Reaches M 0) :
+    Ordinal.lift.{u} (ω₁ : Ordinal.{0}) ≤ processRank M ↔ Reaches M ω₁ :=
+  rank_ge_cut_iff (fun _ lt => isPrincipal_add_omega 1 lt omega0_lt_omega_one) base
 
 theorem terminal_of_process (base : Reaches M 0)
     (r : processRank M = Ordinal.lift.{u} (ω₁ : Ordinal.{0})) :
@@ -70,17 +75,26 @@ abbrev Classes (P : Model.{u} → Prop) := Quotient (potential P)
 
 theorem Model.base (X : Model) : Reaches X.carrier 0 := ⟨_,receiver_zero_iff.mpr X.sat⟩
 
-theorem countable_process : Countable (Classes AtProcess.{u}) := by
-  classical
-  let X (q : Classes AtProcess.{u}) := q.out.val
-  have terminal (q : Classes AtProcess.{u}) := terminal_of_process (X q).base q.out.property
-  let l (q) := (terminal q).1.choose
-  have recv (q) : Receiver ω₁ (l q) := (terminal q).1.choose_spec
-  have tk (q) := terminal_key (recv q) (terminal q).2
-  let code (q) := tag (tk q).choose
-  apply Function.Injective.countable (f := code)
-  intro p q eq
-  rw [← Quotient.out_eq p,← Quotient.out_eq q]
-  exact Quotient.sound (potential_of_tag (recv p) (recv q) (tk p).choose_spec (tk q).choose_spec eq)
+/-- A process of rank ω₁ is generic for its actual bound. -/
+theorem generic_of_process {X : Model.{u}} (r : AtProcess X) {l : X.carrier → Stamp}
+    (u : Receiver ω₁ l) : ExactAbove l ∅ (boundedClass ω₁ (gradeBound ω₁ l)) :=
+  u.generic_of_stable ((process_le _).mp r.le)
+
+/-- The one invariant read from a representative, with no choices of determining roots. -/
+noncomputable def processCode (q : Classes AtProcess.{u}) : ℕ∞ :=
+  gradeBound ω₁ ((process_ge_iff q.out.val.base).mp q.out.property.ge).choose
+
+theorem processCode_injective : Function.Injective processCode.{u} := by
+  intro a b eq
+  have ha := ((process_ge_iff a.out.val.base).mp a.out.property.ge).choose_spec
+  have hb := ((process_ge_iff b.out.val.base).mp b.out.property.ge).choose_spec
+  have ga : ExactAbove _ ∅ (boundedClass ω₁ (processCode a)) := generic_of_process a.out.property ha
+  have gb : ExactAbove _ ∅ (boundedClass ω₁ (processCode b)) := generic_of_process b.out.property hb
+  rw [eq] at ga
+  rw [← Quotient.out_eq a,← Quotient.out_eq b]
+  exact Quotient.sound (potential_of_exact_empty ha.1 hb.1 ga gb)
+
+theorem countable_process : Countable (Classes AtProcess.{u}) :=
+  processCode_injective.countable
 
 end VCSimpler.Scott

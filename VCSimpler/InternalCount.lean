@@ -38,29 +38,46 @@ theorem process_iff_internal (X : Model.{u}) :
     exact (Ordinal.isSuccLimit_lift.mpr (Cardinal.isSuccLimit_omega 1) |>.add_one_lt lt).not_ge
       (bounds.1.trans hi)
 
-theorem Example.rank_zero (s : Example.{u} 0) : AtInternal first s.X := by
-  apply (internal_iff_no_top s.recv s.rank).mpr
-  intro x hx
-  obtain ⟨C,o⟩ := singleton_occurs s.recv.1 x
-  have empty := C.tables.grade_eq_zero_iff.mp (Nat.eq_zero_of_le_zero (s.bound o))
-  have mem := mem_finalTop.mpr ((o.2 0).symm.trans hx)
-  simp [empty] at mem
-
-theorem Example.rank_positive {K} (s : Example.{u} (K+1)) : AtInternal (first + 1) s.X := by
-  refine ((process_iff_internal s.X).mp s.rank).resolve_left fun h => ?_
-  obtain ⟨xs,occ⟩ := s.point 1 (Nat.succ_pos K)
-  exact (internal_iff_no_top s.recv s.rank).mp h (xs 0) (occ.2 0)
+/-- The two internal ranks split the classification at the single code zero. -/
+theorem internal_iff_code_zero (X : Model.{u}) (r : AtProcess X) :
+    AtInternal first X ↔ processCode (⟦⟨X,r⟩⟧ : Classes AtProcess) = 0 := by
+  obtain ⟨l,u⟩ := (process_ge_iff X.base).mp r.ge
+  rw [processCode_eq r u,AtInternal,internal_iff_no_top (Cardinal.isSuccLimit_omega 1) u]
+  constructor
+  · intro free
+    apply bot_unique
+    apply iSup_le
+    intro C
+    have h := empty_determines free _ C.chart C.point C.occurs (Set.empty_subset _)
+    have m : C.chart.Fixed (emptyMap _) := by
+      simpa [Fixed,carrier,emptyMap,indices] using h
+    have z := (fixed_empty_iff _ _).mp m
+    change (C.chart.topGrade : ℕ∞) ≤ 0
+    simp [z]
+  · intro bound x hx
+    obtain ⟨C,o⟩ := singleton_occurs u.1 x
+    have le := o.bound
+    have zero : C.topGrade = 0 := ENat.natCast_inj.mp
+      ((bot_unique (le.trans_eq bound)).trans (Nat.cast_zero.symm))
+    have empty := C.tables.grade_eq_zero_iff.mp zero
+    have mem := mem_finalTop.mpr ((o.2 0).symm.trans hx)
+    simp [empty] at mem
 
 theorem internal_unique {X Y : Model.{u}} (x : AtInternal first X) (y : AtInternal first Y) :
     PotentialIso (L := chartLanguage) X.carrier Y.carrier := by
   have rx := (process_iff_internal X).mpr (.inl x)
   have ry := (process_iff_internal Y).mpr (.inl y)
-  obtain ⟨l,hl⟩ := (terminal_of_process X.base rx).1
-  obtain ⟨k,hk⟩ := (terminal_of_process Y.base ry).1
-  have dx := empty_determines ((internal_iff_no_top hl rx).mp x)
-  have dy := empty_determines ((internal_iff_no_top hk ry).mp y)
-  exact potential_of_exact_empty hl.1 hk.1 (exact_above_determining hl dx)
-    (exact_above_determining hk dy)
+  exact Quotient.exact (processCode_injective (((internal_iff_code_zero X rx).mp x).trans
+    ((internal_iff_code_zero Y ry).mp y).symm))
+
+theorem Example.internal {K} (s : Example.{u} K) : AtInternal first s.X ↔ K = 0 := by
+  rw [internal_iff_code_zero s.X s.rank,processCode_eq s.rank s.recv,s.grade]
+
+theorem Example.rank_zero (s : Example.{u} 0) : AtInternal first s.X :=
+  s.internal.mpr rfl
+
+theorem Example.rank_positive {K : ℕ} (s : Example.{u} ↑(K+1)) : AtInternal (first + 1) s.X :=
+  ((process_iff_internal s.X).mp s.rank).resolve_left (mt s.internal.mp (by simp))
 
 /-- There is a single class in which no tuple attains the process rank. -/
 theorem internal_count : Cardinal.mk (Classes (AtInternal.{u} ω₁)) = 1 := by
@@ -86,10 +103,17 @@ theorem successor_count :
     rw [← Quotient.out_eq a,← Quotient.out_eq b]
     have same : PotentialIso (L := chartLanguage) a.out.val.carrier b.out.val.carrier := Quotient.exact eq
     exact Quotient.sound same
-  let s (n : ℕ) := Classical.choice (examples.{u} (n+1))
+  let s (n : ℕ) := Classical.choice (examples.{u} ↑(n+1))
   let code (n : ℕ) : Q := ⟦⟨(s n).X,(s n).rank_positive⟩⟧
-  have : Infinite Q := Infinite.of_injective code fun i j h =>
-    Nat.succ.inj ((s i).distinguish (s j) (Quotient.exact h))
+  have : Infinite Q := by
+    apply Infinite.of_injective code
+    intro i j h
+    have pot : PotentialIso (L := chartLanguage) (s i).X.carrier (s j).X.carrier := Quotient.exact h
+    have equal : (⟦⟨(s i).X,(s i).rank⟩⟧ : Classes AtProcess) = ⟦⟨(s j).X,(s j).rank⟩⟧ :=
+      Quotient.sound pot
+    have same := congrArg processCode equal
+    rw [processCode_eq _ (s i).recv,processCode_eq _ (s j).recv,(s i).grade,(s j).grade] at same
+    exact Nat.succ.inj (ENat.natCast_inj.mp same)
   exact Cardinal.mk_eq_aleph0 Q
 
 end VCSimpler.Scott

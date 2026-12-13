@@ -10,7 +10,7 @@ namespace VCSimpler.UncountableModel
 
 open Chart Ordinal Set
 
-variable {X : Type*} {K : ℕ} {S : Set (Node X K)}
+variable {X : Type*} {K : ℕ∞} {S : Set (Node X K)}
 
 def Accepts (A : Node X K) (D : Chart (Fin (A.n+1)) first) (B : Node X K) :=
   ∃ f : Fin (A.n+1) ↪ Fin B.n, D.Embeds B.c f ∧ ∀ i, B.pt (f (Fin.castAdd 1 i)) = A.pt i
@@ -45,7 +45,7 @@ theorem Good.cover (hs : Good S) (x : X) :
   let D := Uniform.departing (Fin 1) 1 (omega_pos 1)
   have grade : D.topGrade = 0 := D.tables.grade_eq_zero_iff.mpr (by ext; simp [D,Uniform.departing,finalTop])
   let E : (Node.empty X K).Extra x :=
-    ⟨D,Generic.empty_embeds D (Fin.castAddEmb 1),grade.trans_le (Nat.zero_le _),old _ hs.nil⟩
+    ⟨D,Generic.empty_embeds D (Fin.castAddEmb 1),show (D.topGrade : ℕ∞) ≤ K by simp [grade],old _ hs.nil⟩
   obtain ⟨T,ht,st,mem⟩ := hs.adjoin hs.nil old E
   exact ⟨T,ht,st,E.node,mem,E.last⟩
 

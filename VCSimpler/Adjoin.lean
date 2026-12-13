@@ -12,13 +12,16 @@ open Chart Ordinal Set
 
 noncomputable abbrev first := (ω₁ : Ordinal.{0})
 
-structure Node (X : Type*) (K : ℕ) where
+structure Node (X : Type*) (K : ℕ∞) where
   n : ℕ
   c : Chart (Fin n) first
   pt : Fin n ↪ X
   bound : c.topGrade ≤ K
 
-variable {X : Type*} {K : ℕ}
+variable {X : Type*} {K : ℕ∞}
+
+theorem bounded_max {i j : ℕ} (hi : ↑i ≤ K) (hj : ↑j ≤ K) : ↑(max i j) ≤ K := by
+  rcases max_choice i j with h | h <;> rw [h] <;> assumption
 
 namespace Node
 
@@ -30,14 +33,14 @@ instance : Preorder (Node X K) where
     obtain ⟨g,hg,eg⟩ := k
     exact ⟨f.trans g,hf.comp hg,fun i => (eg _).trans (ef i)⟩
 
-noncomputable def empty (X : Type*) (K : ℕ) : Node X K where
+noncomputable def empty (X : Type*) (K : ℕ∞) : Node X K where
   n := 0
   c := Generic.uniform first 0
   pt := ⟨Fin.elim0,Function.injective_of_subsingleton _⟩
   bound := by
     rw [show (Generic.uniform first 0).topGrade = 0 from
       ((Generic.uniform first 0).tables.grade_eq_zero_iff.mpr (Subsingleton.elim ..))]
-    exact Nat.zero_le K
+    simp
 
 theorem range_le {A B : Node X K} (h : A ≤ B) : range A.pt ⊆ range B.pt := by
   obtain ⟨f,_,eq⟩ := h
@@ -76,7 +79,8 @@ theorem grow (E : A.Extra x) (h : A ≤ B) (fresh : x ∉ range B.pt) :
   have le : G.topGrade ≤ K := by
     have grade := s.grade first
     simp only [atGrade_self] at grade
-    exact grade.trans_le (max_le B.bound E.bound)
+    rw [grade]
+    exact bounded_max B.bound E.bound
   refine ⟨⟨G,s.left,le,fresh⟩,_,s.right,?_⟩
   intro i
   change Fin.append B.pt (fun _ : Fin 1 => x) (donorInclusion f 1 i) =
