@@ -65,7 +65,22 @@ run_cmd do
       ``VCSimpler.Reading.countable_rkLe_iff, ``VCSimpler.Reading.countable_realizes_ideal,
       ``VCSimpler.Reading.countable_tupleGrade_surjective]),
     ("two moves over a base", [``VCSimpler.TupleMoves.transfer_base,
-      ``VCSimpler.TupleMoves.two_moves_stable])]
+      ``VCSimpler.TupleMoves.two_moves_stable]),
+    ("minimal sentence", [``VCSimpler.finite_profile_minimal]),
+    ("optional protections", [``VCSimpler.BinaryJoin.LabelData.selected_left,
+      ``VCSimpler.BinaryJoin.LabelData.selected_right,
+      ``VCSimpler.BinaryJoin.Input.selected_exact_left,
+      ``VCSimpler.BinaryJoin.Input.selected_exact_right]),
+    ("color conservation", [``VCSimpler.BinaryJoin.LabelData.colorLaw]),
+    ("palette permutations", [``VCSimpler.Palette.orbit, ``VCSimpler.Palette.rename,
+      ``VCSimpler.Palette.fits, ``VCSimpler.Palette.count_types]),
+    ("interval obstruction", [``VCSimpler.ColorFork.endpoints, ``VCSimpler.ColorFork.no_amalgam]),
+    ("colored chart lists", [``VCSimpler.Colored.below_iff, ``VCSimpler.Colored.principal_failure]),
+    ("ordinary colored spans and reception", [``VCSimpler.Chart.plain_strip,
+      ``VCSimpler.Chart.colored_span, ``VCSimpler.Reading.names_iff_pattern]),
+    ("sharp color bound", [``VCSimpler.ColorFork.sharp]),
+    ("two-sided colored protection", [``VCSimpler.Chart.Painted.Joined.meet,
+      ``VCSimpler.Chart.Painted.amalgamate])]
   let main := ("spectrum", [``VCSimpler.finite_profile_spectrum]) :: rest ++ more
   let audited := (main.flatMap Prod.snd).eraseDups
   let standard := [``propext, ``Classical.choice, ``Quot.sound]

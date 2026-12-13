@@ -1,9 +1,10 @@
 # vc-simpler
 
 This Lean formalization develops the one-point sentence `Coding.sentence`
-and parts of the spectrum and Scott-process arguments of v164–165, with the v167 degree and chain results below.
+and parts of the spectrum and Scott-process arguments of v164–165, with the v167 degree and chain
+results and the v168 minimality and color theorems below.
 Import
-[`VCSimpler.Spectrum`](VCSimpler/Spectrum.lean) for the two main theorems.
+[`VCSimpler.Spectrum`](VCSimpler/Spectrum.lean) for the main theorems.
 The full [`VCSimpler`](VCSimpler.lean) import adds the
 [weighted pair test](#the-hierarchy-from-weighted-pairs) and
 [Scott class counts](#scott-classes).
@@ -11,6 +12,8 @@ The full [`VCSimpler`](VCSimpler.lean) import adds the
 * `VCSimpler.finite_profile_spectrum` exhibits a countable relational language
   and an infinitary sentence with exactly ℵ₁ countable isomorphism types and
   no nonempty perfect family of pairwise nonisomorphic countable models.
+* `VCSimpler.finite_profile_minimal` proves TauCeti's
+  `MinimallyUncountable` for this very sentence.
 * `VCSimpler.not_vaughtConjecture` applies this witness to TauCeti's
   perfect-set formulation of the infinitary Vaught conjecture.
 
@@ -45,8 +48,8 @@ The full [`VCSimpler`](VCSimpler.lean) import adds the
    [receiving successor](VCSimpler/CanonicalReceiver.lean).
 6. [TerminalCount](VCSimpler/TerminalCount.lean) bounds the number of types at
    each height. [KnightDepth](VCSimpler/KnightDepth.lean) gives one back-and-forth
-   type at depth α for models reaching α. TauCeti's `BFScattered.isThinOn`
-   excludes a perfect family. Only the forward direction of the match theorem
+   type at depth α for models reaching α. TauCeti's concentration criterion
+   gives minimality and thereby excludes a perfect family. Only the forward direction of the match theorem
    is needed here. [Exactness](VCSimpler/Exactness.lean) proves the converse
    for named closed tuples in the full library.
 
@@ -183,6 +186,44 @@ stabilizes after at most two refinements by finite tuple moves. The
 identification of this hypothesis with isolation in a fragment and the
 general existence proof for primes remain on paper.
 
+### Colors at grade one
+
+The variant in v168 §14 adds a color-conservation law on every grade-one
+mask. Minimal traces see every color of that mask. The numerical row and
+the definition of a lawful block stay unchanged.
+
+* [OptionalMarks](VCSimpler/OptionalMarks.lean) proves that uniform
+  protections can be switched independently.
+  [ColoredSquare](VCSimpler/ColoredSquare.lean) checks conservation on
+  every closed trace, including traces below the two input charts.
+* [ColoredStrip](VCSimpler/ColoredStrip.lean) and
+  [ColoredSpan](VCSimpler/ColoredSpan.lean) paste ordinary squares.
+  [ProtectionRouting](VCSimpler/ProtectionRouting.lean) proves
+  `Chart.Painted.amalgamate` for arbitrary named charts. It gives
+  both requested protections with exact tests for minimality,
+  the intersection on the root and the maximum grade at every projection.
+* [Palette](VCSimpler/Palette.lean) classifies active palettes up to
+  permutation by the sizes of the set and its complement. For a finite
+  request only the first size matters. [ColorNames](VCSimpler/ColorNames.lean)
+  proves that on a lawful reading with a surjective coloring satisfying
+  the color law, prescribing names is equivalent to prescribing equality
+  patterns for minimal one-point requests.
+* [Intervals](VCSimpler/Intervals.lean), [ColorFork](VCSimpler/ColorFork.lean)
+  and [ColorCost](VCSimpler/ColorCost.lean) give two intervals at any
+  positive stage. The endpoints generate the interval. Each interval
+  has r surviving colors, and a joint realization over the first
+  endpoint needs exactly r+1. The lower bound allows extra intersections.
+  [ColoredDegrees](VCSimpler/ColoredDegrees.lean) computes implication
+  of the finite permission tests across all bounds and proves failure
+  for every principal list of positive grade-one support.
+
+The colored proofs use the actual charts and readings with a separate
+color function. The new sentence's syntax and identification of its
+models, passage to all named receiver levels, identification of the
+finite tests with limit types, and the application to Larson's question
+remain hand proofs. The spectrum and minimality theorems above concern
+the original sentence.
+
 ### Scope
 
 The Lean statements use TauCeti's single-point back-and-forth, potential
@@ -238,8 +279,13 @@ script fails on any axiom outside `propext`, `Classical.choice` and `Quot.sound`
 On the v167 branch generalizing the sample construction adds 2 lines,
 tuple degrees and ideals add 81, pointed chains add 58 and countable
 witnesses add 100. The general two-move bound adds 72 lines.
-The 59 targets use 6,326 local lines in total.
-The spectrum still uses 3,952 lines.
+Those 59 targets used 6,326 lines in v167, with 3,952 for the spectrum.
+
+In v168 the concentration proof brings the original spectrum path to
+3,948 local lines. The first 59 targets use 6,322. The explicit minimality
+theorem adds 3 lines and the color theorems add 970. The 79 audited
+targets together use 7,295 local lines. All counts exclude TauCeti and
+mathlib and use the same declaration-range method.
 
 The standalone spectrum went from 4,159 local lines at `3999b93` to
 4,123, 4,133, 3,975, 3,971 and 3,952 at the heads of PRs #1 through #5.

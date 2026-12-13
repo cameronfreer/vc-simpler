@@ -12,3 +12,6 @@ public import VCSimpler.Segments
 public import VCSimpler.PrimeChains
 public import VCSimpler.CountableDegrees
 public import VCSimpler.TupleMoves
+public import VCSimpler.ColorNames
+public import VCSimpler.ColorCost
+public import VCSimpler.ProtectionRouting
