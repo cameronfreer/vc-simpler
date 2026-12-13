@@ -57,6 +57,7 @@ open Lean
 
 #print axioms VCSimpler.Reading.lists_equal
 #print axioms VCSimpler.Reading.transfer_one
+#print axioms VCSimpler.Reading.terminal_stable
 #print axioms VCSimpler.Scott.initial_iff
 #print axioms VCSimpler.Scott.segments_count
 

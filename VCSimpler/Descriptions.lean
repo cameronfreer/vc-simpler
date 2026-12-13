@@ -1,7 +1,6 @@
 module
 
 public import VCSimpler.Three
-public import VCSimpler.SingleTest
 public import VCSimpler.TerminalTag
 
 /-! # Classifying all process classes by stage and a countable tag -/
@@ -15,60 +14,6 @@ open TauCeti Ordinal Set Cardinal
 universe u
 variable {M N : Type u} [chartLanguage.Structure M] [chartLanguage.Structure N]
   {ξ : Ordinal.{0}} {l : M → Stamp} {k : N → Stamp}
-
-/-- A *single point* tests every finite rooted request, even at a successor stage. -/
-theorem lists_equal {n} {xs : Fin n → M} {ys : Fin n → N}
-    (r : Receiver ξ l) (s : Receiver ξ k)
-    (bf : BFEquiv (L := chartLanguage) (ξ + 1) n xs ys)
-    {m} {A : Chart (Fin n) ξ} (o : Occurs l A xs) {D : Chart (Fin (n+m)) ξ}
-    (hd : A.Embeds D (Fin.castAddEmb m)) :
-    (∃ a, Occurs l D (Fin.append xs a)) ↔ ∃ b, Occurs k D (Fin.append ys b) := by
-  have other := (depth_iff r s o).mp (bf.mono le_self_add)
-  by_cases h : D.Fixed (Fin.castAddEmb m)
-  · exact iff_of_true (r.one.finite r.1 hd (fun _ => h) le_top o)
-      (s.one.finite s.1 hd (fun _ => h) le_top other)
-  obtain ⟨P,_,_,test⟩ := single_test hd h
-  rw [test M l xs r o,test N k ys s other]
-  have go {U V : Type u} [chartLanguage.Structure U] [chartLanguage.Structure V]
-      {p : U → Stamp} {q : V → Stamp} {v : Fin n → U} {w : Fin n → V}
-      (i : Receiver ξ p) (j : Receiver ξ q)
-      (h : BFEquiv (L := chartLanguage) (ξ + 1) n v w)
-      (a : Fin 1 → U) (z : Occurs p P (Fin.append v a)) : ∃ b, Occurs q P (Fin.append w b) := by
-    obtain ⟨b,hb⟩ := BFEquiv.exists_bfEquiv_append (β := ξ) 1 (by simpa only [Nat.cast_one] using h) a
-    exact ⟨b,(depth_iff i j z).mp hb⟩
-  exact ⟨fun ⟨a,z⟩ => go r s bf a z,fun ⟨b,z⟩ => go s r bf.symm b z⟩
-
-open Chart Context in
-theorem transfer_one {n} {xs : Fin n → M} {ys : Fin n → N} {A : Chart (Fin n) ξ}
-    (r : Receiver ξ l) (s : Receiver ξ k) (o : Occurs l A xs)
-    (bf : BFEquiv (L := chartLanguage) (ξ + 1) n xs ys) (h : Determines l (range xs) ξ) :
-    Determines k (range ys) ξ := by
-  intro m D zs od sub
-  let R : Context ξ k := ⟨_,A,ys,(depth_iff r s o).mp (bf.mono le_self_add)⟩
-  let C : Context ξ k := ⟨_,D,zs,od⟩
-  have rc : R ≤ C := sub
-  let f : Fin n ↪ Fin m := ⟨inclusion rc,(chart_fits s.1 rc).1⟩
-  obtain ⟨p,e,eq⟩ := enumerate_node f
-  have size : n+p = m := by simpa using Fintype.card_congr e
-  subst m
-  let E := D.reindex e
-  have he : E.Embeds D e.toEmbedding := D.reindex_embeds e
-  have emb : A.Embeds E (Fin.castAddEmb p) := by
-    have a : A.Embeds D f := chart_embeds s.1 rc
-    have t := a.comp (Embeds.inverse e he)
-    rwa [show f.trans e.symm.toEmbedding = Fin.castAddEmb p from
-      Function.Embedding.ext fun i => e.symm_apply_eq.mpr (eq i).symm] at t
-  have tuple : Fin.append ys (zs ∘ e ∘ Fin.natAdd n) = zs ∘ e := by
-    funext i
-    induction i using Fin.addCases with
-    | left i => rw [Fin.append_left,Function.comp_apply,eq]; exact (point_inclusion rc i).symm
-    | right i => rw [Fin.append_right]; rfl
-  have copy := (lists_equal r s bf o emb).mpr ⟨_,tuple ▸ od.pull s.1 he⟩
-  have fixed := (r.tests emb o copy).2.2 h
-  have d := he.fixed_comp.mpr ⟨D.fixed_onto e.toEmbedding,fixed⟩
-  rw [show (Fin.castAddEmb p).trans e.toEmbedding = f from Function.Embedding.ext eq] at d
-  erw [indices_inclusion s.1 rc]
-  simpa only [Fixed,carrier,Finset.map_eq_image] using! d
 
 theorem HasKey.transfer {a : Key ξ} (h : HasKey l a) (r : Receiver ξ l) (s : Receiver ξ k)
     (f : LevelLE (ξ + 1) M N) (g : LevelLE (ξ + 1) N M) : HasKey k a := by
