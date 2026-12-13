@@ -163,8 +163,11 @@ potential-isomorphism distinctions.
 closed cover of a tuple. At any nonzero limit below ω₂, a receiver realizes
 the tuple's back-and-forth type exactly when its bound reaches that grade.
 `rkLe_iff` computes semantic implication of realization over all small
-models reaching the level. The separating models have size ℵ₁.
-Every natural degree occurs and every nonempty lower set is realized.
+models reaching the level. Every natural degree occurs and every nonempty
+lower set is realized. [CountableDegrees](VCSimpler/CountableDegrees.lean)
+gets the same order by testing only countable models at countable limits.
+It builds witnesses on ℕ by applying mathlib's Rasiowa–Sikorski lemma to
+the same bounded finite conditions used in the construction on ω₁.
 
 [PrimeChains](VCSimpler/PrimeChains.lean) proves a sufficient condition
 for the unbounded generic. Each point must belong to images of receivers
@@ -226,9 +229,10 @@ script fails on any axiom outside `propext`, `Classical.choice` and `Quot.sound`
 | Union of all 46 axiom-checked targets | — | 6,013 |
 | Entire library including imports, comments and blanks | 7,763 | 8,511 |
 
-On the v167 branch the degree and ideal theorems add 81 lines to the
-audited union and the pointed-chain results add 58. The 53 targets use
-6,152 local lines in total. The spectrum still uses 3,952 lines.
+On the v167 branch generalizing the sample construction adds 2 lines,
+tuple degrees and ideals add 81, pointed chains add 58 and countable
+witnesses add 100. The 57 targets use 6,254 local lines in total.
+The spectrum still uses 3,952 lines.
 
 The standalone spectrum went from 4,159 local lines at `3999b93` to
 4,123, 4,133, 3,975, 3,971 and 3,952 at the heads of PRs #1 through #5.

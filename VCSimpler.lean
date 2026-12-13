@@ -10,3 +10,4 @@ public import VCSimpler.Descriptions
 public import VCSimpler.TotalCount
 public import VCSimpler.Segments
 public import VCSimpler.PrimeChains
+public import VCSimpler.CountableDegrees
