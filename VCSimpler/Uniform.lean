@@ -107,14 +107,19 @@ theorem names_empty {ξ : Ordinal.{0}} {l : M → Stamp} (h : Lawful ξ l) :
   exact Subsingleton.elim (Fin.append Fin.elim0 ys ∘ f) Fin.elim0 ▸ hn
 
 /-- The singleton departing at offset d has empty top, hence is requested over ∅. -/
-theorem successor_departs {ξ : Ordinal.{0}} {l : M → Stamp} (h : Receiver (Order.succ ξ) l)
-    (d : ℕ+) : ∃ x, l x = some (ξ,d) := by
+theorem successor_singleton {ξ : Ordinal.{0}} {l : M → Stamp} (h : Receiver (Order.succ ξ) l)
+    (d : ℕ+) : ∃ xs : Fin 1 → M, Occurs l (departing (Fin 1) d (Order.lt_succ ξ)) xs := by
   let D := departing (Fin 1) d (Order.lt_succ ξ)
   have ht : finalTop D.label = ∅ := by ext; simp [D, departing, finalTop]
-  obtain ⟨_, _, hl⟩ := h.2 0 emptyChart 1 D (empty_fits D.base _)
+  obtain ⟨_, name, hl⟩ := h.2 0 emptyChart 1 D (empty_fits D.base _)
     (by rw [ht]; exact fun _ hw _ => Finset.subset_empty.mp hw)
     Fin.elim0 (names_empty h.1) (fun i => Fin.elim0 i)
-  exact ⟨_, hl 0⟩
+  exact ⟨_, name, hl⟩
+
+theorem successor_departs {ξ : Ordinal.{0}} {l : M → Stamp} (h : Receiver (Order.succ ξ) l)
+    (d : ℕ+) : ∃ x, l x = some (ξ,d) := by
+  obtain ⟨xs,_,hl⟩ := successor_singleton h d
+  exact ⟨xs 0, hl 0⟩
 
 end Reading
 end VCSimpler

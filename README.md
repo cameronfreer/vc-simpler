@@ -1,8 +1,11 @@
 # vc-simpler
 
-This is a Lean formalization of the spectrum construction in draft v148.
-[VCSimpler.lean](VCSimpler.lean) proves the spectrum theorem and its consequence for Vaught's conjecture.
-It also imports the [Scott class counts](#scott-classes) for the same sentence.
+This Lean formalization follows the spectrum argument of draft v157 using the
+one-point sentence `Coding.sentence` from v148. Import
+[`VCSimpler.Spectrum`](VCSimpler/Spectrum.lean) for the two main theorems.
+The full [`VCSimpler`](VCSimpler.lean) import adds the
+[weighted pair test](#the-hierarchy-from-weighted-pairs) and
+[Scott class counts](#scott-classes).
 
 * `VCSimpler.finite_profile_spectrum` exhibits a countable relational language
   and an infinitary sentence with exactly ℵ₁ countable isomorphism types and
@@ -20,21 +23,48 @@ It also imports the [Scott class counts](#scott-classes) for the same sentence.
    [Strip](VCSimpler/Strip.lean) repeats this step along a chain, keeping
    track of which sides must be minimal. [RequestChain](VCSimpler/RequestChain.lean)
    adds a point at each step of the countable construction.
-3. [Interlevel](VCSimpler/Interlevel.lean) extends a match across a whole
-   finite tuple at the cost of one stage. Reapplying block lifting with
-   the original cap keeps the root fixed and makes the survivors minimal.
-   In the reverse direction [Probe](VCSimpler/Probe.lean) recovers offsets
-   from two-point charts. [Exactness](VCSimpler/Exactness.lean) identifies
-   TauCeti's depth-α back-and-forth test on a named closed tuple with matching
-   its stage-α chart. This gives uniqueness of the lift on fixed points.
-4. [TerminalAlternative](VCSimpler/TerminalAlternative.lean) shows how one
-   omitted point forces whole capped rows to agree on sufficiently large
-   covers. At bounded grade this gives a determining root. At unbounded grade
-   the coherent rows yield a departure in the [canonical successor](VCSimpler/CanonicalReceiver.lean).
-5. [TerminalCount](VCSimpler/TerminalCount.lean) counts the types at each
-   height. [KnightDepth](VCSimpler/KnightDepth.lean) gives one back-and-forth
-   type at depth α for all models reaching α. TauCeti's
-   `BFScattered.isThinOn` excludes a perfect family.
+3. [ProjectReceiver](VCSimpler/ProjectReceiver.lean) proves
+   `Reading.occurs_iff_cap`. One stage below a receiving successor, a finite
+   donor occurs over its root exactly when one of its two permitted rows agrees
+   with the next root offsets capped at the donor's top grade. This works for
+   nonminimal donors too. Matching the root upstairs therefore transfers the
+   entire list of extensions downstairs. [Interlevel](VCSimpler/Interlevel.lean)
+   uses this to match any finite tuple at the cost of one stage.
+4. [SuccessorTest](VCSimpler/SuccessorTest.lean) proves uniqueness directly.
+   A departure at offset one forces the whole row on every cover containing
+   it of grade greater than one. Taking arbitrarily high covers identifies
+   each new offset with the supremum of its local row entries.
+   [LastStage](VCSimpler/LastStage.lean) gives each countable model a last stage.
+5. [TerminalAlternative](VCSimpler/TerminalAlternative.lean) finds a single
+   cover that lets us receive a requested point whenever the terminal model
+   has no determining root. At finite bound use a nonminimal extension at
+   maximum grade. At unbounded grade every limiting offset is infinite,
+   since any finite one would yield a
+   [receiving successor](VCSimpler/CanonicalReceiver.lean).
+6. [TerminalCount](VCSimpler/TerminalCount.lean) bounds the number of types at
+   each height. [KnightDepth](VCSimpler/KnightDepth.lean) gives one back-and-forth
+   type at depth α for models reaching α. TauCeti's `BFScattered.isThinOn`
+   excludes a perfect family. Only the forward direction of the match theorem
+   is needed here. [Exactness](VCSimpler/Exactness.lean) proves the converse
+   for named closed tuples in the full library.
+
+## The hierarchy from weighted pairs
+
+On the remaining points, give each closed pair a weight at each endpoint
+using that endpoint's entry in the pair's least row. The two weights can
+differ. A point has a **peak** at d if an incident weight reaches d and
+none reaches d + 1. An isolated point has no peak.
+
+* Advance exactly when the finite peaks are unbounded
+  (`Reading.reaches_succ_iff_peaks`).
+* On that step, stamp each point of peak d with the current block and
+  offset d (`Reading.peak_iff_stamp`). Keep the other remaining points.
+* At limits intersect the remaining sets.
+
+[Probe](VCSimpler/Probe.lean) and [PairStep](VCSimpler/PairStep.lean)
+use the weights already present in the language. The standalone spectrum
+proof needs neither the pair tests nor the manuscript's unweighted path
+calculation.
 
 ## Scott classes
 
@@ -75,17 +105,23 @@ up to potential isomorphism on arbitrary carriers in each universe.
 The manifest pins TauCeti and mathlib for Lean 4.37.0-rc2.
 
 ```sh
+lake build VCSimpler.Spectrum
 lake build
 lake env lean scripts/ProofSize.lean
+PAIRS_FIRST=1 lake env lean scripts/ProofSize.lean
 wc -l VCSimpler.lean VCSimpler/*.lean | tail -1
 ```
 
-[ProofSize](scripts/ProofSize.lean) reports the axioms for the spectrum,
-the common extension theorem, rank comparisons and all three counts.
-It follows the constants used by the spectrum theorem through local modules,
-then reports the additional lines reached by the three Scott counts.
-Overlapping declaration ranges count once.
+[ProofSize](scripts/ProofSize.lean) prints the axioms of the main results and
+follows constants used in theorem types and proofs through local modules.
+Each source line in the union of their declaration ranges counts once.
 External libraries and declarations without recorded ranges contribute no
-lines. The `wc` command counts the whole library, including imports, comments
-and blank lines. For revisions predating the Scott counts, run the spectrum audit in
-the built checkout with `git show e1c5759:scripts/ProofSize.lean | lake env lean --stdin`.
+lines. The default order counts the spectrum first, then the additional
+lines used by the Scott counts, then the stopping tests. `PAIRS_FIRST=1`
+swaps the last two groups so the spectrum plus the tests can be measured
+independently of the Scott counts. The `wc` command counts the entire
+library, including imports, comments and blank lines.
+
+For a cross-check using the original counter from the parent PR, run
+`git show 83cf3f7:scripts/ProofSize.lean | lake env lean --stdin` in the
+built checkout.

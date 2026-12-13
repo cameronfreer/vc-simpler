@@ -30,7 +30,7 @@ theorem extend (C : Chart X η) (hv : C.tables.closed V) (hm : C.tables.MinimalO
       let q := r.project ζ (Order.le_succ ζ)
       obtain ⟨F,ht,hp,hr,hmin⟩ := ih hζ q (fun x hx =>
         (Stamp.project_project hζ _).trans (root x hx))
-      obtain ⟨E,ht',hp',hr',hmin'⟩ := extend_one F (r.rebase ht.symm) (ht ▸ hv) hmin
+      obtain ⟨E,ht',hp',hr',hmin'⟩ := extend_one F (r.rebase ht.symm) (ht ▸ hv) (.inl hmin)
         (fun x hx => (hr x hx).symm)
       exact ⟨E, ht'.trans ht, fun x => (Stamp.project_project hζ _).symm.trans
         ((congrArg (Stamp.project η) (hp' x)).trans (hp x)), hr', hmin'⟩

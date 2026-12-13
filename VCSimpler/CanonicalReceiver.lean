@@ -34,9 +34,7 @@ theorem canonical_receives (rec : Receiver ξ l) (unbounded : gradeBound ξ l = 
   obtain ⟨R,rx⟩ := exists_cover rec.1 (fun _ : Unit => x)
   have di := directed rec.1
   obtain ⟨B,hr,ha⟩ := exists_ge_ge R A₀
-  obtain ⟨Z,hz⟩ := iSup_eq_top.mp unbounded (bound : ℕ∞) (ENat.natCast_lt_top _)
-  obtain ⟨C,hb,hz'⟩ := exists_ge_ge B Z
-  have large : bound < C.topGrade := (ENat.natCast_lt_natCast.mp hz).trans_le (grade_mono rec.1 hz')
+  obtain ⟨C,hb,large⟩ := B.higher rec.1 unbounded bound
   have ac := ha.trans hb
   let f : Fin n ↪ Fin C.size := ⟨inclusion ac,(chart_fits rec.1 ac).1⟩
   obtain ⟨i,hi⟩ := hr.trans hb (rx ⟨(),rfl⟩)

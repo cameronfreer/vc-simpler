@@ -36,53 +36,37 @@ theorem fit_over_context (hc : A.Embeds C f) (hd : A.Embeds D (Fin.castAddEmb 1)
   push Not at uniform
   obtain ⟨x,hx,neq⟩ := uniform
   let B := finalTop C.label
-  let T := finalTop D.label
-  let R := finalTop A.label
   let c (i) := (C.tables.row B i : ℕ∞)
-  let r := c ∘ f
-  let v := Fin.append r (fun _ : Fin 1 => (⊤ : ℕ∞))
-  have cLaw : C.tables.Lawful B c := Tables.permitted_lawful C.legal (Or.inl fun _ _ => rfl)
-  have rLaw : A.tables.Lawful R r := hc.restrict_top_row
-  have trace := hd.trace_top
-  have vLaw : D.tables.Lawful (T ∩ carrier (Fin.castAddEmb 1)) v := by
-    rw [trace,Finset.map_eq_image]
-    apply hd.fits.lawful_image
-    simpa [Function.comp_def,v] using rLaw
-  have compat : ∀ i ∈ T ∩ carrier (Fin.castAddEmb 1), (D.tables.grade T : ℕ∞) = min (v i) (D.tables.grade T) := by
-    intro i hi
-    obtain ⟨j,hj,rfl⟩ := Finset.mem_map.mp (trace ▸ hi)
-    exact (min_eq_right (by simpa [v,r,c,B,T] using ENat.natCast_le_natCast.mpr (shared j hj))).symm
-  obtain ⟨w,wLaw,agree,_⟩ := Tables.lift_block D.legal ((hd.closed _).mp A.tables.univ_closed) vLaw
-    (Or.inr fun _ _ => rfl) compat
-  let A' := A.appendBlock rLaw
-  let C' := C.appendBlock cLaw
-  let D' := D.appendBlock wLaw
+  have law : C.tables.Lawful B c := Tables.permitted_lawful C.legal (Or.inl fun _ _ => rfl)
+  let A' := A.appendBlock hc.restrict_top_row
+  let C' := C.appendBlock law
   have hc' : A'.Embeds C' f := ⟨hc.closed,hc.order,hc.row,fun i => by
     change (A.label i).or _ = (C.label (f i)).or _
-    rw [hc.label]; rfl⟩
-  have hd' : A'.Embeds D' (Fin.castAddEmb 1) := ⟨hd.closed,hd.order,hd.row,fun i => by
-    change (A.label i).or _ = (D.label ((Fin.castAddEmb 1) i)).or _
-    rw [← hd.label]
-    rcases h : A.label i with _ | s
-    · have eq := agree _ (trace ▸ Finset.mem_map_of_mem (Fin.castAddEmb 1) (mem_finalTop.mpr h))
-      have equal : w (Fin.castAdd 1 i) = r i := by simpa [v] using eq
-      simp only [Option.none_or]; exact congrArg (Stamp.depart ξ) equal.symm
-    · rfl⟩
-  have start {X : Type} [DecidableEq X] [Fintype X] (Q : Chart X ξ) {b}
-      (hq : Q.tables.Lawful (finalTop Q.label) b) : startingMask (Q.appendBlock hq).label ξ = finalTop Q.label := by
-    rw [← (Q.appendBlock hq).top_after_projection (Order.le_succ ξ),project_appendBlock]
-  have grades : D'.tables.grade (startingMask D'.label ξ) ≤ C'.tables.grade (startingMask C'.label ξ) := by
-    change D.tables.grade (startingMask (D.appendBlock wLaw).label ξ) ≤ C.tables.grade (startingMask (C.appendBlock cLaw).label ξ)
-    rwa [start,start]
-  have low : (C'.label x).offset ξ < C'.tables.grade (startingMask C'.label ξ) := by
-    change (C.appendLabel c x).offset ξ < C.tables.grade (startingMask (C.appendBlock cLaw).label ξ)
-    rw [C.append_offset cLaw hx,start]
-    exact ENat.natCast_lt_natCast.mpr (lt_of_le_of_ne (C.tables.row_le_grade hx) neq)
+    rw [hc.label]⟩
+  have cap : Reading.CapTest (n := n) (k := 1) D A'.label := by
+    refine ⟨_,Or.inr (fun _ _ => rfl),fun i hi => (min_eq_right ?_).symm⟩
+    have top := mem_finalTop.mpr ((hd.label i).trans (mem_finalTop.mp hi))
+    exact (ENat.natCast_le_natCast.mpr (shared i top)).trans_eq
+      (A.append_offset hc.restrict_top_row top).symm
+  obtain ⟨D',pr,hd',_⟩ := Reading.lift_indexed (Order.le_succ ξ) A' (D := D) hd.fits
+    (fun i => (A.append_project (c ∘ f) i).trans (hd.label i)) (.inr ⟨rfl,cap⟩)
+  have start : startingMask C'.label ξ = B := by
+    rw [← C'.top_after_projection (Order.le_succ ξ),C.project_appendBlock law]
+  have grades : D'.atGrade ξ ≤ C'.atGrade ξ := by
+    unfold atGrade
+    rw [← D'.top_after_projection (Order.le_succ ξ),start]
+    change (D'.project ξ (Order.le_succ ξ)).topGrade ≤ C.topGrade
+    rwa [pr]
+  have low : (C'.label x).offset ξ < C'.atGrade ξ := by
+    unfold atGrade
+    rw [start]
+    exact (C.append_offset law hx).trans_lt
+      (ENat.natCast_lt_natCast.mpr (lt_of_le_of_ne (C.tables.row_le_grade hx) neq))
   obtain ⟨U,s⟩ := strip hc' hd' True
   have hL := s.left.project_embeds (Order.le_succ ξ)
   have hR := s.right.project_embeds (Order.le_succ ξ)
-  refine ⟨U.project ξ (Order.le_succ ξ),C.project_appendBlock cLaw ▸ hL,D.project_appendBlock wLaw ▸ hR,?_⟩
+  refine ⟨U.project ξ (Order.le_succ ξ),C.project_appendBlock law ▸ hL,pr ▸ hR,?_⟩
   rw [U.top_after_projection]
-  exact s.left.minimal_start_of_low ((s.grade ξ).trans (max_eq_left grades)) (start C cLaw ▸ hx) low
+  exact s.left.minimal_start_of_low ((s.grade ξ).trans (max_eq_left grades)) (start ▸ hx) low
 
 end VCSimpler.Chart

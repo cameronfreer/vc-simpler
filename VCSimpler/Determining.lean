@@ -41,10 +41,7 @@ theorem exact_above_determining {l : M → Stamp} (h : Receiver ξ l) {seed} (de
       obtain ⟨j,hj⟩ := incl (mem_indices.mp hi)
       have he : zs (Fin.castAdd k j) = zs i := by simpa [zs] using hj
       exact Finset.mem_image.mpr ⟨j,Finset.mem_univ _,inj he⟩
-    intro W hw eq
-    apply hm W hw
-    simpa only [Finset.inter_assoc,Finset.inter_eq_right.mpr sub] using
-      congrArg (· ∩ indices zs seed) eq
+    exact hm.mono sub
   · intro min
     exact h.2 _ A.base _ D fits min xs root.1 (fun i => (root.2 i).trans (labels i))
 

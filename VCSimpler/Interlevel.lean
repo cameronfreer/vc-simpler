@@ -3,6 +3,7 @@ module
 public import VCSimpler.NamedCharts
 public import VCSimpler.OnePoint
 public import VCSimpler.ProjectReceiver
+public import TauCeti.ModelTheory.BackAndForth.Equivalence
 
 /-! # Extending a finite chart match after projection by one stage -/
 
@@ -13,24 +14,6 @@ namespace VCSimpler.Reading
 open Coding TauCeti
 
 variable {M N : Type*} [chartLanguage.Structure M] [chartLanguage.Structure N]
-
-/-- Re-lift the last block with the original cap. Only its root and the
-projection have to survive a Knight move. -/
-theorem minimal_at_successor {X : Type} [DecidableEq X] [Fintype X] {ξ : Ordinal.{0}} (C : Chart X (Order.succ ξ)) {V : Finset X} (closed : C.tables.closed V) :
-    ∃ D : Chart X (Order.succ ξ), D.tables = C.tables ∧ D.tables.MinimalOver (finalTop D.label) V ∧
-      (∀ x ∈ V, D.label x = C.label x) ∧ ∀ x, (D.label x).project ξ = (C.label x).project ξ := by
-  let F := C.project ξ (Order.le_succ ξ)
-  have law : F.tables.Lawful (finalTop F.label) (fun x => (C.label x).offset ξ) := by
-    rw [C.top_after_projection]; exact C.blocks ξ (Order.lt_succ ξ)
-  obtain ⟨v,hv,root,hm⟩ := Tables.lift_block F.legal closed
-    (Tables.restrict_lawful F.legal closed law) law.cap (fun _ _ => rfl)
-  refine ⟨F.appendBlock hv,rfl,?_,?_,F.append_project v⟩
-  · rw [F.append_survivors]; exact hm
-  · intro x hx
-    apply Stamp.successor_ext ((F.appendBlock hv).visible _) (C.visible _) (F.append_project v x)
-    intro hp
-    have top := mem_finalTop.mpr ((F.append_project v x).symm.trans (Stamp.project_eq_none.mpr hp))
-    exact (F.append_offset hv top).trans (root x (Finset.mem_inter.mpr ⟨top,hx⟩))
 
 /-- Reindex a common cover to start with the named root, allowing repetitions
 and overlaps anywhere in the requested tuple. -/
@@ -88,17 +71,18 @@ theorem extend_tuple {η : Ordinal.{0}} {q : ℕ}
   obtain ⟨m,C,xs,ys,f,hx,hy,hs,rfl,rfl⟩ := h
   obtain ⟨d,D,zs,diag,j,hj⟩ := cover_tuple u.1 xs (diagram_of_names u.1 hx).1 x
   let src := Fin.append xs zs
-  let F := u.1.namedChart D src (names_self diag)
-  have fits : C.Fits D (Fin.castAdd d) := fits_of_names diag C _ (by simpa [Function.comp_def] using hx)
-  obtain ⟨G,ht,hmin,hr,hproj⟩ := minimal_at_successor F ((fits.2.1 _).mp C.val.univ_closed)
-  have base : G.base = D := Subtype.ext ht
-  obtain ⟨ws,hn,hlabel⟩ := v.2 m C d G (base ▸ fits) hmin ys hy (fun i => by
-    rw [hr _ (Finset.mem_image_of_mem _ (Finset.mem_univ i))]
-    simpa [F,src,Lawful.namedChart] using (hs i).symm)
+  let F := (u.1.namedChart D src (names_self diag)).project η (Order.le_succ η)
+  have fits : C.Fits F.base (Fin.castAdd d) :=
+    fits_of_names diag C _ (by simpa [Function.comp_def] using hx)
+  have root (i) : (l (xs i)).project η = F.label (Fin.castAdd d i) := by
+    simp [F,src,Lawful.namedChart,Chart.project]
+  have test := (occurs_iff_cap u (D := F) fits hx root).mp ⟨zs,names_self diag,fun _ => rfl⟩
+  rw [show l ∘ xs = k ∘ ys from funext hs] at test
+  obtain ⟨ws,hn,hlabel⟩ := (occurs_iff_cap v (D := F) fits hy
+    (fun i => (congrArg (Stamp.project η) (hs i)).symm.trans (root i))).mpr test
   let dst := Fin.append ys ws
   let g : Fin (n+q) → Fin (m+d) := Fin.append (Fin.castAdd d ∘ f) j
-  refine ⟨dst ∘ j,m+d,D,src,dst,g,names_self diag,base ▸ hn,fun i => ?_,?_,?_⟩
-  · exact (hproj i).symm.trans (congrArg (Stamp.project η) (hlabel i)).symm
+  refine ⟨dst ∘ j,m+d,D,src,dst,g,names_self diag,hn,fun i => (hlabel i).symm,?_,?_⟩
   · funext i; induction i using Fin.addCases <;> simp [src,g,Function.comp_def,hj]
   · funext i; induction i using Fin.addCases <;> simp [dst,g,Function.comp_def]
 
@@ -110,4 +94,28 @@ theorem extend {η : Ordinal.{0}}
   exact ⟨y 0, by simpa only [Fin.append_right_eq_snoc] using hy⟩
 
 end Match
+
+theorem Match.depth (α : Ordinal.{0}) {l : M → Stamp} {k : N → Stamp}
+    {n} {a : Fin n → M} {b : Fin n → N}
+    (u : Receiver α l) (v : Receiver α k) (h : Match l k a b) :
+    BFEquiv (L := chartLanguage) α n a b := by
+  induction α using Ordinal.limitRecOn generalizing n l k with
+  | zero => exact BFEquiv.zero.mpr (h.atomic u.1 v.1)
+  | add_one α ih =>
+    have u' := receiver_project u (Order.le_succ α)
+    have v' := receiver_project v (Order.le_succ α)
+    apply (BFEquiv.add_one α a b).mpr
+    refine ⟨ih u' v' (h.project _),?_,?_⟩
+    · intro x
+      obtain ⟨y,hm⟩ := h.extend u v x
+      exact ⟨y,ih u' v' hm⟩
+    · intro y
+      obtain ⟨x,hm⟩ := h.symm.extend v u y
+      exact ⟨x,ih u' v' hm.symm⟩
+  | limit α hl ih =>
+    apply (BFEquiv.limit hl a b).mpr
+    intro β hb
+    have le := hb.le
+    exact ih β hb (receiver_project u le) (receiver_project v le) (h.project _)
+
 end VCSimpler.Reading

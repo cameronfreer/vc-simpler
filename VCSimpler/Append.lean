@@ -41,12 +41,8 @@ theorem depart_none_iff (β : Ordinal.{0}) {v : ℕ∞} (hv : 0 < v) :
 
 end Stamp
 
-theorem Tables.Lawful.pos {p : Tables X} {B r} (hr : p.Lawful B r) {x} (hx : x ∈ B) : 0 < r x := by
-  have pos := ENat.natCast_lt_natCast.mpr (p.row_pos hx)
-  rcases hr.cap with least | uniform
-  · exact pos.trans_le ((least x hx).ge.trans (min_le_left ..))
-  · exact pos.trans_le ((ENat.natCast_le_natCast.mpr (p.row_le_grade hx)).trans
-      ((uniform x hx).ge.trans (min_le_left ..)))
+theorem Tables.Lawful.pos {p : Tables X} {B r} (hr : p.Lawful B r) {x} (hx : x ∈ B) : 0 < r x :=
+  (ENat.natCast_lt_natCast.mpr (p.row_pos hx)).trans_le (hr.row_le hx)
 
 namespace Chart
 

@@ -36,6 +36,12 @@ theorem subset_of_thin (h : p.Legal) {W B : Finset α} (hw : p.Thin W B) : W ⊆
   have he := p.order.le_antisymm _ _ ht (empty_thin h {x})
   simp at he
 
+theorem MinimalOver.mono {B V Y} (hm : p.MinimalOver B V) (sub : V ⊆ Y) :
+    p.MinimalOver B Y := by
+  intro W hw ht
+  apply hm W hw
+  simpa only [Finset.inter_assoc,Finset.inter_eq_right.mpr sub] using congrArg (· ∩ V) ht
+
 theorem minimalOver_iff_factor (h : p.Legal) {B Y V : Finset α}
     (hy : p.closed Y) (hv : V ⊆ Y) :
     p.MinimalOver B V ↔ p.MinimalOver B Y ∧ p.MinimalOver (B ∩ Y) V := by
@@ -43,28 +49,23 @@ theorem minimalOver_iff_factor (h : p.Legal) {B Y V : Finset α}
     rw [Finset.inter_assoc, Finset.inter_eq_right.mpr hv]
   constructor
   · intro hm
-    constructor
-    · intro W hw ht
-      apply hm W hw
-      simpa only [cut] using congrArg (· ∩ V) ht
-    · intro R hr ht
-      obtain ⟨W, hw, hwr⟩ := h.lift hy hr
-      have he : W = B := hm W hw (by simpa only [← hwr, cut] using ht)
-      simpa [he] using hwr.symm
+    refine ⟨hm.mono hv,fun R hr ht => ?_⟩
+    obtain ⟨W, hw, hwr⟩ := h.lift hy hr
+    have he : W = B := hm W hw (by simpa only [← hwr, cut] using ht)
+    simpa [he] using hwr.symm
   · rintro ⟨hby, hyv⟩ W hw ht
     exact hby W hw (hyv _ (h.trace hy hw) (by simpa only [cut] using ht))
 
+/-- The least row bounds every lawful block from below. -/
+theorem Lawful.row_le {B r} (hr : p.Lawful B r) {i} (hi : i ∈ B) : ↑(p.row B i) ≤ r i := by
+  rcases hr.cap with h | h
+  · exact (h i hi).ge.trans (min_le_left ..)
+  · exact (ENat.natCast_le_natCast.mpr (p.row_le_grade hi)).trans ((h i hi).ge.trans (min_le_left ..))
+
 /-- Row entries can only increase when a chart is enlarged. -/
 theorem row_trace_le (h : p.Legal) {V B : Finset α} (hv : p.closed V)
-    {x : α} (hx : x ∈ B ∩ V) : p.row (B ∩ V) x ≤ p.row B x := by
-  have hc := (h.row_lawful (B := B) hv).cap
-  have hb : (p.row (B ∩ V) x : ℕ∞) ≤ p.row B x := by
-    rcases hc with least | uniform
-    · rw [← least x hx]
-      exact min_le_left _ _
-    · exact (ENat.natCast_le_natCast.mpr (p.row_le_grade hx)).trans
-        ((uniform x hx).ge.trans (min_le_left _ _))
-  exact ENat.natCast_le_natCast.mp hb
+    {x : α} (hx : x ∈ B ∩ V) : p.row (B ∩ V) x ≤ p.row B x :=
+  ENat.natCast_le_natCast.mp ((h.row_lawful hv).row_le hx)
 
 theorem grade_trace_le (h : p.Legal) {V B : Finset α} (hv : p.closed V) :
     p.grade (B ∩ V) ≤ p.grade B :=
