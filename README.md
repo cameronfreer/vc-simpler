@@ -2,7 +2,7 @@
 
 This Lean formalization develops the one-point sentence `Coding.sentence`
 and parts of the spectrum and Scott-process arguments of v164–165.
-It builds on `proof/v163` (#4). Import
+Import
 [`VCSimpler.Spectrum`](VCSimpler/Spectrum.lean) for the two main theorems.
 The full [`VCSimpler`](VCSimpler.lean) import adds the
 [weighted pair test](#the-hierarchy-from-weighted-pairs) and
@@ -161,11 +161,11 @@ potential-isomorphism distinctions.
 
 The Lean statements use TauCeti's single-point back-and-forth, potential
 isomorphism for full processes, and equality of realized tuple levels for
-initial segments. This branch does not formalize all of the manuscript.
-It does not yet prove the general linear-order construction, the unweighted
-forest dictionary, the complete terminal realization and individual rank
-tables, the finite-tuple variants, the topology and multiplicity of processes,
-or the degree and index-set results. The ℵ₂ count is for potential-isomorphism
+initial segments. The remaining manuscript results include the general
+linear-order construction, the unweighted forest dictionary, the complete
+terminal realization and individual rank tables, the finite-tuple variants,
+the topology and multiplicity of processes,
+and the degree and index-set results. The ℵ₂ count is for potential-isomorphism
 classes. Multiplicity counts actual isomorphism types within one such class.
 
 ## Verification
@@ -176,34 +176,43 @@ The manifest pins TauCeti and mathlib for Lean 4.37.0-rc2.
 lake build VCSimpler.Spectrum
 lake build
 lake env lean scripts/ProofSize.lean
+PROOF_FIRST=VCSimpler.not_vaughtConjecture lake env lean scripts/ProofSize.lean
 PAIRS_FIRST=1 lake env lean scripts/ProofSize.lean
 PROCESS_FIRST=1 lake env lean scripts/ProofSize.lean
 wc -l VCSimpler.lean VCSimpler/*.lean | tail -1
 ```
 
-[ProofSize](scripts/ProofSize.lean) prints the axioms of the main results and
-follows constants used in theorem types and proofs through local modules.
-Each source line in the union of their declaration ranges counts once.
-External libraries and declarations without recorded ranges contribute no
-lines. The default order counts the spectrum first, then the Scott counts,
-the stopping tests and finally the additional extension and comparison
-results. `PAIRS_FIRST=1` puts stopping tests ahead of the Scott counts.
-`PROCESS_FIRST=1` measures `process_count` alone first. The independent
-process count and spectrum count overlap.
+[ProofSize](scripts/ProofSize.lean) follows constants used in theorem types and
+proofs through local modules. Each source line in the union of their declaration
+ranges counts once. External libraries and declarations without recorded
+ranges contribute no lines. This measures the dependencies of the proofs
+as written. Importing the whole library does not charge unrelated results
+to the spectrum.
+
+The first group gets its standalone count. Subsequent groups add only lines
+not yet counted. Use `PROOF_FIRST` with any fully qualified audited name to
+measure that declaration first. `PROCESS_FIRST=1` puts the process count first
+and `PAIRS_FIRST=1` moves the stopping tests ahead of the Scott counts.
+The same target list drives both the line count and the axiom check. The
+script fails on any axiom outside `propext`, `Classical.choice` and `Quot.sound`.
 
 | Local source lines | v163 (`95b5fd7`) | v165 |
 | --- | ---: | ---: |
 | Spectrum alone | 3,971 | 3,952 |
+| TauCeti refutation alone, including the spectrum | — | 3,957 |
 | Process count alone | 4,563 | 4,780 |
 | Spectrum and three Scott counts at ω₁ | 5,071 | 5,294 |
 | Same plus stopping tests | 5,170 | 5,430 |
 | Same plus rooted one-point criterion and cut comparisons | 5,241 | 5,453 |
 | Same plus all finite rooted requests and resolved lifts | — | 5,472 |
-| All audited targets including size, segments and total count | — | 5,966 |
+| Same plus size, descriptions, segments and total count | — | 5,966 |
+| Union of all 46 axiom-checked targets | — | 6,013 |
 | Entire library including imports, comments and blanks | 7,763 | 8,511 |
 
+The standalone spectrum went from 4,159 local lines at `3999b93` to
+4,123, 4,133, 3,975, 3,971 and 3,952 at the heads of PRs #1 through #5.
+To reproduce the series, run the same counter in each built checkout with
+`git show e1c5759:scripts/ProofSize.lean | lake env lean --stdin`.
 The standalone process count now includes the finite request test used in
-the tighter stabilization bound. The stopping test now uses the pair-weight theorem for every level, including
-terminal levels. To compare just the previous targets use
-`git show 95b5fd7:scripts/ProofSize.lean | lake env lean --stdin` in each
-built checkout.
+the tighter stabilization bound. The stopping test uses the pair-weight
+theorem at every level, including terminal levels.
