@@ -138,14 +138,16 @@ theorem terminal_exact (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.suc
     obtain ⟨_,ht,finite⟩ := om.resolves rec.1 bound
     exact terminal ⟨_,canonical_receives rec bound ht finite⟩
 
-theorem terminal_alternative (ξ : Ordinal.{0}) : TerminalAlternative ξ := by
+theorem terminal_key (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.succ ξ)) :
+    ∃ s : Key ξ, HasKey l s := by
   classical
-  intro c l rec terminal
-  let := c.val.toStructure
   by_cases seed : ∃ C : Context ξ l, Determines l (Set.range C.point) ξ
   · obtain ⟨C,det⟩ := seed
     exact ⟨.inl ⟨C.size,C.chart⟩,C.point,C.occurs,det⟩
   push Not at seed
   exact ⟨.inr (gradeBound ξ l),terminal_exact rec terminal seed⟩
+
+theorem terminal_alternative (ξ : Ordinal.{0}) : TerminalAlternative ξ :=
+  fun c _ rec terminal => @terminal_key ℕ c.val.toStructure ξ _ rec terminal
 
 end VCSimpler.Reading
