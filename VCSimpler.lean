@@ -4,7 +4,7 @@ public import VCSimpler.Spectrum
 public import VCSimpler.PairStep
 public import VCSimpler.InternalCount
 public import VCSimpler.RankInvariance
-public import VCSimpler.BoundedLists
+public import VCSimpler.Sharpness
 public import VCSimpler.Three
 public import VCSimpler.Descriptions
 public import VCSimpler.TotalCount
