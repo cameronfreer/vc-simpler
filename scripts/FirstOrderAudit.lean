@@ -2,7 +2,7 @@ import VCSimpler
 import Lean
 
 /-! Run with `lake env lean scripts/FirstOrderAudit.lean`.
-This checks the listed lemmas of the finite covers paper. The first-order
+This checks the listed lemmas of the direct construction. The first-order
 theory and its model classification are not declarations in this audit. -/
 
 open Lean VCSimpler VCSimpler.FO
@@ -28,10 +28,30 @@ run_cmd do
     ``Intrinsic.bounded_finite, ``Intrinsic.hereditary, ``Intrinsic.admission_iff, ``Intrinsic.finish,
     ``Intrinsic.amalgamate, ``Intrinsic.fit_admitted, ``Intrinsic.admitted_empty,
     ``Intrinsic.admitted_singleton, ``Intrinsic.System.receives, ``one_move, ``Covers.legal_b, ``Covers.resolved, ``Covers.determines,
-    ``recover, ``stabilize_matches, ``compact_match]
+    ``recover, ``stabilize_matches, ``compact_match, ``Intrinsic.System.receiver_zero,
+    ``Intrinsic.System.Receiver.project, ``Intrinsic.System.Receiver.oneMove,
+    ``Intrinsic.System.receiver_limit, ``Intrinsic.System.Receiver.unique,
+    ``Intrinsic.System.last_stage, ``Intrinsic.Generic.Chain.all_extensions,
+    ``Intrinsic.Generic.exists_receiver, ``Intrinsic.Generic.cofinal_heights, ``countable_slice,
+    ``Supports.Block.realize, ``Supports.Block.unique, ``Supports.Block.restrict,
+    ``Supports.Block.trace_part, ``Supports.Block.level_least, ``Supports.Block.card_support,
+    ``Supports.Block.support_injective, ``Intrinsic.System.Receiver.advance,
+    ``Intrinsic.System.View.lawful_limit, ``Intrinsic.System.Receiver.terminal_exact,
+    ``Intrinsic.System.Receiver.terminal_alternative, ``Intrinsic.System.iso_of_determining,
+    ``Intrinsic.System.iso_of_bounded, ``Intrinsic.System.Receiver.classify,
+    ``Intrinsic.System.countable_height, ``Intrinsic.System.count_types,
+    ``Intrinsic.System.compact_overlap, ``Intrinsic.System.compact_countable,
+    ``Signature.countable_language, ``Signature.finite_truncation,
+    ``Tables.WeakLegal.restrict_lawful, ``Tables.WeakLegal.minimalOver_iff_factor,
+    ``Tables.WeakLegal.lift_schedule, ``Tables.WeakLegal.lift_on_minimal,
+    ``TableCode.row_iff, ``TableCode.thin_iff, ``TableCode.diagonal,
+    ``OneSide.trace_C, ``OneSide.trace_D, ``OneSide.minimal_C, ``OneSide.protected_top,
+    ``Intrinsic.Witness.weak, ``Intrinsic.Witness.admitted,
+    ``Intrinsic.System.Receiver.simultaneous, ``Intrinsic.System.Receiver.projected_gradeBound,
+    ``Cycle.rigid, ``Cycle.no_cross]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
       throwError "nonstandard axioms in {name}: {axioms.toList}"
     logInfo m!"{name}: {axioms.toList}"
-  logInfo m!"Checked {targets.length} first-order paper results"
+  logInfo m!"Checked {targets.length} first-order declarations"
