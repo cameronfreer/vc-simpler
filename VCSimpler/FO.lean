@@ -123,3 +123,12 @@ public import VCSimpler.FO.AuxiliaryFiniteClosure
 public import VCSimpler.FO.AuxiliaryAxioms
 public import VCSimpler.FO.TriangleElementary
 public import VCSimpler.FO.UnsignedSystems
+public import VCSimpler.FO.AuxiliaryChildren
+public import VCSimpler.FO.AuxiliaryCloneFinite
+public import VCSimpler.FO.AuxiliaryOrderIso
+public import VCSimpler.FO.AuxiliaryRestriction
+public import VCSimpler.FO.AuxiliarySurvival
+public import VCSimpler.FO.AuxiliaryStable
+public import VCSimpler.FO.TrianglePrenex
+public import VCSimpler.FO.UnsignedGeneric
+public import VCSimpler.FO.UnsignedHeight
