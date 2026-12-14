@@ -349,3 +349,4 @@ public import VCSimpler.FO.TriangleEffectiveTestsComplete
 public import VCSimpler.FO.TriangleEffectiveTestsTheory
 public import VCSimpler.FO.TriangleEffectiveTestsGraph
 public import VCSimpler.FO.TriangleEffectiveTestsReduction
+public import VCSimpler.FO.AuxiliaryEffectiveDecision

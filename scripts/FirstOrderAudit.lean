@@ -1363,7 +1363,13 @@ run_cmd do
     ``TriangleGraph.EffectiveTests.model_compiledTheory_iff,
     ``TriangleGraph.EffectiveTests.model_t2_decode_iff,
     ``TriangleGraph.EffectiveTests.model_graph_iff,
-    ``TriangleGraph.EffectiveTests.re_graph_consequences]
+    ``TriangleGraph.EffectiveTests.re_graph_consequences,
+    ``TriangleGraph.EffectiveTests.Translate.compile_bounded,
+    ``Auxiliary.EffectiveDecision.consequence_iff,
+    ``Auxiliary.EffectiveDecision.re_of_graph,
+    ``Auxiliary.EffectiveDecision.computable_queries,
+    ``Auxiliary.EffectiveDecision.prim_sentence,
+    ``Auxiliary.EffectiveDecision.decidable_of_graph]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
