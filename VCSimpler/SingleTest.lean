@@ -21,25 +21,32 @@ def SameTrace (A : Chart (Fin a) ξ) (D : Chart (Fin (a+k)) ξ) (P : Chart (Fin 
     P.tables.row (finalTop P.label) (Fin.castAdd 1 i) =
     D.tables.row (finalTop D.label) (Fin.castAdd k i)
 
+theorem Embeds.accepts_iff {b : ℕ} {E : Chart (Fin (a+b)) ξ} (h : A.Embeds E (Fin.castAddEmb b)) (r : Fin a → ℕ∞) :
+    Accepts E r ↔
+      (∀ i ∈ finalTop A.label, ↑(E.tables.row (finalTop E.label) (Fin.castAdd b i)) =
+        min (r i) (E.topGrade : ℕ∞)) ∨
+      (∀ i ∈ finalTop A.label, ↑E.topGrade = min (r i) (E.topGrade : ℕ∞)) := by
+  have trace i : Fin.castAdd b i ∈ finalTop E.label ↔ i ∈ finalTop A.label := by
+    rw [mem_finalTop,mem_finalTop,h.label]; rfl
+  constructor
+  · rintro ⟨e,he,cap⟩
+    exact he.imp (fun f i hi => (f _ ((trace i).mpr hi)).symm.trans (cap i ((trace i).mpr hi)))
+      (fun f i hi => (f _ ((trace i).mpr hi)).symm.trans (cap i ((trace i).mpr hi)))
+  · rintro (u|u)
+    · exact ⟨_,.inl (fun _ _ => rfl),fun i hi => u i ((trace i).mp hi)⟩
+    · exact ⟨_,.inr (fun _ _ => rfl),fun i hi => u i ((trace i).mp hi)⟩
+
 theorem SameTrace.accepts (s : SameTrace A D P)
     (hd : A.Embeds D (Fin.castAddEmb k)) (hp : A.Embeds P (Fin.castAddEmb 1)) (r : Fin a → ℕ∞) :
     Accepts D r ↔ Accepts P r := by
-  have test {b : ℕ} {E : Chart (Fin (a+b)) ξ} (h : A.Embeds E (Fin.castAddEmb b)) :
-      Accepts E r ↔
-        (∀ i ∈ finalTop A.label, ↑(E.tables.row (finalTop E.label) (Fin.castAdd b i)) =
-          min (r i) (E.topGrade : ℕ∞)) ∨
-        (∀ i ∈ finalTop A.label, ↑E.topGrade = min (r i) (E.topGrade : ℕ∞)) := by
-    have trace i : Fin.castAdd b i ∈ finalTop E.label ↔ i ∈ finalTop A.label := by
-      rw [mem_finalTop,mem_finalTop,h.label]; rfl
-    constructor
-    · rintro ⟨e,he,cap⟩
-      exact he.imp (fun f i hi => (f _ ((trace i).mpr hi)).symm.trans (cap i ((trace i).mpr hi)))
-        (fun f i hi => (f _ ((trace i).mpr hi)).symm.trans (cap i ((trace i).mpr hi)))
-    · rintro (u|u)
-      · exact ⟨_,.inl (fun _ _ => rfl),fun i hi => u i ((trace i).mp hi)⟩
-      · exact ⟨_,.inr (fun _ _ => rfl),fun i hi => u i ((trace i).mp hi)⟩
-  rw [test hd,test hp,s.1]
+  rw [hd.accepts_iff,hp.accepts_iff,s.1]
   exact or_congr (forall_congr' fun i => forall_congr' fun hi => by rw [s.2 i hi]) Iff.rfl
+
+theorem positive_grade_of_free (nm : ¬ D.Fixed (Fin.castAddEmb k)) :
+    0 < D.topGrade := Nat.pos_of_ne_zero fun h => nm (by
+    intro W hw _
+    rw [(D.tables.grade_eq_zero_iff).mp h] at hw ⊢
+    exact Finset.subset_empty.mp (Tables.subset_of_thin D.legal hw))
 
 /-- For a nonminimal donor, one fresh top can stand in for the entire request. -/
 theorem one_point_test (hd : A.Embeds D (Fin.castAddEmb k)) (nm : ¬ D.Fixed (Fin.castAddEmb k)) :
@@ -49,10 +56,7 @@ theorem one_point_test (hd : A.Embeds D (Fin.castAddEmb k)) (nm : ¬ D.Fixed (Fi
         P.Embeds G (donorInclusion (Fin.castAddEmb k) 1) ∧
         G.Fixed (donorInclusion (Fin.castAddEmb k) 1) := by
   classical
-  have pos : 0 < D.topGrade := Nat.pos_of_ne_zero fun h => nm (by
-    intro W hw _
-    rw [(D.tables.grade_eq_zero_iff).mp h] at hw ⊢
-    exact Finset.subset_empty.mp (Tables.subset_of_thin D.legal hw))
+  have pos := positive_grade_of_free nm
   let j : ℕ+ := ⟨D.topGrade,pos⟩
   have le : A.topGrade ≤ D.topGrade := by simpa only [atGrade_self] using hd.atGrade_le ξ
   by_cases flat : ∀ i ∈ finalTop A.label,
