@@ -6,7 +6,7 @@ Compile and export the two modules separately, then check the exports with Lake 
 
 open System IO.Process
 
-private def referenceSHA256 := "ea66621b6105ef458f1d37a589ac0ddff3ee3c4810d98153fb100021e8b1f891"
+private def referenceSHA256 := "f6b452ac68c7b662157c1c9a3614ef5189122b486196de73c61826c5d9e9f9da"
 private def target := "GraphChallenge.independent_challenge"
 private def bwrap := "/usr/bin/bwrap"
 private def axioms := #["propext", "Quot.sound", "Classical.choice"]
@@ -20,7 +20,9 @@ private def primitives := #[
 
 private def config := json% {
   challenge_module: "Challenge", solution_module: "Solution", theorem_names: [$(target)],
-  definition_names: [], permitted_axioms: $(axioms), external_kernels: {nanoda: ["nanoda_bin"]}
+  definition_names: [], permitted_axioms: $(axioms), external_kernels: {
+    nanoda: ["nanoda_bin"], "con-leche": ["con-leche"], "con-ron": ["con-ron"]
+  }
 }
 
 private def checked (cmd : String) (args : Array String) : IO Unit := do
@@ -87,7 +89,7 @@ private def judge (root out : FilePath) (candidate : String) : IO Unit := do
     IO.print log
     let lines := log.splitOn "\n"
     unless result.exitCode == 0 && lines.contains "Your solution is okay!" &&
-        ["Lean default", "nanoda"].all (fun k => lines.contains s!"{k} kernel accepts the solution") do
+        ["Lean default", "nanoda", "con-leche", "con-ron"].all (fun k => lines.contains s!"{k} kernel accepts the solution") do
       throw <| IO.userError s!"Graph verification failed (exit {result.exitCode})"
 
 def main : IO Unit := do
@@ -97,7 +99,7 @@ def main : IO Unit := do
   unless digest.startsWith (referenceSHA256 ++ " ") do
     throw <| IO.userError s!"GraphChallenge.lean SHA256 mismatch, got {digest}"
   IO.println s!"Verified GraphChallenge.lean SHA256 {referenceSHA256}"
-  checked "lake" #["build", "VCSimpler.FO.FirstOrderCounterexample"]
+  checked "lake" #["build", "VCSimpler.FO.DecidableFirstOrderCounterexample"]
   let root : FilePath := (← run {cmd := "lean", args := #["--print-prefix"]}).trimAscii.toString
   IO.FS.createDirAll ".lake/comparator"
   let tmp ← run {cmd := "/usr/bin/mktemp", args := #["-d", ".lake/comparator/run.XXXXXXXX"]}
