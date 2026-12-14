@@ -28,3 +28,5 @@ public import VCSimpler.FO.Signed
 public import VCSimpler.FO.SignedJoin
 public import VCSimpler.FO.SignedCode
 public import VCSimpler.FO.SignedLimit
+public import VCSimpler.FO.MarkerBlock
+public import VCSimpler.FO.EdgeChain

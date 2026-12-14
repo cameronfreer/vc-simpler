@@ -56,7 +56,13 @@ run_cmd do
     ``Signed.Join.keep_left, ``Signed.Join.keep_right, ``SignedCode.countable_language,
     ``SignedCode.finite_truncation, ``SignedCode.edge_iff, ``SignedCode.change_iff,
     ``SignedCode.determined_of_tupleR, ``SignedCode.Displays.unique, ``Signed.Cut.legal_b,
-    ``Signed.Cut.least, ``Signed.Cut.unique]
+    ``Signed.Cut.least, ``Signed.Cut.unique,
+    ``SignedCode.Displays.positive, ``SignedCode.Displays.negative, ``SignedCode.Displays.edge,
+    ``Signed.MarkerBlock.legal, ``Signed.MarkerBlock.admission_size,
+    ``Signed.MarkerBlock.positive_low, ``Signed.MarkerBlock.schedule_lawful,
+    ``Signed.MarkerBlock.schedule_exhausts, ``Signed.MarkerBlock.forces_cap,
+    ``Signed.MarkerBlock.survivor_magnitude, ``EdgeChain.overlap, ``EdgeChain.light_iff,
+    ``EdgeChain.least_triple, ``EdgeChain.no_finite_closure, ``EdgeChain.legal]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
