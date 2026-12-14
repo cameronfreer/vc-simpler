@@ -11,7 +11,7 @@ namespace VCSimpler.Reading
 open FirstOrder TauCeti TauCeti.RelationalConfiguration Ordinal
 
 /-- A countable height and an admissible entry of the terminal table. -/
-structure ModelCode where
+@[ext] structure ModelCode where
   stage : Ordinal.{0}
   small : stage < ω₁
   record : Tag

@@ -146,7 +146,13 @@ run_cmd do
       ``VCSimpler.Reading.forest_acyclic]),
     ("rank cut", [``VCSimpler.Reading.survives_rank, ``VCSimpler.Reading.erased_rank,
       ``VCSimpler.Reading.finite_bound_rank, ``VCSimpler.Reading.unbounded_rank,
-      ``VCSimpler.Reading.rankCut_iff])]
+      ``VCSimpler.Reading.rankCut_iff]),
+    ("first stationary round", [``VCSimpler.Reading.grade_one_stamp,
+      ``VCSimpler.Reading.erased_before, ``VCSimpler.Reading.first_stationary,
+      ``VCSimpler.Reading.height_from_stopping_time]),
+    ("tests on actual models", [``VCSimpler.Reading.model_forest,
+      ``VCSimpler.Reading.model_stopping_time, ``VCSimpler.Reading.model_rank_test,
+      ``VCSimpler.Reading.unique_at_cut])]
   let main := ("spectrum", [``VCSimpler.finite_profile_spectrum]) :: rest ++ more
   let audited := (main.flatMap Prod.snd).eraseDups
   let standard := [``propext, ``Classical.choice, ``Quot.sound]
