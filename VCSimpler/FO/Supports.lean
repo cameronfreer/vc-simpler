@@ -1,6 +1,6 @@
 module
 
-public import VCSimpler.FO.Tokens
+public import VCSimpler.FO.Factorial
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Data.Fintype.EquivFin
 
@@ -16,8 +16,7 @@ namespace VCSimpler.FO.Supports
 
 variable {X V : Type*} [DecidableEq X] [DecidableEq V]
 
-def q (n : ℕ) := 2^n + 1
-def N (n : ℕ) := q n ^ n
+def N (n : ℕ) := Nat.factorial (n + 1)
 
 /-- The trace of a selection of vertices on a set of points. -/
 def trace (s : X → Finset V) (F : Finset X) (T : Finset V) :=
@@ -41,7 +40,7 @@ structure Block (n : ℕ) (s : X → Finset V) (F : Finset X)
   inter : ∀ A ∈ P, ∀ B ∈ P, A ∩ B ∈ P
   places : ∀ x ∈ F, s x ⊆ W
   valid : ∀ v ∈ W, absent s F v ∈ P
-  counts : Tokens.Counts P n (q n) (mult s F W)
+  counts : Factorial.Counts P n (mult s F W)
 
 variable {n : ℕ} {s : X → Finset V} {F S A : Finset X}
   {P : Finset (Finset X)} {W T : Finset V} {x : X}
@@ -66,8 +65,8 @@ namespace Block
 
 theorem occurs (b : Block n s F P W) (ha : A ∈ P) :
     ∃ v ∈ W, absent s F v = A := by
-  obtain ⟨m,hm,pos⟩ := Tokens.canonical b.bound b.inside
-  have h := Tokens.unique b.counts hm A ha
+  obtain ⟨m,hm,pos⟩ := Factorial.canonical b.bound b.whole b.inside b.inter
+  have h := Factorial.unique b.counts hm A ha
   obtain ⟨v,hv⟩ := Finset.card_pos.mp (show 0 < mult s F W A by rw [h]; exact pos A ha)
   exact ⟨v,Finset.mem_filter.mp hv⟩
 
@@ -162,7 +161,7 @@ private theorem missing_sum (ha : A ⊆ F) (valid : ∀ v ∈ W, absent s F v �
 
 /-- Count all vertices missing throughout a part, including padding. -/
 theorem missing (b : Block n s F P W) (ha : A ∈ P) :
-    (W \ A.biUnion s).card = q n ^ (n - A.card) := by
+    (W \ A.biUnion s).card = Nat.factorial (n + 1 - A.card) := by
   rw [missing_sum (b.inside A ha) b.valid]
   exact b.counts A ha
 
@@ -193,15 +192,18 @@ theorem card_places (b : Block n s F P W) : W.card = N n := by
   simpa [N] using b.missing b.empty
 
 theorem card_union (b : Block n s F P W) (ha : A ∈ P) :
-    (A.biUnion s).card = N n - q n ^ (n - A.card) := by
+    (A.biUnion s).card = N n - Nat.factorial (n + 1 - A.card) := by
   have sub : A.biUnion s ⊆ W :=
     Finset.biUnion_subset_iff_forall_subset.mpr fun x hx => b.places x (b.inside A ha hx)
   rw [← b.missing ha, Finset.card_sdiff_of_subset sub, ← b.card_places]
   exact (Nat.sub_sub_self (Finset.card_le_card sub)).symm
 
 theorem card_support (b : Block n s F P W) (hx : x ∈ F) :
-    (s x).card = N n - q n ^ (n - 1) := by
-  simpa using b.card_union (b.single x hx)
+    (s x).card = n * Nat.factorial n := by
+  have h := b.card_union (b.single x hx)
+  rw [Finset.card_singleton, Nat.add_sub_cancel, N, Nat.factorial_succ, Nat.succ_mul,
+    Nat.add_sub_cancel] at h
+  simpa using h
 
 theorem support_injective (b : Block n s F P W) {y : X} (hx : x ∈ F) (hy : y ∈ F)
     (h : s x ⊆ s y) : x = y := by
@@ -237,7 +239,7 @@ theorem unique {V' : Type*} [DecidableEq V'] {t : X → Finset V'} {U : Finset V
     unfold f g
     rw [fiber_card, fiber_card]
     by_cases ha : A ∈ P
-    · exact Tokens.unique b.counts c.counts A ha
+    · exact Factorial.unique b.counts c.counts A ha
     · rw [b.mult_zero ha,c.mult_zero ha]
   let e := fun A => Fintype.equivOfCardEq (h A)
   refine ⟨Equiv.ofFiberEquiv e,fun x hx v => ?_⟩
@@ -250,7 +252,7 @@ theorem realize (bound : F.card ≤ n) (whole : F ∈ P) (empty : ∅ ∈ P)
     (single : ∀ x ∈ F, {x} ∈ P) (inside : ∀ A ∈ P, A ⊆ F)
     (inter : ∀ A ∈ P, ∀ B ∈ P, A ∩ B ∈ P) :
     ∃ (s : X → Finset (Finset X × ℕ)), ∃ W, Block n s F P W := by
-  obtain ⟨m,hm,_⟩ := Tokens.canonical bound inside
+  obtain ⟨m,hm,_⟩ := Factorial.canonical bound whole inside inter
   let copies := fun A : Finset X =>
     (Finset.range (m A)).image (Prod.mk A)
   let W := P.biUnion copies

@@ -48,7 +48,7 @@ inductive Level
   | constant | nodes | vertices | marked | parent | similarity | weight
   deriving Fintype
 
-def width (n : ℕ) := N n - q n ^ (n-1)
+def width (n : ℕ) := n * Nat.factorial n
 
 def stock (F : Menu) : ℕ → Type
   | 0 => Base

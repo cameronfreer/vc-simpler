@@ -24,3 +24,7 @@ public import VCSimpler.FO.OneSide
 public import VCSimpler.FO.TableCode
 public import VCSimpler.FO.Witness
 public import VCSimpler.FO.Cycle
+public import VCSimpler.FO.Signed
+public import VCSimpler.FO.SignedJoin
+public import VCSimpler.FO.SignedCode
+public import VCSimpler.FO.SignedLimit
