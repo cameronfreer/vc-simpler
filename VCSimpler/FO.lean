@@ -132,3 +132,11 @@ public import VCSimpler.FO.AuxiliaryStable
 public import VCSimpler.FO.TrianglePrenex
 public import VCSimpler.FO.UnsignedGeneric
 public import VCSimpler.FO.UnsignedHeight
+public import VCSimpler.FO.AuxiliaryDecodeBlock
+public import VCSimpler.FO.AuxiliaryGraphPrenex
+public import VCSimpler.FO.AuxiliaryLevelOne
+public import VCSimpler.FO.AuxiliaryOnePoint
+public import VCSimpler.FO.AuxiliaryStableBlock
+public import VCSimpler.FO.TriangleHom
+public import VCSimpler.FO.TriangleSchemePrenex
+public import VCSimpler.FO.UnsignedBackAndForth
