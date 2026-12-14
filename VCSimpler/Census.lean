@@ -113,7 +113,7 @@ theorem Records.terminal (r : Receiver ξ l) (h : Records ξ l t) :
   dsimp [d] at le
   omega
 
-private theorem seed_flat (r : Receiver ξ l) {A C : Context ξ l} (ac : A ≤ C)
+theorem seed_flat (r : Receiver ξ l) {A C : Context ξ l} (ac : A ≤ C)
     (det : Determines l (Set.range A.point) ξ) : A.chart.Flat ↔ C.chart.Flat := by
   have m := det _ C.chart C.point C.occurs ac
   rw [indices_inclusion r.1 ac] at m
