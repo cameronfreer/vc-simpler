@@ -26,6 +26,7 @@ public import VCSimpler.FO.Witness
 public import VCSimpler.FO.Cycle
 public import VCSimpler.FO.Diamond
 public import VCSimpler.FO.DiamondTests
+public import VCSimpler.FO.DiamondGeneric
 public import VCSimpler.FO.Signed
 public import VCSimpler.FO.SignedJoin
 public import VCSimpler.FO.SignedCode
