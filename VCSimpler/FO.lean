@@ -295,3 +295,14 @@ public import VCSimpler.FO.TriangleValidityDecision
 public import VCSimpler.FO.TriangleValiditySyntax
 public import VCSimpler.FO.TriangleValidityTable
 public import VCSimpler.FO.TriangleValidityWitness
+public import VCSimpler.FO.AuxiliaryEffectiveDiagram
+public import VCSimpler.FO.AuxiliaryEffectiveDiagramRead
+public import VCSimpler.FO.AuxiliaryEffectiveDiagramSyntax
+public import VCSimpler.FO.AuxiliaryEffectiveDiagramMatrix
+public import VCSimpler.FO.AuxiliaryEffectiveDiagramOrder
+public import VCSimpler.FO.AuxiliaryEffectiveDiagramSentence
+public import VCSimpler.FO.AuxiliaryEffectiveDiagramScheme
+public import VCSimpler.FO.AuxiliaryEffectiveTestsSymbols
+public import VCSimpler.FO.AuxiliaryEffectiveTests
+public import VCSimpler.FO.AuxiliaryEffectiveTestsAnswers
+public import VCSimpler.FO.AuxiliaryEffectiveTestsTuples
