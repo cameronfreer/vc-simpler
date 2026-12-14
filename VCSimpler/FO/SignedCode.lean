@@ -143,7 +143,7 @@ end Rows
 /-! ## The relational signature
 
 Height zero contains the order sort, its strict order and the singleton
-test for t₀. Each positive level adds one constant test and one table test.
+test for t₀. Each positive level adds one constant test and two signed table tests.
 Parent and transport are present exactly at levels with a predecessor ≥ 1.
 -/
 
@@ -152,7 +152,7 @@ inductive Base
   deriving Fintype, DecidableEq
 
 inductive Level
-  | constant | nodes | vertices | marked | similarity | weight | table
+  | constant | nodes | vertices | marked | similarity | weight | table (positive : Bool)
   deriving Fintype, DecidableEq
 
 inductive Transition
@@ -172,7 +172,7 @@ instance (n : ℕ) : Fintype (stock n) := by
 
 def levelArity (n : ℕ) : Level → ℕ
   | .similarity | .weight => 3
-  | .table => n * width n + 2
+  | .table _ => n * width n + 1
   | _ => 1
 
 def arity : (n : ℕ) → stock n → ℕ
@@ -198,21 +198,22 @@ theorem countable_language : Countable (Σ k, language.Relations k) := inferInst
 theorem finite_truncation (h : ℕ) : Finite (Σ n : Fin (h+1), stock n.val) := by
   infer_instance
 
-def tableSymbol (n : ℕ) [NeZero n] : language.Relations (n * width n + 2) := by
+def tableSymbol (n : ℕ) [NeZero n] (positive : Bool) : language.Relations (n * width n + 1) := by
   have hn := NeZero.ne n
   match n with
   | 0 => exact False.elim (hn rfl)
-  | 1 => exact ⟨⟨1, Level.table⟩, rfl⟩
-  | k+2 => exact ⟨⟨k+2, Sum.inl Level.table⟩, rfl⟩
+  | 1 => exact ⟨⟨1, Level.table positive⟩, rfl⟩
+  | k+2 => exact ⟨⟨k+2, Sum.inl (Level.table positive)⟩, rfl⟩
 
 def transportSymbol (k : ℕ) :
     language.Relations (1 + width (k+1) + width (k+2)) :=
   ⟨⟨k+2, Sum.inr Transition.transport⟩, rfl⟩
 
-/-! ## Interpreting the table symbol on a light block
+/-! ## Pairs of order values as an internal code
 
 Here D is the owner sort. Each row of the input array lists the vertices
-of one edge. The last two coordinates are order values. -/
+of one edge. A sign places the magnitude in one of two slots, with zero in the other.
+Only a single order variable occurs in either relation below. -/
 
 section Tuples
 
@@ -318,12 +319,20 @@ open FirstOrder.Language.Structure
 
 variable [language.Structure D]
 
+/-- The actual relations use one order argument. -/
+def signedArgs (a : Fin n → Fin (width n) → D) (u : D) : Fin (n * width n + 1) → D :=
+  Fin.append (fun i => Function.uncurry a (finProdFinEquiv.symm i)) (fun _ : Fin 1 => u)
+
+def report (a : Fin n → Fin (width n) → D) (u v : D) : Prop :=
+  (v = t 0 ∧ RelMap (tableSymbol n true) (signedArgs a u)) ∨
+  (u = t 0 ∧ RelMap (tableSymbol n false) (signedArgs a v))
+
 /-- The local diagram condition in an ambient first-order structure. Only
 lists from this block are constrained, so other light blocks can coexist. -/
 def Displays (n : ℕ) [NeZero n] : Prop :=
   ∀ (b : Fin n → X) (a : Fin n → Fin (width n) → D),
     (∀ i, univ.image (a i) = s (b i)) → ∀ u v,
-      RelMap (tableSymbol n) (pack a u v) ↔ R p t b u v
+      report t a u v ↔ R p t b u v
 
 variable {p s t}
 
@@ -333,13 +342,45 @@ theorem Displays.reads_iff (display : Displays p s t n)
     Reads p t n B x u v ↔
       ∃ (b : Fin n → X) (a : Fin n → Fin (width n) → D),
         mask b = B ∧ b 0 = x ∧ (∀ i, univ.image (a i) = s (b i)) ∧
-        RelMap (tableSymbol n) (pack a u v) := by
+        report t a u v := by
   constructor
   · rintro ⟨b, hb, hx, r⟩
     choose a ha using fun i => list_support s h (b i)
     exact ⟨b, a, hb, hx, ha, (display b a ha u v).mpr r⟩
   · rintro ⟨b, a, hb, hx, ha, r⟩
     exact ⟨b, hb, hx, (display b a ha u v).mp r⟩
+
+theorem Displays.positive (display : Displays p s t n)
+    (ht : Function.Injective t) (b : Fin n → X) (a : Fin n → Fin (width n) → D)
+    (ha : ∀ i, univ.image (a i) = s (b i)) (u : D) :
+    RelMap (tableSymbol n true) (signedArgs a u) ↔
+      b 0 ∈ p.pos (mask b) ∧ u = t (p.mag (mask b) (b 0)) := by
+  have hz : t 0 ≠ t (p.mag (mask b) (b 0)) :=
+    ht.ne (p.positive (by simp [mask])).ne
+  have h := display b a ha u (t 0)
+  have z := display b a ha (t 0) (t 0)
+  simp only [report, R, output] at h z
+  split_ifs at h z <;> grind
+
+theorem Displays.negative (display : Displays p s t n)
+    (ht : Function.Injective t) (b : Fin n → X) (a : Fin n → Fin (width n) → D)
+    (ha : ∀ i, univ.image (a i) = s (b i)) (u : D) :
+    RelMap (tableSymbol n false) (signedArgs a u) ↔
+      b 0 ∉ p.pos (mask b) ∧ u = t (p.mag (mask b) (b 0)) := by
+  have hz : t 0 ≠ t (p.mag (mask b) (b 0)) :=
+    ht.ne (p.positive (by simp [mask])).ne
+  have h := display b a ha (t 0) u
+  have z := display b a ha (t 0) (t 0)
+  simp only [report, R, output] at h z
+  split_ifs at h z <;> grind
+
+theorem Displays.edge (display : Displays p s t n)
+    (ht : Function.Injective t) (x : X) (a : Fin (width n) → D)
+    (ha : univ.image a = s x) :
+    RelMap (tableSymbol n true) (signedArgs (fun _ : Fin n => a) (t 1)) := by
+  apply (display.positive ht (fun _ => x) (fun _ => a) (fun _ => ha) _).mpr
+  have hm : mask (fun _ : Fin n => x) = {x} := by ext; simp [mask, eq_comm]
+  simp [hm, (singleton p x).1, (singleton p x).2]
 
 theorem Displays.unique {q : Signed.Block X} (display : Displays p s t n)
     (other : Displays q s t n) (ht : Function.Injective t)
