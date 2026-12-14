@@ -28,3 +28,4 @@ public import VCSimpler.ThreeVertices
 public import VCSimpler.SurvivingBounds
 public import VCSimpler.LateSplit
 public import VCSimpler.ExactSplit
+public import VCSimpler.FilterRows
