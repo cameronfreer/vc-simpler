@@ -1,6 +1,6 @@
 module
 
-public import VCSimpler.Cover
+public import VCSimpler.Stage
 
 /-! # A successor stamp is determined by its projection and offset -/
 

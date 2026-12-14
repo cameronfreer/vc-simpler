@@ -8,6 +8,8 @@ public import VCSimpler.UnionTrace
 
 namespace VCSimpler
 
+variable {splitParts : Prop} [policy : PartPolicy splitParts]
+
 variable {X : Type} [DecidableEq X]
 
 namespace BinaryJoin

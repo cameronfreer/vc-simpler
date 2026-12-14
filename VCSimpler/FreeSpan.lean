@@ -8,15 +8,17 @@ public import VCSimpler.ImagePiece
 
 namespace VCSimpler.Chart
 
+variable {splitParts : Prop} [policy : PartPolicy splitParts]
+
 variable {A C D X : Type} [DecidableEq A] [Fintype A] [DecidableEq C] [Fintype C]
   [DecidableEq D] [Fintype D] [DecidableEq X] [Fintype X] {ξ : Ordinal.{0}}
 
 /-- A placement of the two children whose intersection is precisely their common root. -/
-structure Placement (f : A ↪ C) (g : A ↪ D) (X : Type) [DecidableEq X] [Fintype X] where
+structure Placement {splitParts : Prop} [PartPolicy splitParts] (f : A ↪ C) (g : A ↪ D) (X : Type) [DecidableEq X] [Fintype X] where
   left : C ↪ X
   right : D ↪ X
-  left_step : Fintype.card C + 1 = Fintype.card X
-  right_step : Fintype.card D + 1 = Fintype.card X
+  left_step : splitParts → Fintype.card C + 1 = Fintype.card X
+  right_step : splitParts → Fintype.card D + 1 = Fintype.card X
   protectLeft : Prop
   commute : f.trans left = g.trans right
   cover : carrier left ∪ carrier right = Finset.univ
@@ -61,8 +63,8 @@ noncomputable def join {a : Chart A ξ} {c : Chart C ξ} {d : Chart D ξ} (hc : 
   left := c.piece p.left
   right := d.piece p.right
   cover := p.cover
-  left_step := by simpa [piece,carrier] using p.left_step
-  right_step := by simpa [piece,carrier] using p.right_step
+  left_step h := by simpa [piece,carrier] using p.left_step h
+  right_step h := by simpa [piece,carrier] using p.right_step h
   protectLeft := p.protectLeft
   agree := p.agree hc hd
 

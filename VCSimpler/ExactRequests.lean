@@ -8,6 +8,9 @@ public section
 
 open FirstOrder FirstOrder.Language BoundedFormulaInf
 
+/-- Choose the two-child geometry for the original, one-point sentence. -/
+@[expose] instance VCSimpler.binaryParts : VCSimpler.PartPolicy True := ⟨⟩
+
 namespace VCSimpler.Coding
 
 variable {M : Type*} [chartLanguage.Structure M]

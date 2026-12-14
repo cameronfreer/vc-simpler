@@ -2,6 +2,7 @@ module
 
 public import VCSimpler.FreeSpan
 public import VCSimpler.Successor
+public import VCSimpler.Cover
 public import TauCeti.SetTheory.Cardinal.AlephOne
 
 /-! # Amalgamating indexed extension requests by appending fresh points -/
@@ -29,8 +30,8 @@ theorem donor_right (f : Fin a ↪ Fin n) (k : ℕ) (i : Fin k) :
 def indexedPlacement (f : Fin a ↪ Fin n) (k : ℕ) (left : k = 1) (right : a+1=n) (protect : Prop) : Placement f (Fin.castAddEmb k) (Fin (n+k)) where
   left := Fin.castAddEmb k
   right := donorInclusion f k
-  left_step := by simp [left]
-  right_step := by simp [← right, left]
+  left_step _ := by simp [left]
+  right_step _ := by simp [← right, left]
   protectLeft := protect
   commute := by apply Function.Embedding.ext; intro i; exact (donor_left f k i).symm
   cover := by

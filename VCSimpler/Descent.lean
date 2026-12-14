@@ -10,6 +10,8 @@ public import VCSimpler.Successor
 
 namespace VCSimpler
 
+variable {splitParts : Prop} [policy : PartPolicy splitParts]
+
 namespace Tables
 
 variable {X : Type} [DecidableEq X] [Fintype X] {p : Tables X}

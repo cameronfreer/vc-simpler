@@ -8,6 +8,8 @@ public import VCSimpler.Overlap
 
 namespace VCSimpler.Piece
 
+variable {splitParts : Prop} [policy : PartPolicy splitParts]
+
 variable {X : Type} [DecidableEq X] {C : Piece X}
 
 def ambient (C : Piece X) (s : Finset C.points) : Finset X :=

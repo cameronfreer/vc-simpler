@@ -10,6 +10,8 @@ public import VCSimpler.Descent
 
 namespace VCSimpler
 
+variable {splitParts : Prop} [policy : PartPolicy splitParts]
+
 variable {X : Type} [DecidableEq X] [Fintype X] {η ξ : Ordinal.{0}}
 
 namespace Chart

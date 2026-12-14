@@ -6,6 +6,8 @@ public section
 
 namespace VCSimpler.Tables
 
+variable {splitParts : Prop} [policy : PartPolicy splitParts]
+
 variable {α : Type} [DecidableEq α] [Fintype α] {p : Tables α}
 
 /-- Minimize among all witnesses to one prescribed trace. -/
