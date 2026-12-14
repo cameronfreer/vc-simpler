@@ -21,3 +21,6 @@ public import VCSimpler.ListDescent
 public import VCSimpler.CutImitation
 public import VCSimpler.JointTrace
 public import VCSimpler.OneDiagram
+public import VCSimpler.PairCut
+public import VCSimpler.Rejection
+public import VCSimpler.TwoMarks

@@ -95,7 +95,16 @@ run_cmd do
     ("a single finite diagram", [``VCSimpler.Cuts.one_diagram,
       ``VCSimpler.Cuts.raw_half_graph]),
     ("diagrams or profiles", [``VCSimpler.Cuts.profile_half_graph,
-      ``VCSimpler.Cuts.diagram_or_profiles])]
+      ``VCSimpler.Cuts.diagram_or_profiles]),
+    ("positive comparisons", [``VCSimpler.Cuts.before_preorder, ``VCSimpler.Cuts.positive_iff,
+      ``VCSimpler.Cuts.one_reversal]),
+    ("first-mark rejection", [``VCSimpler.Cuts.reject_sound, ``VCSimpler.Cuts.reject_mono,
+      ``VCSimpler.Cuts.reject_or_approx, ``VCSimpler.Cuts.rejection_matrix,
+      ``VCSimpler.Cuts.rejection_or_profiles]),
+    ("hidden positions on pairs", [``VCSimpler.PairCut.restrict_request,
+      ``VCSimpler.PairCut.list_inclusion_iff, ``VCSimpler.PairCut.no_comparison]),
+    ("two consecutive marks", [``VCSimpler.Cuts.approximation_matrix,
+      ``VCSimpler.Cuts.two_marks])]
   let main := ("spectrum", [``VCSimpler.finite_profile_spectrum]) :: rest ++ more
   let audited := (main.flatMap Prod.snd).eraseDups
   let standard := [``propext, ``Classical.choice, ``Quot.sound]

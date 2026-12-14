@@ -2,7 +2,7 @@
 
 This Lean formalization develops the one-point sentence `Coding.sentence`
 and parts of the spectrum and Scott-process arguments of v164–165, with the v167 degree and chain
-results, the v168 minimality and color theorems, and the v169 results on earlier bases and cuts.
+results, the v168 minimality and color theorems, and the v169–170 results on earlier bases and cuts.
 Import
 [`VCSimpler.Spectrum`](VCSimpler/Spectrum.lean) for the main theorems.
 The full [`VCSimpler`](VCSimpler.lean) import adds the
@@ -258,6 +258,31 @@ and obtaining the transfer and comparison hypotheses from their tuple
 codes are hand arguments. These modules do not assume a solution to
 the general three-model question.
 
+### What is visible a step earlier?
+
+The v170 calculations separate a half graph from a positive comparison
+that puts every lower tuple before every marked tuple.
+
+* [EarlyTest](VCSimpler/EarlyTest.lean) gives the largest positive comparison
+  under equality and witness packing. It characterizes separation by
+  excluding reversals, with a single reversed pair under finite refinement.
+* [Rejection](VCSimpler/Rejection.lean) uses the first marks to test candidates
+  at the second step. Packing witnesses gives monotonicity. The attainable
+  bounds give detection or approximation by strict sublists.
+  [TwoMarks](VCSimpler/TwoMarks.lean) derives two matrix alternatives using
+  the indicated imitation and packing inputs. With simultaneous finite
+  matches, the matrix can be tied to a missing diagram or to profile
+  membership in the generic.
+* [PairCut](VCSimpler/PairCut.lean) works directly with the ternary bits,
+  colors and ordered pair positions of the five-model example. On a common
+  atomic table, inclusion of finite extension lists is exactly reverse
+  inclusion of genuine vertex sets. The file also checks failure of every
+  positive separator given the two placements and the extension rules.
+
+The interpretation of the abstract hypotheses in tuple codes, the optional
+extra parameters and subsequence refinements, and the construction of the
+placements, countable models and rank census are hand proofs.
+
 ### Scope
 
 The Lean statements use TauCeti's single-point back-and-forth, potential
@@ -324,6 +349,10 @@ mathlib and use the same declaration-range method.
 In v169 the original spectrum still uses 3,948 local lines. The earlier
 base results add 279 lines to the previous union. The row, list and cut
 results add another 399. All 95 audited targets together use 7,973 lines.
+
+In v170 the spectrum path is unchanged. The comparison criterion adds 53
+lines, rejection adds 86, the ordered pair tables add 134 and the two-mark
+argument adds 62. The 108 audited targets use 8,308 local lines in total.
 
 The standalone spectrum went from 4,159 local lines at `3999b93` to
 4,123, 4,133, 3,975, 3,971 and 3,952 at the heads of PRs #1 through #5.
