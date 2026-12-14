@@ -1,6 +1,7 @@
 module
 
 public import VCSimpler.FO.Factorial
+public import VCSimpler.FO.Tokens
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Data.Fintype.EquivFin
 
@@ -30,8 +31,45 @@ def absent (s : X → Finset V) (F : Finset X) (v : V) :=
 def mult (s : X → Finset V) (F : Finset X) (W : Finset V) (A : Finset X) :=
   (W.filter fun v => absent s F v = A).card
 
+/-- Two choices of the number of places absent throughout a closed subset. -/
+inductive Rule where
+  | factorial
+  | power
+
+namespace Rule
+
+def total (r : Rule) (n k : ℕ) : ℕ :=
+  match r with
+  | .factorial => Nat.factorial (n + 1 - k)
+  | .power => (2^n) ^ (n - k)
+
+def width (r : Rule) (n : ℕ) : ℕ :=
+  match r with
+  | .factorial => n * Nat.factorial n
+  | .power => (2^n)^n - (2^n)^(n-1)
+
+def Counts (r : Rule) (P : Finset (Finset X)) (n : ℕ) (m : Finset X → ℕ) :=
+  ∀ A ∈ P, m A + ∑ B ∈ P.filter (A ⊂ ·), m B = r.total n A.card
+
+variable {F : Finset X} {P : Finset (Finset X)} {n : ℕ}
+
+theorem canonical (r : Rule) (bound : F.card ≤ n) (whole : F ∈ P)
+    (inside : ∀ A ∈ P, A ⊆ F) (inter : ∀ A ∈ P, ∀ B ∈ P, A ∩ B ∈ P) :
+    ∃ m, r.Counts P n m ∧ ∀ A ∈ P, 0 < m A := by
+  cases r
+  · exact Factorial.canonical bound whole inside inter
+  · exact Tokens.power bound inside
+
+theorem unique (r : Rule) {m m' : Finset X → ℕ} (h : r.Counts P n m) (h' : r.Counts P n m')
+    (A : Finset X) (ha : A ∈ P) : m A = m' A := by
+  cases r
+  · exact Factorial.unique h h' A ha
+  · exact Tokens.unique (q := 2^n) (n := n) h h' A ha
+
+end Rule
+
 structure Block (n : ℕ) (s : X → Finset V) (F : Finset X)
-    (P : Finset (Finset X)) (W : Finset V) : Prop where
+    (P : Finset (Finset X)) (W : Finset V) (rule : Rule := .factorial) : Prop where
   bound : F.card ≤ n
   whole : F ∈ P
   empty : ∅ ∈ P
@@ -40,7 +78,7 @@ structure Block (n : ℕ) (s : X → Finset V) (F : Finset X)
   inter : ∀ A ∈ P, ∀ B ∈ P, A ∩ B ∈ P
   places : ∀ x ∈ F, s x ⊆ W
   valid : ∀ v ∈ W, absent s F v ∈ P
-  counts : Factorial.Counts P n (mult s F W)
+  counts : rule.Counts P n (mult s F W)
 
 variable {n : ℕ} {s : X → Finset V} {F S A : Finset X}
   {P : Finset (Finset X)} {W T : Finset V} {x : X}
@@ -63,14 +101,16 @@ theorem union_closure (h : S ⊆ F) : (closure s F S).biUnion s = S.biUnion s :=
 
 namespace Block
 
-theorem occurs (b : Block n s F P W) (ha : A ∈ P) :
+variable {rule : Rule}
+
+theorem occurs (b : Block n s F P W rule) (ha : A ∈ P) :
     ∃ v ∈ W, absent s F v = A := by
-  obtain ⟨m,hm,pos⟩ := Factorial.canonical b.bound b.whole b.inside b.inter
-  have h := Factorial.unique b.counts hm A ha
+  obtain ⟨m,hm,pos⟩ := rule.canonical b.bound b.whole b.inside b.inter
+  have h := rule.unique b.counts hm A ha
   obtain ⟨v,hv⟩ := Finset.card_pos.mp (show 0 < mult s F W A by rw [h]; exact pos A ha)
   exact ⟨v,Finset.mem_filter.mp hv⟩
 
-theorem trace_part (b : Block n s F P W) (T : Finset V) : trace s F T ∈ P := by
+theorem trace_part (b : Block n s F P W rule) (T : Finset V) : trace s F T ∈ P := by
   have aux (D : Finset V) (hd : D ⊆ W) : trace s F (W \ D) ∈ P := by
     induction D using Finset.induction_on with
     | empty =>
@@ -99,7 +139,7 @@ theorem trace_part (b : Block n s F P W) (T : Finset V) : trace s F T ∈ P := b
   rw [eq]
   exact aux _ Finset.sdiff_subset
 
-theorem closure_le (b : Block n s F P W) (ha : A ∈ P) (hs : S ⊆ A) :
+theorem closure_le (b : Block n s F P W rule) (ha : A ∈ P) (hs : S ⊆ A) :
     closure s F S ⊆ A := by
   obtain ⟨v,_,rfl⟩ := b.occurs ha
   intro x hx
@@ -108,7 +148,7 @@ theorem closure_le (b : Block n s F P W) (ha : A ∈ P) (hs : S ⊆ A) :
   obtain ⟨y,hy,hv⟩ := Finset.mem_biUnion.mp (sub hv)
   exact (Finset.mem_filter.mp (hs hy)).2 hv
 
-theorem least (b : Block n s F P W) (hs : S ⊆ F) :
+theorem least (b : Block n s F P W rule) (hs : S ⊆ F) :
     IsLeast {A | A ∈ P ∧ S ⊆ A} (closure s F S) :=
   ⟨⟨b.trace_part _,subset_closure hs⟩,fun _ h => b.closure_le h.1 h.2⟩
 
@@ -117,7 +157,7 @@ supported in the union. This is the only use of the covering hypothesis. -/
 theorem level_closure {O : Finset X} (hf : F ⊆ O)
     (hs : S ⊆ F)
     (cover : ∀ x ∈ O, s x ⊆ F.biUnion s →
-      ∃ G R U, Block n s G R U ∧ F ∈ R ∧ x ∈ G) :
+      ∃ G R U, Block n s G R U rule ∧ F ∈ R ∧ x ∈ G) :
     closure s O S = closure s F S := by
   ext x
   simp only [closure, mem_trace]
@@ -129,10 +169,10 @@ theorem level_closure {O : Finset X} (hf : F ⊆ O)
   obtain ⟨G,R,U,c,ha,hg⟩ := cover x hx sub
   exact c.closure_le ha hs (mem_trace.mpr ⟨hg,h⟩)
 
-theorem level_least (b : Block n s F P W) {O : Finset X} (hf : F ⊆ O)
+theorem level_least (b : Block n s F P W rule) {O : Finset X} (hf : F ⊆ O)
     (hs : S ⊆ F)
     (cover : ∀ x ∈ O, s x ⊆ F.biUnion s →
-      ∃ G R U, Block n s G R U ∧ F ∈ R ∧ x ∈ G) :
+      ∃ G R U, Block n s G R U rule ∧ F ∈ R ∧ x ∈ G) :
     IsLeast {A | A ∈ P ∧ S ⊆ A} (closure s O S) := by
   rw [level_closure hf hs cover]
   exact b.least hs
@@ -160,14 +200,14 @@ private theorem missing_sum (ha : A ⊆ F) (valid : ∀ v ∈ W, absent s F v �
   rfl
 
 /-- Count all vertices missing throughout a part, including padding. -/
-theorem missing (b : Block n s F P W) (ha : A ∈ P) :
-    (W \ A.biUnion s).card = Nat.factorial (n + 1 - A.card) := by
+theorem missing (b : Block n s F P W rule) (ha : A ∈ P) :
+    (W \ A.biUnion s).card = rule.total n A.card := by
   rw [missing_sum (b.inside A ha) b.valid]
   exact b.counts A ha
 
 /-- Restriction keeps the same places. Newly unused vertices become padding. -/
-theorem restrict (b : Block n s F P W) (ha : A ∈ P) :
-    Block n s A (P.filter (· ⊆ A)) W := by
+theorem restrict (b : Block n s F P W rule) (ha : A ∈ P) :
+    Block n s A (P.filter (· ⊆ A)) W rule := by
   have sub := b.inside A ha
   have valid (v) (hv : v ∈ W) : absent s A v ∈ P.filter (· ⊆ A) := by
     have eq : absent s A v = A ∩ absent s F v := by
@@ -188,24 +228,24 @@ theorem restrict (b : Block n s F P W) (ha : A ∈ P) :
     obtain ⟨hb,hba⟩ := Finset.mem_filter.mp hb
     exact (missing_sum hba valid).symm.trans (b.missing hb)
 
-theorem card_places (b : Block n s F P W) : W.card = N n := by
-  simpa [N] using b.missing b.empty
+theorem card_places (b : Block n s F P W rule) : W.card = rule.total n 0 := by
+  simpa using b.missing b.empty
 
-theorem card_union (b : Block n s F P W) (ha : A ∈ P) :
-    (A.biUnion s).card = N n - Nat.factorial (n + 1 - A.card) := by
+theorem card_union (b : Block n s F P W rule) (ha : A ∈ P) :
+    (A.biUnion s).card = rule.total n 0 - rule.total n A.card := by
   have sub : A.biUnion s ⊆ W :=
     Finset.biUnion_subset_iff_forall_subset.mpr fun x hx => b.places x (b.inside A ha hx)
   rw [← b.missing ha, Finset.card_sdiff_of_subset sub, ← b.card_places]
   exact (Nat.sub_sub_self (Finset.card_le_card sub)).symm
 
-theorem card_support (b : Block n s F P W) (hx : x ∈ F) :
-    (s x).card = n * Nat.factorial n := by
+theorem card_support (b : Block n s F P W rule) (hx : x ∈ F) :
+    (s x).card = rule.width n := by
   have h := b.card_union (b.single x hx)
-  rw [Finset.card_singleton, Nat.add_sub_cancel, N, Nat.factorial_succ, Nat.succ_mul,
-    Nat.add_sub_cancel] at h
-  simpa using h
+  cases rule
+  · simpa [Rule.width, Rule.total, Nat.factorial_succ, Nat.succ_mul] using h
+  · simpa [Rule.width, Rule.total] using h
 
-theorem support_injective (b : Block n s F P W) {y : X} (hx : x ∈ F) (hy : y ∈ F)
+theorem support_injective (b : Block n s F P W rule) {y : X} (hx : x ∈ F) (hy : y ∈ F)
     (h : s x ⊆ s y) : x = y := by
   have hit : x ∈ closure s F {y} := mem_trace.mpr ⟨hx,by simpa using h⟩
   exact Finset.mem_singleton.mp (b.closure_le (b.single y hy) (Finset.Subset.refl _) hit)
@@ -221,7 +261,7 @@ private theorem fiber_card (s : X → Finset V) (F : Finset X) (W : Finset V) (A
     left_inv := fun _ => rfl
     right_inv := fun _ => rfl }
 
-private theorem mult_zero (b : Block n s F P W) (ha : A ∉ P) : mult s F W A = 0 := by
+private theorem mult_zero (b : Block n s F P W rule) (ha : A ∉ P) : mult s F W A = 0 := by
   apply Finset.card_eq_zero.mpr
   apply Finset.eq_empty_iff_forall_notMem.mpr
   intro v hv
@@ -230,7 +270,7 @@ private theorem mult_zero (b : Block n s F P W) (ha : A ∉ P) : mult s F W A = 
 
 /-- Matching exact absence fibers identifies all incidences simultaneously. -/
 theorem unique {V' : Type*} [DecidableEq V'] {t : X → Finset V'} {U : Finset V'}
-    (b : Block n s F P W) (c : Block n t F P U) :
+    (b : Block n s F P W rule) (c : Block n t F P U rule) :
     ∃ e : W ≃ U, ∀ x ∈ F, ∀ v : W, v.val ∈ s x ↔ (e v).val ∈ t x := by
   classical
   let f := fun v : W => absent s F v
@@ -239,7 +279,7 @@ theorem unique {V' : Type*} [DecidableEq V'] {t : X → Finset V'} {U : Finset V
     unfold f g
     rw [fiber_card, fiber_card]
     by_cases ha : A ∈ P
-    · exact Factorial.unique b.counts c.counts A ha
+    · exact rule.unique b.counts c.counts A ha
     · rw [b.mult_zero ha,c.mult_zero ha]
   let e := fun A => Fintype.equivOfCardEq (h A)
   refine ⟨Equiv.ofFiberEquiv e,fun x hx v => ?_⟩
@@ -250,9 +290,9 @@ theorem unique {V' : Type*} [DecidableEq V'] {t : X → Finset V'} {U : Finset V
 /-- Realize a block with vertices indexed by an absence part and a copy number. -/
 theorem realize (bound : F.card ≤ n) (whole : F ∈ P) (empty : ∅ ∈ P)
     (single : ∀ x ∈ F, {x} ∈ P) (inside : ∀ A ∈ P, A ⊆ F)
-    (inter : ∀ A ∈ P, ∀ B ∈ P, A ∩ B ∈ P) :
-    ∃ (s : X → Finset (Finset X × ℕ)), ∃ W, Block n s F P W := by
-  obtain ⟨m,hm,_⟩ := Factorial.canonical bound whole inside inter
+    (inter : ∀ A ∈ P, ∀ B ∈ P, A ∩ B ∈ P) (rule : Rule := .factorial) :
+    ∃ (s : X → Finset (Finset X × ℕ)), ∃ W, Block n s F P W rule := by
+  obtain ⟨m,hm,_⟩ := rule.canonical bound whole inside inter
   let copies := fun A : Finset X =>
     (Finset.range (m A)).image (Prod.mk A)
   let W := P.biUnion copies
