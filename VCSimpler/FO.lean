@@ -243,3 +243,13 @@ public import VCSimpler.FO.AuxiliarySmallRealize
 public import VCSimpler.FO.AuxiliarySmallBounds
 public import VCSimpler.FO.AuxiliarySmall
 public import VCSimpler.FO.AuxiliarySmallExtension
+public import VCSimpler.FO.AuxiliaryPrescribedOrder
+public import VCSimpler.FO.AuxiliaryAllSystemsBranch
+public import VCSimpler.FO.AuxiliaryAllSystems
+public import VCSimpler.FO.AuxiliaryGenericGraphs
+public import VCSimpler.FO.AuxiliaryGenericGraphsEmbedding
+public import VCSimpler.FO.TrianglePositive
+public import VCSimpler.FO.TrianglePositiveDiagram
+public import VCSimpler.FO.TrianglePositiveTypes
+public import VCSimpler.FO.TrianglePositiveStrict
+public import VCSimpler.FO.AuxiliaryPositive
