@@ -410,7 +410,7 @@ targets use 8,363 local lines in total.
 In v171 the spectrum still uses 3,948 local lines. The 19 additional
 targets add 558 lines to the audited union, giving 8,921 across 129 targets.
 The breakdown is 61 for filter rows, 184 for moving parameters, 99 for
-late comparisons, 73 for splitting in receivers, 52 for packing diagrams
+late comparisons, 73 for splitting in receivers, 52 for packing diagrams,
 33 for upper bounds on lists and 56 for pointed uniqueness.
 
 The standalone spectrum went from 4,159 local lines at `3999b93` to
