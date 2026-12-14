@@ -37,7 +37,8 @@ run_cmd do
       ``VCSimpler.Reading.Receiver.finite_window, ``VCSimpler.Reading.Receiver.fresh_one,
       ``VCSimpler.Reading.Receiver.fresh_finite, ``VCSimpler.Reading.above_question,
       ``VCSimpler.Reading.flat_question, ``VCSimpler.Reading.Receiver.only_flat_veto,
-      ``VCSimpler.Reading.Receiver.bounded_list, ``VCSimpler.Generic.flat_bit_sharp]),
+      ``VCSimpler.Reading.Receiver.bounded_list, ``VCSimpler.Generic.flat_bit_sharp,
+      ``VCSimpler.Generic.exact_height]),
     ("remaining audited declarations", [
       ``VCSimpler.finite_profile_minimal,
       ``VCSimpler.not_vaughtConjecture,

@@ -105,4 +105,23 @@ theorem flat_bit_sharp (hξ : ξ < ω₁) (A : Chart (Fin n) ξ) (flat : A.Flat)
   let C : Context ξ l := ⟨_,A,_,o⟩
   exact (congrArg Nat.cast (flat i hi).symm).le.trans ((C.limiting_lawful r.1).row_le hi)
 
+/-- The spectrum has no gaps in height. The determining singleton bounds
+the top grade by one, so even the next stage is impossible. -/
+theorem exact_height (hξ : ξ < ω₁) :
+    ∃ (_ : chartLanguage.Structure ℕ), FirstOrder.Language.SentenceInf.Realize Coding.sentence ℕ ∧
+      Reaches ℕ ξ ∧ ¬ Reaches ℕ (Order.succ ξ) := by
+  obtain ⟨S,l,r,o,m⟩ := determining_copy hξ (topPoint ξ 1) (topPoint_flat ξ 1)
+    (by rw [topPoint_grade]; exact Nat.zero_lt_one)
+  refine ⟨S,?_,⟨l,r⟩,?_⟩
+  · apply receiver_zero_iff.mp
+    have p := receiver_project r (show 0 ≤ ξ from bot_le)
+    have zero : (fun x => (l x).project 0) = fun _ => none := by
+      funext x
+      rcases l x with _ | ⟨β,d⟩ <;> simp [Stamp.project]
+    exact zero ▸ p
+  rintro ⟨q,v⟩
+  have b := successor_unbounded v (congrFun (receiver_unique (receiver_project v (Order.le_succ ξ)) r))
+  let A : Context ξ l := ⟨_,_,_,o⟩
+  exact (ENat.natCast_lt_top A.topGrade).ne ((determining_grade r.1 A m).symm.trans b)
+
 end VCSimpler.Generic
