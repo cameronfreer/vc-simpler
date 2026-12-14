@@ -1,5 +1,10 @@
 # vc-simpler
 
+The separate [first-order paper](paper/finite_covers_first_order_v1.tex)
+develops a transfer and a direct construction by finite covers.
+Its [Lean guide](paper/finite_covers_lean.md) lists the proved lemmas
+and the arguments that remain on paper.
+
 The [standalone v172 paper](paper/finite_profiles_spectrum_v172.tex) gives a
 14-page proof from finite profile systems. The Lean formalization develops
 the one-point sentence `Coding.sentence`, its hierarchy, and the spectrum.

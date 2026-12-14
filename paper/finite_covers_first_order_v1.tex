@@ -1,0 +1,1396 @@
+\documentclass[11pt,oneside]{amsart}
+\usepackage[letterpaper,hmargin=1.10in,vmargin=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,needspace,hyperref}
+\usepackage[expansion=false]{microtype}
+\definecolor{ink}{RGB}{22,66,109}
+\definecolor{signal}{RGB}{152,59,21}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+ pdftitle={Finite covers and first-order spectra},
+ pdfauthor={Research draft}}
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+\newcommand{\Top}{\mathord{\top}}
+\newcommand{\cl}{\operatorname{cl}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\N}{\mathbb N}
+\newcommand{\cut}{\mathbin{\wedge}}
+\newcommand{\base}{\mathcal L_{\omega_1,\omega}}
+\newcommand{\mm}{\mathsf m}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\wt}{\operatorname{wt}}
+\title{Finite covers and first-order spectra}
+\author{Research draft}
+\date{}
+\begin{document}
+\begin{abstract}
+We give two applications of a first-order construction with finite covers.
+The first transfers the countable models of an infinitary sentence to
+a small complete theory, with Borel maps in both directions and at most
+countably many extra isomorphism types. The second gives a small decidable
+complete theory with exactly $\aleph_1$ countable models up to isomorphism
+and no perfect family of pairwise nonisomorphic models. In both applications
+the extension property on an infinite set follows from tests on its finite
+parts. The same descending induction completes the finite structures in
+the two proofs.
+\end{abstract}
+\maketitle
+
+\section{From an infinitary sentence to a first-order theory}\label{transfer}
+
+We use countable languages. Models are nonempty, and we count them up
+to isomorphism. We code countably infinite structures on $\N$, using
+the usual product topology. To include finite structures on the input
+side, take also the spaces on the nonempty finite initial segments.
+A theory is \emph{small} if it has only countably many complete types
+over the empty set in each finite arity.
+
+\begin{theorem}[Transfer, after Conant--Freitag--Harrison-Trainor--Terry
+{\cite{CFHT}}]\label{main}
+For each sentence $\varphi$ of $\base$ there is a small complete
+first-order theory $T$ with a Borel isomorphism-invariant subclass
+$\mathcal D$ of its countable models such that
+\begin{enumerate}
+\item the complement of $\mathcal D$ among the countable models of $T$
+has at most countably many isomorphism types,
+\item there are Borel maps from the countable models of $\varphi$ to
+$\mathcal D$ and back, respecting isomorphism and inverse on isomorphism
+classes.
+\end{enumerate}
+One may restrict the input to infinite models.
+\end{theorem}
+
+Our second application, Theorem~\ref{direct}, gives a first-order
+counterexample directly. It uses a Knight hierarchy in the sense of~\cite{AFK},
+built from the profiles of~\cite{FP}. We will use the same first-order
+language construction twice. The two applications differ in what one can read
+on a single path.
+
+\subsection{What a path will remember}
+Consider a rooted tree with levels numbered by the natural numbers.
+At a node there are points. Along an edge going away from the root
+some points have images. A point can disappear, and different points
+can acquire the same image. Along one distinguished path keep the
+points which never disappear and identify two of them if they
+eventually agree.
+
+There are two problems. An arbitrary sequence of maps could leave
+very complicated information, even about points which eventually
+disappear. Also, naming the path would make its finite pieces visible
+in the first-order theory. We will arrange that finite sets transported
+far enough become finite structures on which the maps are isomorphisms.
+To address the second problem we name a ball at each level. Any finite
+list of these balls can be specified by one node. Only the infinite
+list can pick out the path.
+
+\begin{definition}\label{blocks}
+A \textbf{block} is a finite set $F$ with distinguished subsets called
+\textbf{parts}, including $\varnothing$, the singletons and $F$, closed
+under intersection. The block also carries finite data. Each part
+inherits a block whose parts are exactly the parts contained in it.
+Restrictions compose, and all data transport along bijections.
+A copy is always required to be a part with its induced data.
+
+Fix a countable collection of such blocks closed under restriction.
+A block has an integer \textbf{cost} at least its size, nonincreasing
+under restriction. There are finitely many types of bounded cost,
+one empty block of cost zero and at least one singleton of cost one.
+A \textbf{system} is a set covered by blocks from the collection, with
+every finite subset contained in a block. All parts are blocks, and
+intersections of blocks are parts of both with the same data.
+\end{definition}
+
+In particular, two blocks lie as parts in a common block. A finite
+system, including the empty one, is described by a single block.
+We will prove the following assertion before specifying the data.
+
+\begin{proposition}[Realization by a path]\label{realize}
+There is a small complete first-order theory whose countable models
+on a Borel invariant class correspond to countably infinite systems
+by Borel maps inverse on isomorphism classes. There are at most
+countably many further classes. If the lists of indexed blocks
+through a given cost and all their restriction tables are computable
+uniformly in the bound, the theory is decidable.
+\end{proposition}
+
+\subsection{The local language}
+We first leave out the balls. We describe a sorted language, with the
+conversion to one sort given below. Maps can throughout be given by
+their graphs. Agreement on a finite diagram includes the negative
+instances of the indicated data.
+
+There is a dense linear order $I$ without endpoints with constants
+$t_0<t_1<\cdots$. There is a singleton root and a node sort at each
+positive level, with parent maps to the preceding level. On each level
+use a symmetric similarity $v$ taking values in $I$ at least $t_0$ off
+the diagonal. Put $v(x,x)=\infty$ by convention. Require
+\[
+ v(x,z)\ge \min\{v(x,y),v(y,z)\},\qquad
+ v(\operatorname{par}(x),\operatorname{par}(y))\ge v(x,y).
+\]
+Thus at each threshold $t$ the relation $v\ge t$ is an equivalence
+relation and passes to parents.
+
+At level $n>0$ there are sorts of points and tokens with owner maps
+to nodes of that level. The following rules apply separately at each
+owner. Put $q=2^n+1$ and $N=q^n$.
+An incidence relation gives each point $x$ a nonempty support
+$\supp(x)$ of at most $N$ tokens. Give distinct token pairs symmetric
+weights, either $t_0$ or strictly above $t_n$. For a finite set $S$
+of points put
+\[
+ \supp(S)=\bigcup_{x\in S}\supp(x),\qquad
+ \wt(S)=\max\bigl(\{t_0\}\cup
+   \{w(u,u'):u,u'\in\supp(S),\ u\ne u'\}\bigr).
+\]
+For each indexed nonempty block of cost at most $n$ take a predicate
+on tuples of its size at this owner. Predicates hold only on injective
+tuples. Require uniqueness, reindexing, restriction to parts, and the
+intersection and agreement rules of Definition~\ref{blocks}. Include
+all singletons, and regard the empty block as always present. Require
+\begin{equation}\label{low}
+            \wt(S)=t_0\quad\Longleftrightarrow\quad
+            S\text{ is contained in a block}.
+\end{equation}
+A low set can have to acquire more points before it is a block.
+To test \eqref{low} it suffices to take $|S|\le n+1$. A larger low
+set would have a low subset of size $n+1$, too large for any permitted
+block.
+
+\subsection{Why introduce tokens?}
+We want to close a selection of points to its least covering part
+without raising its weight. We also want the support of an enlarged
+selection to determine which extra points a finite matching must
+include. The next rule does both.
+
+Within a block $F$ require $|\supp(F)|\le N$ and pad this union
+formally to $N$ places. Padding places belong to no support and are
+never elements of the structure. For each place the set of points
+where it is absent must be a part of $F$. For every part $A$ require
+\begin{equation}\label{counts}
+       \#\{\text{places absent throughout }A\}=q^{n-|A|}.
+\end{equation}
+
+\begin{lemma}[Canonical supports]\label{tokens}
+The rule is realizable and determines supports up to permutation of
+tokens, compatibly with restriction. For any $S\subseteq F$, the set
+of all points at this owner supported in $\supp(S)$ is the least
+part of $F$ containing $S$.
+\end{lemma}
+\begin{proof}
+Let $m(A)$ count places absent \emph{exactly} on $A$. Working down
+from $F$ gives
+\[
+       m(A)=q^{n-|A|}-\sum_{B\supsetneq A}m(B),
+\]
+where the sum is over parts. Each summand is at most
+$q^{n-|A|-1}$ and there are fewer than $q$ of them. Thus all
+multiplicities are positive. The equation at $\varnothing$ counts
+exactly $N$ places. Discard those absent on $F$ and use the rest as
+tokens. Restricting to a part intersects absence sets with that part
+and converts newly unused places into padding. All totals in
+\eqref{counts} for its subparts are unchanged, so uniqueness applies.
+
+For $x\in F$, we have $\supp(x)\subseteq\supp(S)$ just when every
+absence set containing $S$ contains $x$. All parts occur as absence
+sets. If an outside point had its support in $\supp(S)$, it would have
+weight $t_0$ together with $F$. In a covering block the old $F$ is a
+part. A place absent exactly on $F$ excludes this possibility.
+\end{proof}
+
+\begin{example}
+Suppose the only proper nonempty parts of $\{a,b,c\}$ are the
+singletons. A token present at $c$ must be present at $a$ or $b$,
+since it cannot be absent exactly on $\{a,b\}$. Thus selecting $a,b$
+also selects $c$. The same argument works with any two of the three.
+This is the kind of forced addition that a map on points must allow.
+\end{example}
+
+On each edge between positive levels put a partial forward map of
+points. Within every block its domain is a part and it maps that
+part isomorphically onto a block, ignoring tokens. For any two
+points in its domain require the weight of the image pair to be at
+most the weight of the pair. This includes the case of coincident
+images. It gives the same inequality on every finite subset of the
+domain, since a pair of tokens is already seen on at most two points.
+No token is transported.
+
+\subsection{The extension axioms}
+A finite selection through height $h$ is \textbf{closed} if it includes
+the root, ancestors and owners, all supports of its points, every point
+supported on its selected tokens at its owner, and all defined images
+of its points on the edges it includes. It records undefined images
+as well. Include the order values used by its data and the constants
+through $t_h$. We allow additional finitely many order values.
+
+Every finite selection has finite closure. First take ancestors and
+owners. Work from the root down, adding the tokens of the points so far
+selected, closing under support containment, and sending images to
+the next level. Two distinct points cannot have equal supports by
+Lemma~\ref{tokens} on a singleton. Thus each closure at an owner is
+finite. Closing adds no tokens. We never have to take inverse images.
+A closed selection satisfies the local rules in its own right. In
+particular the least part covering a low subset is present.
+
+\begin{lemma}[Finite amalgamation]\label{baseap}
+Two finite closed configurations over a common closed configuration
+amalgamate, fixing their prescribed order values in $I$.
+\end{lemma}
+\begin{proof}
+Identify just the common configuration outside the order. For nodes
+$x,y$ on opposite sides at level $i$ put
+\[
+ v(x,y)=\max\bigl(\{t_0\}\cup
+ \{\min(v(x,z),v(z,y)):z\text{ common at level }i\}\bigr).
+\]
+At thresholds above $t_0$ this is precisely the equivalence relation
+generated by the two old ones. Indeed a chain passing back and forth
+can be shortened between any two common nodes. Thus no old similarity
+changes. Taking parents of the witnesses gives the parent inequality.
+
+Unite the old supports, blocks and forward maps. An outside point at
+a common node uses a token outside the common configuration, by
+closedness. Old sides therefore stay closed under support containment.
+Two opposite blocks intersect in a common part, by restricting each
+to the common points and then intersecting. Here the common points
+of a block form a part by Lemma~\ref{tokens}, since closing those points
+adds none. On a shared edge the maps agree even about undefinedness.
+On an edge occurring on just one side, leave all other images
+undefined. The domain in an opposite block is then obtained by first
+restricting to its common part and then applying the given domain rule.
+
+It remains to assign weights to pairs of tokens from opposite sides
+outside the intersection at a common owner. Starting at the last level
+and working upwards, give these pairs a value above $t_n$ and above
+all previously assigned weights at this level and the next. A mixed
+set of points contains such a token pair in its support. This prevents
+new low sets. A pair of points on one side with defined images either
+uses that side's edge or is a pair of common points using the other
+side's edge. Its inequality already holds. The new large weights give
+the inequality for mixed pairs.
+\end{proof}
+
+For each closed inclusion of finite configurations require that every
+closed copy of the smaller one extend to a closed copy of the larger
+one, for \emph{every} assignment of its order values having the
+specified order and equality pattern with the constants through the
+height in question. Use the height of the larger diagram for both.
+These and the local rules are first-order schemes. At fixed height
+there are only finitely many block symbols. One lists the supports
+and the images, forbids any further ones, and forbids an unlisted
+point all of whose tokens are among the listed ones. This last
+condition quantifies over a point and its incident tokens. The
+uniform bound on support size makes the numerical tests finite.
+
+More explicitly, let $\delta_P(\bar x,\bar u)$ give the data and
+closure conditions of a finite selection $P$, with $\bar u$ listing
+the order parameters. For a closed inclusion $P\subseteq Q$, let
+$\theta_Q(\bar u,\bar v)$ be the complete finite order pattern for
+$Q$, including the constants through its height. Add
+\[
+ \forall\bar u\bar v\bar x\,
+ \bigl(\theta_Q(\bar u,\bar v)\land\delta_P(\bar x,\bar u)
+       \ \longrightarrow\
+       \exists\bar y\,\delta_Q(\bar x,\bar y,\bar u,\bar v)\bigr).
+\]
+For example, if $u_1,\ldots,u_k$ list the selected tokens at a
+selected node $z$, the point closure clause there is
+\[
+ \forall p\,\bigl(\operatorname{owner}(p)=z\ \land\
+    \forall u\,(u\in\supp(p)\ \longrightarrow\ \bigvee_{a=1}^k u=u_a)
+    \ \longrightarrow\ \bigvee_{b=1}^l p=p_b\bigr),
+\]
+where $p_1,\ldots,p_l$ are the selected points at $z$. Use the
+empty disjunction for a list of length zero. Higher levels impose
+no further closure on a truncation.
+
+Fix any countable order with the indicated constants. Starting with
+the root, enumerate requests as their finite bases appear and serve
+them fairly by Lemma~\ref{baseap}. When necessary enlarge the height
+by empty levels. A union of this chain satisfies the schemes, since
+closed copies remain closed. Conversely a match of closed selections
+over an order isomorphism extends over the closure of any one more
+element, in either direction. This works at every finite height and
+also for the whole unmarked structure.
+
+\subsection{Marking balls}
+Add a unary predicate $C_n$ on level $n$ for a nonempty closed
+$t_n$-ball. Thus for some $z$ on that level,
+$C_n(x)\leftrightarrow v(x,z)\ge t_n$. Require parents of its members
+to belong to $C_{n-1}$, with $C_0$ the root. Denote the resulting
+theory by $T_{\mathcal B}$, where $\mathcal B$ is our collection of
+blocks. Choosing any path gives such balls. There are children over
+every node by the extension scheme.
+
+\begin{lemma}\label{truncate}
+The theory is complete. If $i\le m$, the projection $C_m^i$ of $C_m$
+to level $i$ is the entire $t_m$-ball about the ancestor of any
+member of $C_m$.
+\end{lemma}
+\begin{proof}
+Truncate through level $h$. Any two countable orders with the finitely
+many indicated constants are isomorphic. Match a center at height $h$
+and its ancestors with corresponding nodes in the other model. These
+bare paths are closed. The unmarked extension scheme extends this match
+to an isomorphism of the truncations. Each of the earlier balls is the
+ball about the corresponding ancestor, so all marks are preserved.
+Every sentence uses only a finite truncation. This proves completeness
+by downward L\"owenheim--Skolem.
+
+The parent inequality gives one inclusion in the projection assertion.
+For the other, start with a node sufficiently close to the ancestor.
+At the next level one can add a child of similarity $t_m$ to the next
+center along the given path. The parent inequality is exactly what is
+needed to do this over the bare nodes and their ancestors. Repeating
+gives a member of $C_m$ above the prescribed node.
+\end{proof}
+
+Call a node at level $i$ \textbf{near} if it belongs to $C_m^i$ for
+every $m\ge i$. The near levels form an initial segment. If the $t_n$
+are cofinal in $I$, there is at most one near node at any level.
+If also every level has one, they form a path $z_0,z_1,\ldots$, and
+$C_i$ is the $t_i$-ball about $z_i$. We analyze this case first.
+
+\subsection{The system on the path}
+A point at $z_i$ \textbf{survives} if it has images at all later
+levels of the path. Identify surviving points which agree at some
+common later level. Here and below representatives of a class may
+start at different levels.
+
+\begin{lemma}[Stabilization]\label{stable}
+The surviving classes carry a canonical system. Every finite selection
+on the path, closed forward, eventually gives a block carried
+isomorphically from then on.
+\end{lemma}
+\begin{proof}
+Beyond the levels explicitly selected, take the forward images that
+are defined and close under support containment at the next node.
+Let $S_n$ be the finite set so obtained at level $n$. We have
+\[
+ \wt(S_{n+1})\le\wt(S_n),\qquad
+ \wt(S_n)=t_0\ \text{or}\ \wt(S_n)>t_n .
+\]
+Indeed the closure does not change the union of the supports. Take
+$n$ so large that $t_n$ exceeds the initial weight. From then on
+$S_n$ is a block, by \eqref{low} and Lemma~\ref{tokens}. The next
+image of its domain part is already a block, hence already closed.
+Consequently $|S_{n+1}|\le |S_n|$. Once the sizes stabilize the
+domain is the whole block at each step and the maps are isomorphisms.
+This separates the two reasons for stabilization. Cofinality brings
+the weights down, and finiteness then keeps the maps total.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,font=\small]
+\foreach \x/\a/\b in {0/0/1.2,2.3/0/1.2,4.6/0/1.2,6.9/0/1.2,9.2/0/1.2}{
+ \draw[ink!35,rounded corners=3pt] (\x-.48,-.23) rectangle (\x+.48,1.43);
+ \foreach \y in {\a,\b} \fill[ink] (\x,\y) circle(1.65pt);
+}
+\foreach \x in {0,2.3,4.6,6.9}
+ \foreach \y in {0,1.2} \draw[->,ink] (\x+.08,\y)--(\x+2.2,\y);
+\fill[signal] (2.3,.6) circle(1.8pt);
+\fill[signal] (4.6,.6) circle(1.8pt);
+\draw[->,signal] (2.38,.6)--(4.5,.6);
+\node at (0,-.55) {selection};
+\node[signal] at (2.3,-.55) {closure};
+\node at (4.6,-.55) {block};
+\node at (6.9,-.55) {part};
+\node at (9.2,-.55) {copy};
+\node at (8.05,.6) {$\cong$};
+\end{tikzpicture}
+\end{center}
+In the diagram closure adds one point, whose image later disappears.
+The two points of the final block persist.
+
+Take as blocks on the classes the images of these stable blocks
+and their parts. Every finite list of classes is covered by starting
+with representatives. Given two stable blocks, go far enough that
+all representatives of their common classes have merged. Their
+intersection there gives their common part, with the same structure
+at every later level. This also proves independence of representatives.
+\end{proof}
+
+\begin{lemma}[Realization and lifting]\label{liftpath}
+Every countable system occurs. An isomorphism of the systems lifts
+to an isomorphism of the marked models over any isomorphism of their
+orders with constants, in the cofinal case with all levels near.
+\end{lemma}
+\begin{proof}
+Exhaust the system by increasing blocks $B_n$ of cost at most $n$.
+Start with empty blocks and delay each enlargement until its cost is
+allowed. Use a countable order in which the constants are cofinal.
+During the construction by finite amalgamation, alternate serving
+the next scheduled request and extending a chosen path by one fresh
+edge. At the new tip put $B_{n+1}$ with its canonical tokens of
+weight $t_0$, transporting $B_n$ by its inclusion. Amalgamate this
+finite path diagram over the old path carrying just the prescribed
+blocks and their tokens. This overlap is closed. In particular each
+previously prescribed point has its prescribed image. On the fresh
+edge no other point at the old tip acquires an image. Closedness
+preserves these failures for points present when the edge was chosen.
+
+More explicitly, an extra point introduced \emph{after} the edge
+was chosen could have images on already chosen edges. If it survives,
+wait until the path tip is above its level and the point has already been introduced.
+At the next fresh edge its image must be in the prescribed block.
+Thus exactly the desired classes survive. Mark the balls about the
+path. Uniqueness of near nodes identifies it intrinsically.
+
+For lifting, fix the two isomorphisms of orders and of systems.
+Match the paths. Enlarge them on both sides by finitely many choices,
+including ancestors, and close along all included edges. These
+selections are finite at each level. Require a match of the closures
+whose eventual blocks correspond by the given system isomorphism.
+The bare paths start such a match.
+
+Add a point, token or node on the source side and close again.
+Beyond all explicit choices only the path remains among the nodes.
+The old stable block is a part of the enlarged one. Choose a cut
+level $l$ so late that both old tails and the enlarged source tail
+have stabilized, the desired target block is represented stably, and
+the representatives of all its classes in the old target tail have
+merged with the old representatives. These are finitely many demands.
+At level $l$ put the enlarged blocks in correspondence by the system
+map. This extends the old match of points there.
+
+There is a small freedom in this step. At level $l$ match the tokens
+of the enlarged blocks anew by Lemma~\ref{tokens}. No token chosen
+explicitly is this late, and an incoming edge specifies only points.
+Thus this does not change any earlier choice. Through level $l$ the
+old selection together with the enlarged block at the cut and its
+tokens is closed on each side. No inverse images have to be added.
+The unmarked extension scheme now copies the rest of the finite
+enlargement through level $l$. The fixed path preserves all marks
+through the cut. Beyond it, use the isomorphisms on the stable blocks
+and match their tokens at each level. Alternating sides gives an
+isomorphism, keeping all explicit choices permanent.
+\end{proof}
+
+\subsection{When the balls do not select such a path}
+Let $U$ be the set of upper bounds of the constants. There are three
+possibilities for the countable order with constants. The set $U$
+can be empty, have a least element, or be nonempty with no least
+element. This follows by matching the intervals between constants,
+the initial interval, and $U$ separately.
+
+\begin{lemma}[The exceptional cases]\label{exceptions}
+If $U\ne\varnothing$ or only finitely many levels have near nodes,
+the countable model is determined up to isomorphism by the order
+with constants and the set of near levels.
+\end{lemma}
+\begin{proof}
+Fix an order isomorphism and identify the orders. For a non-near
+node $y$ at level $i$ let $j\ge i$ be the first index for which
+$y\notin C_j^i$. The similarity of $y$ to every member of this ball
+is the same value $r(y)<t_j$, by the similarity inequality. All
+later projected balls are contained in it. Set $r(y)=\infty$ at near
+nodes. We have
+\[
+                   y\in C_m^i\quad\Longleftrightarrow\quad r(y)\ge t_m
+                   \qquad (m\ge i).
+\]
+Match finite closed selections preserving $r$. When $U$ is empty
+include the entire finite near path from the start.
+
+Consider a finite enlargement on one side through height $h$, increasing
+$h$ if needed to include the old match. Choose $m>h$ with $t_m$ above
+all finite $r$'s in the enlargement and the old match. On each side
+choose the projection $z$ of a member of $C_m$ through a near node
+at the last near level through $h$. This is possible by the definition
+of near. Up to that last level all the $z_i$ are near. When $U$ is
+empty put $d=t_m$. Otherwise choose $d\in U$ at most every finite
+similarity between the selected near nodes and $z_i$ at their levels,
+on both sides. There are only finitely many such bounds and each is
+in $U$.
+
+We need a reference path which imposes no extra conditions on forward
+maps. Close temporarily with $z$ and add a fresh path $w$ from the
+root through $h$ with no points or tokens on its new nodes. For old
+nodes $y$ at level $i>0$ prescribe
+\[
+                    v(w_i,y)=\min\{d,v(z_i,y)\}.
+\]
+Truncating similarity this way preserves the triangle and parent
+inequalities. Leave images on new edges undefined. Realize this
+finite extension and discard the auxiliary selection used for $z$.
+On the selected nodes the displayed value is exactly
+$\min\{d,r(y)\}$. Also $w_i\in C_m^i$ since $d\ge t_m$.
+
+Match the two fresh paths over the old match. The extension scheme
+copies the enlarged selection over these paths. For a finite $r(y)$
+the similarity to $w_i$ is below $t_m$, so the copy has exactly that
+$r$-value. If $d\in U$, a node at similarity at least $d$ to $w_i$
+at a near level is near, since $w_i$ is that close to the near $z_i$.
+In the other case all near nodes had already been matched. Dropping
+the reference paths gives the desired extension. The same construction
+works in the reverse direction.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{realize}]
+Lemmas~\ref{truncate}--\ref{exceptions} give completeness and the
+classification. In the path case with only finitely many surviving
+classes there are at most countably many possibilities by
+Definition~\ref{blocks}.
+
+For smallness, add to the elementary diagram of any countable model
+an upper bound for all the constants and a coherent path of near nodes.
+Every finite portion can be realized using a sufficiently late center
+and its ancestors, and an order element above the finitely many
+constants mentioned. Compactness and downward L\"owenheim--Skolem
+give a countable elementary extension. By Lemma~\ref{exceptions} there
+are at most two possibilities for its isomorphism type. Since every
+finite tuple type is realized in a countable model, these two models
+together suffice to list the types.
+
+Here are details about the language and presentations. For a single
+sort keep $I$ and the root distinguished. Give every other element a
+unique tag in $I$. List the remaining sorts $S_i$ injectively by natural
+numbers, put $S_i$ inside the fiber of $t_i$, and require every fiber
+infinite and the fiber of $t_i$ infinite outside $S_i$. Type all the
+relations, leaving unused elements with just their tags. At any finite
+truncation include the tag constants of all visible sorts. All other
+elements in each fiber match freely, as do the unused elements of a
+full countable model. Thus the proofs of completeness and classification
+apply verbatim with tags. The elementary extension argument also
+applies in this language.
+
+Code systems by predicates for enumerated blocks. Cofinality, nearness,
+survival and eventual equality are Borel tests, involving countable
+unions and intersections of conditions on finite diagrams. Select
+first representatives of surviving classes in a fixed enumeration.
+To read a block on a tuple of them, ask that at some common level the
+images have that block and that it is carried isomorphically at every
+later step. Lemma~\ref{stable} justifies this test in both directions.
+Having infinitely many classes is Borel. Conversely choose first
+covers in the exhaustion, a fixed cofinal order and a fixed fair
+schedule, using the first available finite extension at each step of
+Lemma~\ref{liftpath}. Each choice tests only countably many Borel
+conditions. Enumerating the union in order of appearance gives the
+required Borel map. No choice of a representative of an isomorphism
+type is needed.
+
+Finally the local tests, closed finite diagrams, extension axioms,
+tags and marks can be enumerated effectively under the hypothesis
+on the lists. Enumerate proofs of a sentence and its negation in
+parallel. Completeness guarantees termination.
+\end{proof}
+
+\subsection{The common finite completion argument}\label{completionsec}
+The path construction is indifferent to the choice of blocks.
+In our applications we want an infinite system to supply certain
+finite extensions over specified parameters. We arrange this by
+putting obligations on the \emph{proper} parts of a block. We need
+to know that a finite attempt to satisfy them does not itself give
+rise to an infinite construction.
+
+\begin{lemma}[Finite completion]\label{complete}
+Suppose a provisional finite whole has admitted proper parts.
+Each proper part $E$ has a fixed finite list of requests. A request
+specifies an admitted block $B$, a part $A$ identified with a subpart
+of $E$, and possibly further data, with
+\[
+                              |B|<|E|.
+\]
+Suppose a missing copy can be attached disjointly off $A$, retaining
+all old proper parts and their data. The parts to retain from the
+attachment are the parts of $B$, including $B$, and the new whole.
+Then finitely many attachments suffice. Any condition preserved by
+each attachment holds at the end if it held initially.
+\end{lemma}
+\begin{proof}
+Give a missing request the size of its triggering part. An attachment
+meets it permanently. Every new request has strictly smaller size,
+since its triggering part is contained in $B$. Thus at the largest
+pending size we need at most as many attachments as there were
+requests of that size. Continue downwards.
+
+In the applications below the list belonging to $E$ depends only
+on its induced data. An old request which has been met stays met.
+The convention concerning the whole is essential. An old provisional
+whole need never be a triggering part. A mixed intersection with
+the new copy is an intersection of two traces on $A$, already a part.
+The root itself is retained, and no temporary whole is needed to
+obtain closure under intersections.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\draw[ink,thick,rounded corners] (0,0) rectangle (4,2.2);
+\draw[ink!60,rounded corners] (.3,.3) rectangle (4,1.9);
+\draw[signal,thick,rounded corners] (3,.65) rectangle (6.6,1.55);
+\node at (1.45,1.12) {trigger $E$};
+\node at (3.5,1.12) {$A$};
+\node[signal] at (5.78,1.12) {$B$};
+\node at (2.5,-.3) {provisional whole};
+\draw[->] (6.95,1.1)--(7.7,1.1);
+\begin{scope}[shift={(8,0)}]
+\draw[ink,thick,rounded corners] (0,0) rectangle (5,2.2);
+\draw[ink!60,rounded corners] (.3,.3) rectangle (2.9,1.9);
+\draw[signal,thick,rounded corners] (2,.65) rectangle (4.7,1.55);
+\node at (1.2,1.12) {$E$};
+\node at (2.45,1.12) {$A$};
+\node[signal] at (3.85,1.12) {$B$};
+\node at (2.5,-.3) {new whole};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+Only the indicated parts are shown. The intersection of the old
+carrier with the copy is $A$. The boundary of the old carrier has
+no role in the completed diagram.
+
+\subsection{The blocks for a given sentence}
+Replace functions and constants by their graphs, with totality and
+uniqueness axioms. Name the satisfaction relation for each subformula
+occurrence on its finite list of free variables. For a nullary
+predicate use a unary predicate required to be constant. Nonemptiness
+makes this harmless. The resulting relational expansion is unique,
+and is Borel in a given input by recursion on the syntax.
+
+In detail, a predicate naming a disjunction implies the disjunction
+of the names, and each disjunct implies the name. A predicate naming
+an existential requires a witness for the name of the matrix, and
+each instance implies the existential name. Use the two implications
+for negation and for atomic formulas and assert the name of the
+sentence. After renaming variables these conditions have the form
+\begin{equation}\label{normal}
+       \forall\bar x_i\,\bigvee_{j\ge1}
+                    \exists\bar y_{ij}\,Q_{ij}(\bar x_i,\bar y_{ij})
+                   \qquad (i\ge1)
+\end{equation}
+with finitary quantifier-free matrices. Empty lists of variables are
+allowed. Use false alternatives to pad finite disjunctions and
+tautologies to pad the list of requests. For infinite inputs only,
+add requests for arbitrarily many distinct elements. Enumerate the
+relation symbols from one, adding predicates required to be empty if
+necessary.
+
+A block $F$ has cost $|F|$. Give it an equivalence relation and put
+the first $|F|$ relation tables on the quotient. On a part $E$ restrict
+the equivalence relation and keep just the first $|E|$ tables on the
+classes represented there. Write $[E]$ for this set of classes,
+identifying it with its image in $[F]$. The equivalence relation
+allows many fresh points to carry the same label. This is how a
+finite input can be coded on an infinite system.
+
+\begin{definition}[Admission for the transfer]\label{adm1}
+Require all proper parts to be admitted. For every proper part $E$
+of $F$ impose the following two tests.
+\begin{enumerate}
+\item For every $i<|E|$ and input from $[E]$, some $j\le |F|$
+has all the symbols of $Q_{ij}$ among the first $|F|$, and there
+are witnesses in $[F]$ making that matrix true.
+\item For each subpart $A$ of $E$ take every admitted extension
+$B/A$ with $|B|<|E|$ and every injection
+$[B]\longrightarrow [E]$ fixing the classes of $A$ and preserving
+and reflecting all tables of $B$. Require a copy of $B$ in $F$
+fixing $A$ pointwise and inducing this injection on classes.
+\end{enumerate}
+\end{definition}
+There are finitely many tests for each $F$, with the second test
+referring only to smaller sizes. Empty and singleton blocks pass.
+No effectiveness assumption on the original sentence is needed.
+
+\begin{lemma}\label{interpret}
+The infinite systems of Definition~\ref{adm1}, up to isomorphism,
+correspond exactly to the models of \eqref{normal}. The correspondence
+has Borel realizations in both directions.
+\end{lemma}
+\begin{proof}
+In an infinite system take the union equivalence relation. To read a
+relation on the quotient take a block containing the representatives
+and large enough to see that symbol. Two readings agree by taking a
+common larger block. Given any input for request $i$, put its
+representatives in a block $E$ of size greater than $i$, and take a
+larger block $F$ by adding an outside point and taking a cover.
+The first test gives \eqref{normal}.
+
+The same two enlargements show that every admitted extension over
+an actual part, with any compatible assignment of its classes to
+actual quotient elements, occurs there. Put representatives of the
+assigned classes and the root in $E$, making $|E|>|B|$, and apply
+the second test inside $F$. Consequently a quotient isomorphism lifts
+by back-and-forth. At each step cover the current block and one new
+point and use the quotient map to prescribe the labels of the cover
+on the other side. Begin at the empty block.
+
+Conversely use the elements of a given model of \eqref{normal} as
+labels. Equality of labels gives the equivalence relation, and the
+model supplies all visible tables. Start with the empty block.
+To enlarge an admitted block, keep it as a part, add two fresh points
+with singleton parts and reserve the whole as provisional. Use one
+new point to include the next desired label. For the second test of
+Definition~\ref{adm1} attach copies by Lemma~\ref{complete}, labeling
+their fresh points according to the specified injections. All
+inherited tables are correct because the injections respect the
+visible symbols. Finish these attachments before addressing the
+first test.
+
+For the finitely many inputs now owed, choose true disjuncts in the
+model and add fresh representatives of the witnesses. Pad with
+arbitrary labels until all selected indices and symbols are visible.
+These last additions have only singleton parts, which trigger neither
+test. Declare the whole a block. Iterating gives an infinite system,
+exhausting the labels even when there are just finitely many of them.
+The tests on finite tables, the first representatives of classes and
+the first successful choices of witnesses in fixed enumerations are
+Borel. The same holds for the union of the resulting chain.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Apply Proposition~\ref{realize} to these blocks and compose its two
+maps with those of Lemma~\ref{interpret} and the unique expansion
+for \eqref{normal}. The domain of the decoding consists of the
+cofinal case with all levels near and infinitely many surviving
+classes \emph{before} the label quotient. This distinction also
+covers finite input models.
+\end{proof}
+
+When the input has infinitely many isomorphism types, one can also absorb the
+exceptional classes. Reserve countably infinitely many input types
+and biject them with their previous images together with the
+exceptions. Each individual class is Borel by a Scott sentence.
+Using fixed representatives on these countably many classes gives
+Borel maps with the revised action on types.
+
+\section{A direct construction by finite profiles}\label{section2}
+
+\begin{theorem}\label{direct}
+There is a small decidable complete first-order theory in a countable
+language with exactly $\aleph_1$ countable models up to isomorphism.
+Its models on $\N$ contain no nonempty perfect family of pairwise
+nonisomorphic structures.
+\end{theorem}
+
+Theorem~\ref{main} already suggests applying a transfer to an
+infinitary counterexample \cite{AFK}. Here we give a direct choice of
+the blocks in Proposition~\ref{realize}. Each surviving class is
+itself a point of the structure we will analyze. There is no second
+equivalence relation or list of formulas to interpret.
+
+We use the finite profiles of \cite{FP} with a change of geometry.
+The parts need only satisfy Definition~\ref{blocks}. An inclusion
+need not factor into one-point inclusions. This freedom lets us
+combine two arbitrary blocks in one step. It also lets us forget
+that a temporary carrier was ever distinguished. Both features will
+be used to impose extension requirements inside the finite blocks.
+
+\subsection{What it means to remain}
+Initially every point is present. In a single round some points
+may leave at positive integer times. We distinguish two questions.
+Which sets can remain when the round is over? How soon can a point
+leave? Two finite tables answer them. The first orders subsets of a
+block. The second gives a short list of possible departure times,
+with a cutoff beyond which only the first table matters.
+
+\begin{definition}[Masks and rows]\label{profiles}
+Start with a finite set $F$ with parts as above. Every subset $B$ is
+a \textbf{mask}. Its \textbf{trace} on $A$ is $B_A=B\cap A$.
+A \textbf{thinning order} $\preceq$ on masks is a partial order
+refining inclusion, with least element $\varnothing$. Call $B$
+\textbf{minimal over} $A$ if
+\[
+               W\preceq B,\quad W_A=B_A\quad\Longrightarrow\quad W=B.
+\]
+Give each mask a \textbf{row} $e_B:B\to\N_{>0}$. Its \textbf{grade}
+$g(B)$ is the maximum entry, with $g(\varnothing)=0$. All tables
+on a part are induced. In particular they include comparisons and
+rows on \emph{all} its masks.
+\end{definition}
+
+A \textbf{schedule} on $B$ is a map $r:B\to\N_{>0}\cup\{\infty\}$.
+Write $B_r(t)=\{x\in B:r(x)\ge t\}$, including $t=\infty$.
+These last points are the survivors. Write $r\cut k$ for pointwise
+minimum with $k$. At $k=g(B)$ the schedule is \textbf{legal} if
+\begin{equation}\label{schedule}
+ r\cut k\in\{e_B,\text{constant }k\},\qquad
+ B\succeq B_r(k)\succeq B_r(k+1)\succeq\cdots .
+\end{equation}
+The empty schedule is legal. We call $r\cut k$ the \textbf{cap} and
+$B_r(k)$ the \textbf{high set}. One entry strictly below $k$, a
+\textbf{low}, specifies the cap on the entire mask. We do not require
+comparisons between consecutive thresholds below the grade.
+
+\Needspace{13\baselineskip}
+\begin{definition}[Profile laws]\label{laws}
+For every part $A$ and mask $B$, including the whole set, require
+the following.
+\begin{enumerate}
+\item[(i)] Trace preserves order. Every $R\preceq B_A$ lifts to
+$W\preceq B$ with $W_A=R$.
+\item[(ii)] $e_B|_{B_A}$ is a legal schedule on $B_A$.
+\item[(iii)] If $B$ is minimal over $A$, then $g(B_A)=g(B)$ and
+$e_B|_{B_A}=e_{B_A}$. Otherwise, if $g(B_A)=g(B)$, the restriction
+is constant $g(B)$.
+\end{enumerate}
+\end{definition}
+
+Here is the main use of (iii) in the reverse direction. If a trace
+has the full grade and sees a low in the row, the whole mask must
+be minimal over that part. We will use a single departure to arrange
+exactly this situation.
+
+\begin{lemma}[Restriction]\label{restriction}
+On passing to a trace both grade and row entries can only decrease.
+Legal schedules restrict legally. For nested parts $A\subseteq C$,
+\[
+ B\text{ minimal over } A
+ \quad\Longleftrightarrow\quad
+ B\text{ minimal over }C\ \text{ and }\ B_C\text{ minimal over }A.
+\]
+The three laws compose along inclusions of parts.
+\end{lemma}
+\begin{proof}
+Every legal schedule dominates the row of its mask, by its cap.
+Apply (ii) to obtain both inequalities. Put $j=g(B_A)$ and $k=g(B)$.
+For a legal schedule its cap at $k$ restricts legally, by (ii) or
+because the constant $k$ keeps the entire trace through $k$ and
+then drops it to $\varnothing$. This gives the restricted cap at $j$
+and tests through $k$. Starting with the step from $k$ to $k+1$,
+use (i).
+
+A strict thinning of $B_C$ keeping $B_A$ lifts by (i). Conversely,
+a strict thinning of $B$ keeping $B_A$ either keeps $B_C$ or strictly
+thins it. This proves the equivalence. Trace and lifting compose,
+as does (ii) by restriction of schedules. On a chain of minimal steps
+the rows and grades restrict exactly. If the final trace has full
+grade then every intermediate trace does also, and the first
+nonminimal step makes the row constant thereafter. This proves (iii)
+for the composite.
+\end{proof}
+
+\begin{lemma}[Lifting a schedule]\label{schedulelift}
+Let $r$ be legal on $B_A$ and $k=g(B)$. Given either allowed cap $e$
+on $B$, there is a legal extension with this cap exactly when
+\[
+                            e|_{B_A}=r\cut k.
+\]
+It can be chosen with survivors minimal over $A$, using no values
+above $k$ except values of $r$. If $B$ is minimal over $A$, a
+suitable cap always exists.
+\end{lemma}
+\begin{proof}
+The equality is necessary. Suppose it holds. Begin with
+$W_k=\{x\in B:e(x)=k\}\preceq B$ by (ii) or equality. Its trace
+is $(B_A)_r(k)$. List in increasing order the distinct finite values
+of $r$ above $k$, followed by $\infty$. At each listed $t$ lift
+$(B_A)_r(t)$ inside the preceding mask by (i). The comparisons
+needed on the trace hold since $k\ge g(B_A)$. At the last step
+choose a minimal such lift. A further thinning preserving the trace
+would contradict this choice by transitivity.
+
+Keep the entries below $k$. Give each point of $W_k$ the last
+listed level at which it is present, starting the list at $k$.
+The resulting thresholds are precisely the chosen masks, with
+repetitions between listed levels. This proves legality and exact
+agreement. Under minimality, (iii) extends either permitted cap.
+\end{proof}
+
+\subsection{The extra labels used in the proof}
+At a countable ordinal $\xi$ a \textbf{chart} is a profile system
+with a label on each point, either $\Top$ or a stamp $(\beta,n)$
+where $\beta<\xi$ and $n>0$. In round $\beta$ start with the points
+not yet departed. Those stamped $(\beta,n)$ have offset $n$, and
+the others in that mask have offset $\infty$. Require a legal schedule
+at every round. Only finitely many rounds have departures in a chart.
+Write
+\[
+ T_C=\{x\in C:\text{the label of }x\text{ is }\Top\},\quad
+ H_C=g(T_C),\quad e_C=e_{T_C}.
+\]
+Call these the top, top grade and top row of $C$. Projection
+$\pi_\eta$ for $\eta\le\xi$ erases stamps with first coordinate
+at least $\eta$, restoring their points to $\Top$. The top at a
+later stage thins the earlier top, by \eqref{schedule}. Projection
+commutes with restriction. Only the stage-zero charts will be used
+in the first-order language.
+
+Write $D/A$ for a chart extending a specified part $A$, the
+\textbf{root}. Call this extension \textbf{minimal} when $T_D$ is
+minimal over $A$. Its significance is that in any later lift of a minimal extension
+the copy cannot change while its root stays fixed. Indeed a
+later top must thin the current one with unchanged root trace.
+
+\begin{lemma}[Lifting through all cuts]\label{cuts}
+A minimal extension at stage $\eta$ lifts over any given later
+labeling of its root at $\xi$, remaining minimal at every projection
+to $\beta$ with $\eta\le\beta\le\xi$.
+\end{lemma}
+\begin{proof}
+Read the finitely many occupied new rounds of the root in order.
+At each use Lemma~\ref{schedulelift} under minimality and choose
+minimal survivors. Give every point still present offset $\infty$
+at all other new rounds. This gives the required labeling, with
+no change of either table.
+\end{proof}
+
+\subsection{One product on arbitrary parts}
+We first combine the tables, postponing the test that will make a
+chart an admitted block. The following is the only optional control
+of minimality that we need.
+
+\begin{proposition}[Product]\label{product}
+Let $C,D$ be charts at a common stage with common part $A$, disjoint
+off $A$. They extend to a chart $L$ on their union whose parts are
+exactly the inherited parts and the union. For every mask $B$,
+\[
+                       g(B)=\max\{g(B_C),g(B_D)\}.
+\]
+At every projection at which $D/A$ is minimal, $L/C$ is minimal.
+At the final stage we can also require $L/C$ minimal provided
+$C/A$ is nonminimal, $H_C\ge H_D$ and $e_C$ is constant.
+\end{proposition}
+
+\begin{proof}
+If one chart is the root, the other suffices. Otherwise use the
+union labeling. A mixed intersection is the intersection of two
+parts on $A$. By Lemma~\ref{restriction} it suffices to verify
+the laws at the union and on restriction to its two sides.
+
+\smallskip\noindent\textit{The product order.}
+Provisionally allow $W$ below $B$ when
+$W_C\preceq B_C$ and $W_D\preceq B_D$. To lift a request on $C$,
+lift its overlap trace on $D$ inside $B_D$ and unite the two answers.
+The same holds with the roles reversed. On masks contained in one
+side the order is the old one since the opposite trace factors
+through $A$. Keep their old rows as well.
+
+Fix a mask $B$ meeting both differences, and let $k$ be the stated
+maximum. Call a side \textbf{forced} if no strict product predecessor
+keeps its trace. For instance
+\begin{equation}\label{forced}
+ C\text{ is forced}\quad\Longleftrightarrow\quad
+ B_D\text{ is minimal over }A .
+\end{equation}
+Indeed retaining $B_C$ allows precisely the thinnings of $B_D$
+fixing $B_A$. In this case $g(B_D)=g(B_A)\le g(B_C)=k$.
+
+\smallskip\noindent\textit{Choosing the row.}
+Call a row bounded by $k$ compatible if it is legal as a schedule
+on both traces. It attains $k$ on a full-grade side. If nonconstant,
+its high set at $k$ is a strict product predecessor. It therefore
+loses a point of every forced side. Such a side has full grade,
+so the low forces exactly its own row.
+
+Suppose $C$ is forced and $D$ also has full grade and sees a low.
+The high set strictly thins $B_D$. By \eqref{forced} it must
+shrink $B_A$. Thus the overlap has grade $k$ and sees a low in
+the row on $C$. Law (iii) on $C$ makes $B_C$ minimal over $A$,
+so $D$ too is forced.
+
+If a round starts at $B$ and has a low below $k$, use its cap at
+$k$ as $e_B$. There is at most one such round since a point departs.
+This cap is compatible. Truncation preserves the two side caps and
+the comparisons through $k$, and empties higher thresholds.
+Otherwise use the constant row $k$ whenever it agrees with the rows
+on forced sides. If that fails, take a forced side with a nonconstant
+row. Restrict this row to the overlap and lift across the opposite
+side by Lemma~\ref{schedulelift} and \eqref{forced}. No value above
+$k$ is needed. The resulting nonconstant compatible row automatically
+agrees on every forced side, as just proved.
+
+\smallskip\noindent\textit{Removing comparisons.}
+Only when neither side is forced, mark each full-grade side seeing
+a low in the chosen row. At the final top in this case the chosen
+row is constant. We may also mark $C$ there under the optional
+hypotheses of the proposition. Keep equality. Keep a strict
+product predecessor of $B$ exactly when it shrinks every marked
+trace.
+
+For example take a pair $C=\{a,b\}$ with singleton grades $1,2$,
+row $(1,2)$ and inclusion order, and a disjoint grade-one point $c$.
+If only $a$ leaves, at time one, the cap on the union is $(1,2,2)$.
+The product would let us drop $c$ alone. This would contradict
+(iii) on $C$. Marking $C$ removes exactly that strict comparison
+from the whole mask. The actual departure of $a$ is still allowed.
+
+Transitivity survives because a loss on the first strict step
+persists. The empty mask stays least. To lift a strict request
+on one side when neither side is forced, shrink the opposite trace
+strictly too. If the overlap shrinks, every lift on the opposite
+side already does this. Otherwise use its nonminimality over $A$.
+For an unchanged request use $B$. This proves (i).
+
+A mask is now minimal over a side exactly when that side is forced
+or marked. Indeed a strict product predecessor keeping an unmarked
+side loses on the opposite side and so survives. Forced sides inherit
+their rows by construction. Marked sides inherit theirs by a low or
+by the optional constant-row hypothesis. Every full-grade side
+seeing a low is among these, including when one side is forced.
+This gives (iii). Compatibility gives (ii) on the sides. On the
+union the high set is either the whole mask or shrinks every
+marked trace. Higher thresholds for the row are empty.
+
+Finally the actual schedules descend in the product. Away from the
+final top a mark occurs only at a starting mask with an actual low.
+The step to its high set shrinks every marked trace. No other strict
+step starts at this mask, since earlier thresholds contain the
+starting mask and later ones lie inside its high set. No strict
+step starts at the final top. All required comparisons therefore
+survive, and actual caps are permitted by construction.
+
+The maximum rule holds on every mask and hence at every projection.
+Minimality in \eqref{forced} survives removal of comparisons.
+For optional protection, nonminimality of $C/A$ excludes $D$ being
+forced, so $C$ is already forced or can be marked. If the top lies
+in one side, the assertion follows by restriction to $A$ or because
+all top points already lie in $C$.
+\end{proof}
+
+\subsection{Making admission intrinsic}
+At zero the cost $c(B)$ of a chart is the maximum of its size and
+all entries in all its rows. There are only finitely many indexed
+charts of bounded cost, and their laws can be checked by finite
+tests. In (ii) a row has finite values, so after the largest entry
+all thresholds are empty.
+
+\begin{definition}\label{admission}
+A stage-zero chart $F$ is \textbf{admitted} if its proper parts
+are admitted and it passes the following test for all identifications
+of the indicated root.
+\[
+\boxed{\begin{gathered}
+ A\subseteq E\subsetneq F\text{ parts},\qquad
+ B/A\text{ admitted and minimal},\qquad c(B)<|E|\\
+ \Longrightarrow\quad
+ F\text{ has a copy of }B\text{ as a part fixing }A .
+\end{gathered}}
+\]
+At any later stage require just that the projection to zero be
+admitted.
+\end{definition}
+
+The recursion uses only smaller charts. Singletons of every positive
+grade are available. These admitted charts at zero are the collection
+$\mathcal B$ for Proposition~\ref{realize}. The inequality has two
+purposes. It bounds the finite tables to be checked and makes each
+new obligation smaller than the one that introduced it.
+
+\begin{lemma}[Intrinsic admissibility]\label{intrinsic}
+For admitted charts the product of Proposition~\ref{product} can
+be completed to an admitted chart, possibly on a larger set. At
+every projection the completion preserves the product's top grade
+and top row on the old points and its minimality over either original
+side whenever that held.
+\end{lemma}
+\begin{proof}
+Assume both sides properly extend the root. In the product every
+proper part is already admitted. Regard the whole as provisional.
+The admission test is at zero, whereas the given labels may already
+use many rounds. We need each new copy to respect every intervening
+projection.
+
+A missing request at zero has a root $A'$ in a retained proper part
+$E$ and asks for $B/A'$ with $c(B)<|E|$. Lift this copy over the
+current labels of $A'$ by Lemma~\ref{cuts}, minimally at every
+projection. Attach it to the current carrier $L$ by
+Proposition~\ref{product} over $A'$, disjointly off $A'$.
+
+Fix any projection. The new top is minimal over $L$, since the
+attached copy is minimal over $A'$ there. Law (iii) now gives
+\[
+              H_{\rm new}=H_L,\qquad
+              e_{\rm new}|_{T_L}=e_L
+\]
+at this projection. Minimality over an old side persists by
+factorization. This argument works at all projections for the
+\emph{same} attachment. A choice made just for the final top would
+not suffice when we later erase the last round.
+
+Now remove $L$ from the list of parts. No mask has disappeared,
+so all comparisons, rows and schedules are unchanged. The old whole
+was a maximal proper part of the new product. It contains $E$
+and has more than one point since $|E|>c(B)$ and a missing
+copy must add at least one point.
+It cannot be the intersection of two retained parts. Every remaining
+proper part has unchanged internal data, and the whole has one fewer
+restriction to check. The numerical equalities and the minimalities
+over retained parts persist since they depend only on the tables
+and traces. Thus the new proper parts are exactly the old proper
+parts and the parts of the copy.
+
+For clarity, index each request by the size of its trigger, the
+requested chart with its root listed first, and the addresses of
+the root points. If several parts of the same size trigger the same
+request, one copy serves them all. After an attachment at size $j$,
+every trigger of size at least $j$ was present before, with exactly
+the same root diagrams. Each old witness is still a proper part.
+Thus the only changes at size $j$ are deletions, including the
+request just served. Lemma~\ref{complete} applies.
+If one original side was the root, the other side already suffices.
+\end{proof}
+
+\subsection{The receiving levels}
+A \textbf{receiver} at $\xi$ is a countably infinite system of
+admitted charts with coherent labels at $\xi$, in which every
+admitted minimal extension occurs over each copy of its root.
+Here a copy in a system means a block with its specified rooted
+identification. Write \textbf{cover} for a block containing a given
+finite set.
+
+\begin{lemma}\label{levels}
+Every infinite system of the admitted base blocks is a receiver at
+zero. Receivers exist at every countable stage, project to receivers,
+and have receiving limits along coherent towers on fixed points.
+\end{lemma}
+\begin{proof}
+For a minimal request $B/A$ at zero, take a cover $E$ of the given
+root with $|E|>c(B)$, then one containing an additional point.
+Definition~\ref{admission} gives the copy. Thus the extension
+property belongs to every infinite system obtained from the path.
+
+At a fixed countable stage there are countably many finite indexed
+charts, since each uses just finitely many stamps. Starting at the
+empty chart, schedule all requests over all roots which appear.
+Use Lemma~\ref{intrinsic} at each step and retain the current chart
+as an original side. Interleave disjoint top singletons for growth.
+The union, with blocks inherited from the finite stages, is a receiver.
+
+To project, lift the desired minimal extension over the higher
+root by Lemma~\ref{cuts}, receive it there and project the copy.
+At a countable limit a point has departed at most once. Thus the
+labels on each finite chart stabilize, giving the unique coherent
+limit. For a minimal extension at the limit, choose an earlier stage
+past its last occupied round, or zero if it has none. It has the same
+top and is already minimal. Receive it at that stage. Its stamps
+persist, and its top can only thin while retaining the prescribed
+root trace, so minimality keeps the copy unchanged.
+\end{proof}
+
+\begin{lemma}[One move down]\label{move}
+A match of finite blocks in two receivers at stage $\xi+1$ extends,
+after projection to $\xi$, over any given finite cover on either side.
+\end{lemma}
+\begin{proof}
+Identify the matched blocks as $A$. In the source cover keep its
+projection and prescribe the actual last schedule on $A$. The actual
+cap of the cover is compatible with this prescription. By
+Lemma~\ref{schedulelift} we may therefore change the schedule off
+$A$ so that the survivors are minimal over $A$. This changes neither
+admission nor the projected chart. Receive the modified extension
+over the opposite root and project. Reversing sides proves the
+other direction.
+\end{proof}
+
+This is the back-and-forth property of a Knight hierarchy used
+below. We can spend one successor to match an arbitrary finite
+cover. It remains to show that only countably many models can stop
+at one level.
+
+\subsection{Recognizing the next round}
+For a receiver $M$ let $T$ be its top points. Define
+\begin{equation}\label{sup}
+ K=\sup_C H_C,\qquad b(x)=\sup_{C\ni x}e_C(x)\quad(x\in T),
+\end{equation}
+where $C$ ranges over finite covers. We allow $\infty$ and use
+$\sup\varnothing=0$. Thus $K=\sup_{x\in T}b(x)$.
+
+\begin{lemma}[Finite observation]\label{observation}
+The function $b$ restricts legally to the top of every cover. If
+$q$ is any legal next round and $q(x)<H_C$ at some $x\in T_C$, then
+\[
+                       q|_{T_C}\cut H_C=e_C .
+\]
+At unbounded grade any legal next round with a departure equals $b$.
+\end{lemma}
+\begin{proof}
+Row entries increase under enlargement by Lemma~\ref{restriction}.
+Fix a finite cover $D$ and an integer $m$. For each $x\in T_D$
+some cover attains $b(x)\cut m$ after capping at $m$, by discreteness.
+A common enlargement of all these covers and $D$ attains the capped
+values simultaneously, as does every further enlargement. Its row
+restricts legally to $T_D$. Taking $m$ above $H_D$ and all finite
+values of $b$ on $T_D$ verifies the cap and the comparisons through
+$m$. The subsequent thresholds for $b$ are identical.
+
+The displayed equation follows from the two permitted caps. Now
+suppose $K=\infty$ and $q(x)$ is finite. To compute $q(y)\cut m$
+for any top point $y$, take a cover through $x,y$ attaining the
+capped value of $b(y)$ and enlarge it to grade above $m,q(x)$.
+The equation gives $q(y)\cut m=b(y)\cut m$. All finite caps together
+determine the value, including $\infty$.
+\end{proof}
+
+\begin{proposition}[Advancement]\label{advance}
+A receiving successor on the same points exists exactly when
+$K=\infty$ and $b$ has a finite entry. Its schedule is $b$.
+\end{proposition}
+\begin{proof}
+A receiving successor realizes, over the empty root, the singleton
+of each grade $d\ge1$ departing at $d$ in the new round. It is
+admitted and its final top is empty. Projecting shows $K=\infty$
+and gives a departure. Lemma~\ref{observation} identifies the schedule.
+
+Conversely append $b$, with $b(x)=n<\infty$. We verify reception.
+Let $D/A$ be a minimal request upstairs. In the old receiver choose
+a cover $C$ of $A,x$ with grade $H$ above $n$, the grade of the
+projection of $D$, and every finite offset of $D$ in the new round.
+Combine the lifted $C$ with $D$ upstairs by the completed product
+and project back.
+
+The projected product has grade $H$ and the new round on it has
+a low at $x$. This forces its cap to be the row. The trace on $C$
+has full grade and sees this low, so by (iii) the projected product
+is minimal over $C$. Receive it downstairs fixing $C$. On the copy,
+$b$ still has the low at $x$. Consequently its cap is exactly the
+one used in the product.
+
+This recovers every finite new offset on $D$ and puts every intended
+survivor at least at $H$. Thus the actual threshold at $H$ on $D$
+is precisely the intended survivor set $T_D$. Since $H$ exceeds
+the starting grade on $D$, the actual survivors thin $T_D$. They
+have its prescribed trace on $A$. Minimality of $D/A$ forces equality.
+This proves reception.
+\end{proof}
+
+\subsection{Stopping}
+Call a receiver \textbf{terminal} if it has no receiving successor.
+A root $A$ \textbf{determines} a receiver if every cover of $A$ is
+minimal over it. We need a single sufficient condition for making
+an arbitrary request compulsory.
+
+\begin{lemma}[Fitting an extension]\label{fit}
+Let admitted $C,D$ extend $A$ at a common stage. Suppose $C/A$ is
+nonminimal and, putting $j=H_D$,
+\[
+                 H_C\ge j,\qquad e_C(x)\ge j\quad(x\in T_A).
+\]
+Then $D/A$ occurs inside an admitted extension minimal over $C$.
+\end{lemma}
+\begin{proof}
+For constant $e_C$ use optional protection in Proposition~\ref{product}
+and complete by Lemma~\ref{intrinsic}. Otherwise append $e_C$ itself
+as one more round on $C$. Its restriction to the root caps at $j$
+to the constant $j$. By Lemma~\ref{schedulelift} this root schedule
+extends across $D$ with constant cap, keeping even the values above
+$j$ on the root. Form the completed product one stage higher and
+project back. As in Proposition~\ref{advance}, the low on the
+full-grade side $C$ makes the projection minimal over $C$.
+\end{proof}
+
+\begin{proposition}[Count at a fixed stage]\label{terminal}
+A terminal receiver has a determining root or realizes every admitted
+extension of top grade at most $K$ over each copy of its root.
+There are at most countably many terminal isomorphism types per
+countable stage.
+\end{proposition}
+\begin{proof}
+A cover of a determining root still determines by factorization.
+Given isomorphic determining roots, back-and-forth from their match
+gives an isomorphism. A cover including the next point is minimal
+over the current root, hence available on the opposite side.
+
+Assume there is no determining root. Then $b$ is constant $K$.
+For infinite $K$ this is Proposition~\ref{advance}. For finite $K$,
+if $b(x)<K$, take a grade-$K$ cover through $x$. Every larger cover
+has the same grade and still has row entry below $K$ at $x$.
+Law (iii) makes it minimal over the first cover, a contradiction.
+At $K=0$ the empty root already determines.
+
+Given $D/A$ of grade $j\le K$, choose an actual cover of $A$
+nonminimal over it. Enlarge it until the grade and all entries
+on $T_A$ reach $j$, using \eqref{sup} as in
+Lemma~\ref{observation}. Nonminimality persists by factorization.
+Lemma~\ref{fit} now gives the desired copy by reception. Two receivers
+of this kind with the same bound match back and forth from the
+empty root. There are only countably many possible bounds and
+countably many indexed finite determining charts.
+\end{proof}
+
+\subsection{Counting and excluding a perfect family}
+An infinite base system \textbf{reaches} $\xi$ if it is the
+projection of a receiver there on the same points. By projection
+the reached stages form an initial segment. By
+Proposition~\ref{advance} and uniqueness at limits the lifts are
+unique and coherent. Each reached successor uses a fresh point.
+A countable set cannot supply one at every countable successor,
+and Lemma~\ref{levels} precludes a first missed limit. Thus every
+system has a last stage, its \textbf{height}. This is invariant
+under isomorphism. Projecting the terminal lift and applying
+Proposition~\ref{terminal} bounds the types at each height by
+$\aleph_0$. The heights are unbounded in $\omega_1$ by existence
+at every countable stage.
+
+\begin{lemma}[Compact families]\label{compact}
+Let $P,Q$ be compact families of structures on $\N$. Suppose that
+for countable $\xi$ we have decreasing sets $J_\xi$ of finite partial
+bijections, each containing the empty map. Suppose further that
+\begin{enumerate}
+\item each $f\in J_\xi$ is a partial isomorphism for some pair in
+$P\times Q$, possibly depending on $f$ and $\xi$,
+\item each $f\in J_{\xi+1}$ extends in $J_\xi$ over any one more point
+on either side.
+\end{enumerate}
+Then some member of $P$ is isomorphic to some member of $Q$.
+\end{lemma}
+\begin{proof}
+For some countable $\xi$ we have $J_\xi=J_{\xi+1}$. Otherwise each
+successor step would lose a different finite map, and there are only
+countably many. Alternating sides in this common set gives a bijection
+with increasing finite prefixes there. For each prefix the pairs on
+which it is a partial isomorphism form a nonempty closed set, an
+intersection of clopen atomic agreements. These sets are nested
+in the compact product. At a pair in their intersection the union
+bijection is an isomorphism.
+\end{proof}
+
+\Needspace{18\baselineskip}
+\begin{proof}[Proof of Theorem~\ref{direct}]
+Use Proposition~\ref{realize} with Definition~\ref{admission}.
+At level $n$ the language uses the predicates for precisely the
+admitted stage-zero blocks of cost at most $n$. Enumerate all
+tables on at most $n$ points with entries at most $n$, test the
+three laws and then admission in increasing size. Thus the theory
+is decidable as well as small and complete. The height count gives
+exactly $\aleph_1$ types, unchanged by the countably many exceptions.
+
+Suppose there were a nonempty perfect antichain in the ambient
+space of structures. Inside it take two disjoint Cantor sets $P,Q$,
+by successive splitting into disjoint basic neighborhoods of
+decreasing diameter. We apply Lemma~\ref{compact} here, on the
+original presentations. The system on a path need never be chosen
+continuously.
+
+For $J_\xi$ take finite maps witnessed by a pair in $P\times Q$
+whose paths give infinite systems reaching $\xi$. Require the map
+to be included in a match of path closures as in
+Lemma~\ref{liftpath}, with the two stable blocks matched at $\xi$.
+More precisely, regard the points in the finite map as explicit
+choices, close the paths with these and possibly further finite
+choices, and match the closures over an order isomorphism. Match
+any selected unused elements over their tags. On the stable tails
+require the induced map of surviving classes to preserve the
+stage-$\xi$ labels. Such a match preserves all atomic data.
+
+Projection makes the sets decreasing. Each half contains uncountably
+many types, whereas exceptions and heights below $\xi$ contribute
+only countably many. Thus the bare paths, with empty stable blocks,
+witness the empty map at each $\xi$.
+
+Finally, start with a witness at $\xi+1$ and add a point to one
+selection. Its enlarged stable block covers the old one. Use
+Lemma~\ref{move} to extend the stable match at $\xi$. This is
+exactly the finite information required at the late cut in
+Lemma~\ref{liftpath}. Choose the cut beyond the explicit choices,
+match the enlarged blocks there, and copy the finite diagram up to
+that cut, retaining the old finite map. The same argument works
+from either side. Lemma~\ref{compact} gives isomorphic models
+across the two halves, a contradiction.
+\end{proof}
+
+\begin{thebibliography}{CFHT}
+\bibitem{AFK}
+N.~L.~Ackerman, C.~E.~Freer and R.~W.~Knight,
+\emph{A counterexample to Vaught's Conjecture for $L_{\omega_1,\omega}$},
+\href{https://arxiv.org/abs/2610.15217}{arXiv:2610.15217}.
+\bibitem{CFHT}
+G.~Conant, J.~Freitag, M.~Harrison-Trainor and C.~Terry,
+\href{https://hexagonmath.org/2612.01919v1}{Hexagon 2612.01919v1},
+first-order transfer theorem.
+\bibitem{FP}
+\emph{Finite profiles and the infinitary Vaught spectrum},
+research draft v172.
+\end{thebibliography}
+\end{document}
