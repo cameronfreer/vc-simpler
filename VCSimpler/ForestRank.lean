@@ -81,17 +81,38 @@ theorem full_round (r : Receiver ξ l) (i : ℕ)
   obtain ⟨y,hy,gy,b⟩ := down i _ top g
   exact ⟨y,(survives_round r hy gy i).mpr (by rw [Nat.add_comm]; exact (g.le r top).trans b)⟩
 
-theorem before_cut (r : Receiver ξ l) {α : Ordinal.{0}} (lt : α < ω * ξ) :
-    ∃ x : M, Survives α x := by
+/-- A singleton of grade one can depart at any positive offset. -/
+theorem grade_one_stamp (r : Receiver ξ l) {β} (lt : β < ξ) (n : ℕ+) :
+    ∃ x : M, Grade x 1 ∧ l x = some (β,n) := by
+  let D : Chart (Fin 1) ξ :=
+    { tables := Uniform.tables _ 1
+      legal := Uniform.legal 1
+      label := fun _ => some (β,n)
+      visible := fun _ => by simp [Stamp.project,lt]
+      blocks := by
+        intro γ _
+        apply Uniform.lawful_of_cap
+        refine Or.inr fun i hi => ?_
+        rw [Uniform.grade 1 ⟨i,hi⟩]
+        exact min_eq_right (by
+          by_cases b : β = γ
+          · simpa [Stamp.offset,b] using (ENat.natCast_le_natCast.mpr (show 1 ≤ n.val from n.pos))
+          · simp [Stamp.offset,b]) }
+  have z : finalTop D.label = ∅ := by ext; simp [D,finalTop]
+  obtain ⟨xs,o⟩ := (r.age D).mpr (by simp [Chart.topGrade,D.tables.grade_eq_zero_iff.mpr z])
+  refine ⟨xs 0,⟨D.base,?_,Uniform.grade 1 ⟨0,Finset.mem_univ 0⟩⟩,o.2 0⟩
+  convert o.1 using 1
+  funext i
+  rw [Subsingleton.elim i 0]
+
+theorem erased_before (r : Receiver ξ l) {α : Ordinal.{0}} (lt : α < ω * ξ) :
+    ∃ x : M, ErasedAt α x := by
   have small := (lt_mul_iff_div_lt omega0_ne_zero).mp lt
-  have bound := lt_mul_succ_div α omega0_ne_zero
-  rw [Ordinal.mul_succ] at bound
-  obtain ⟨j,hj,hα⟩ := (lt_add_iff omega0_ne_zero).mp bound
-  obtain ⟨i,rfl⟩ := lt_omega0.mp hj
-  have high := successor_unbounded (receiver_project r (succ_le_of_lt small))
-    (fun z => Stamp.project_project (le_succ _) (l z))
-  obtain ⟨x,h⟩ := full_round (receiver_project r small.le) i (high.symm ▸ le_top)
-  exact ⟨x,h.mono hα⟩
+  obtain ⟨i,e⟩ := lt_omega0.mp (Ordinal.mod_lt α omega0_ne_zero)
+  obtain ⟨x,g,h⟩ := grade_one_stamp r small ⟨i+1,Nat.succ_pos _⟩
+  have t := (read_stamp r small g i).mpr ⟨_,h,Nat.add_comm _ _⟩
+  rw [← e,Ordinal.div_add_mod] at t
+  exact ⟨_,t⟩
 
 theorem finite_bound_rank (r : Receiver ξ l) {K : ℕ} (eq : gradeBound ξ l = K) :
     ∃ h : WellFounded (Arrow (M := M)), rootRank h = ω * ξ + K := by
@@ -112,7 +133,9 @@ theorem finite_bound_rank (r : Receiver ξ l) {K : ℕ} (eq : gradeBound ξ l = 
   · cases K with
     | zero =>
       rw [Nat.cast_zero,add_zero]
-      exact le_of_forall_lt fun _ lt => (below_root wf _).mpr (before_cut r lt)
+      refine le_of_forall_lt fun α lt => (below_root wf _).mpr ?_
+      obtain ⟨x,s,_⟩ := erased_before r lt
+      exact ⟨x,s⟩
     | succ i =>
       rw [Nat.cast_succ,← add_assoc,← succ_eq_add_one]
       exact succ_le_of_lt ((below_root wf _).mpr (full_round r i eq.ge))
@@ -138,17 +161,17 @@ def RankCut (M : Type) [chartLanguage.Structure M] (α : Ordinal.{0}) :=
 private theorem advance_fails_cut (r : Receiver ξ l) (α : Ordinal.{0}) (lt : α < ξ) :
     ¬ RankCut M α := by
   intro cut
-  have v := receiver_project r (succ_le_of_lt lt)
-  have p := receiver_project r lt.le
-  obtain ⟨x,hx,_,low⟩ := (reaches_succ_iff p).mp ⟨_,v⟩ 0
-  have s := (survives_top p x).mpr hx
-  have na : ¬ Acc Arrow x := fun a => (cut.1 x a).not_ge ((survives_rank _ _).mp s a)
-  obtain ⟨d,g⟩ := grade_exists r x
-  let n := (limiting α (fun y => (l y).project α) x).toNat
-  have b := (survives_round p hx g (n+1)).mp ((survives_rank _ _).mpr fun a => (na a).elim)
-  have := ENat.natCast_le_natCast.mp (b.trans_eq (ENat.natCast_toNat low.ne).symm)
-  unfold n at this
-  omega
+  have step : ω * α < ω * ξ := mul_lt_mul_of_pos_left lt omega0_pos
+  obtain ⟨x,e⟩ := erased_before r step
+  obtain ⟨a,eq⟩ := (erased_rank _ _).mp e
+  exact (cut.1 x a).ne eq
+
+theorem Records.unbounded (r : Receiver ξ l) {t} (h : Records ξ l t)
+    (eq : gradeBound ξ l = ⊤) : t = .inr ⊤ := by
+  rcases t with ⟨j,b⟩|K
+  · obtain ⟨_,A,det,_⟩ := h
+    exact ((ENat.natCast_lt_top _).ne ((determining_grade r.1 A det).symm.trans eq)).elim
+  · exact congrArg Sum.inr (h.1.symm.trans eq)
 
 /-- An intrinsic version of the degree-spectrum test, valid at every cut.
 The countable effective argument uses α fixed by left multiplication by ω. -/
@@ -159,11 +182,7 @@ theorem rankCut_iff (r : Receiver ξ l) {t : Tag} (h : Records ξ l t) (α : Ord
       (fun o => o.elim lt.asymm (fun a => lt.ne a.1.symm))
   cases eq : gradeBound ξ l using ENat.recTopCoe with
   | top =>
-    have high : t = .inr ⊤ := by
-      rcases t with ⟨j,b⟩|K
-      · obtain ⟨_,A,det,_⟩ := h
-        exact ((ENat.natCast_lt_top _).ne ((determining_grade r.1 A det).symm.trans eq)).elim
-      · exact congrArg Sum.inr (h.1.symm.trans eq)
+    have high := h.unbounded r eq
     subst t
     refine iff_of_true ⟨?_,?_⟩ (le.eq_or_lt.elim (fun z => .inr ⟨z,rfl⟩) Or.inl)
     · intro x a
