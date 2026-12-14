@@ -395,3 +395,15 @@ public import VCSimpler.FO.TriangleEffectiveRequestsEnumeration
 public import VCSimpler.FO.TriangleEffectiveRequestsBounds
 public import VCSimpler.FO.TriangleEffectiveRequestsTheory
 public import VCSimpler.FO.TriangleEffectiveRequestsGraph
+public import VCSimpler.FO.AuxiliaryEffectiveTransferAtoms
+public import VCSimpler.FO.AuxiliaryEffectiveTransferPerm
+public import VCSimpler.FO.AuxiliaryEffectiveTransferMatrix
+public import VCSimpler.FO.AuxiliaryEffectiveTransferSlots
+public import VCSimpler.FO.AuxiliaryEffectiveTransferSemantics
+public import VCSimpler.FO.AuxiliaryEffectiveTransferEnumeration
+public import VCSimpler.FO.AuxiliaryEffectiveTransferSyntax
+public import VCSimpler.FO.AuxiliaryEffectiveTransferSentence
+public import VCSimpler.FO.AuxiliaryEffectiveTransfer
+public import VCSimpler.FO.AuxiliaryEffectivePresentation
+public import VCSimpler.FO.EffectiveFirstOrderCounterexample
+public import VCSimpler.FO.AuxiliaryComputability
