@@ -9,6 +9,8 @@ public section
 
 namespace VCSimpler.Chart
 
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
+
 variable {X : Type} [DecidableEq X] [Fintype X] {ξ : Ordinal.{0}}
 
 theorem rigid_at_cap {D E : Chart X (Order.succ ξ)} (tables : E.tables = D.tables)

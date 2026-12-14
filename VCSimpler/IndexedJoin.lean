@@ -26,11 +26,14 @@ theorem donor_left (f : Fin a ↪ Fin n) (k : ℕ) (i : Fin a) :
 theorem donor_right (f : Fin a ↪ Fin n) (k : ℕ) (i : Fin k) :
     donorInclusion f k (Fin.natAdd a i) = Fin.natAdd n i := by simp [donorInclusion]
 
-def indexedPlacement (f : Fin a ↪ Fin n) (k : ℕ) (left : k = 1) (right : a+1=n) (protect : Prop) : Placement f (Fin.castAddEmb k) (Fin (n+k)) where
+/-- The placement works for any two sizes when the geometry has no splitting rule. -/
+def placeOver {splitParts : Bool} [PartPolicy splitParts] (f : Fin a ↪ Fin n) (k : ℕ)
+    (steps : splitParts → k = 1 ∧ a+1=n) (protect : Prop) :
+    Placement f (Fin.castAddEmb k) (Fin (n+k)) where
   left := Fin.castAddEmb k
   right := donorInclusion f k
-  left_step := by simp [left]
-  right_step := by simp [← right, left]
+  left_step h := by simp [(steps h).1]
+  right_step h := by simp [← (steps h).2, (steps h).1]
   protectLeft := protect
   commute := by apply Function.Embedding.ext; intro i; exact (donor_left f k i).symm
   cover := by
@@ -55,6 +58,9 @@ def indexedPlacement (f : Fin a ↪ Fin n) (k : ℕ) (left : k = 1) (right : a+1
       obtain ⟨i,_,rfl⟩ := Finset.mem_map.mp hx
       exact Finset.mem_inter.mpr ⟨Finset.mem_map_of_mem _ (Finset.mem_univ (f i)),
         Finset.mem_map.mpr ⟨Fin.castAdd k i,Finset.mem_univ _,donor_left ..⟩⟩
+
+abbrev indexedPlacement (f : Fin a ↪ Fin n) (k : ℕ) (left : k = 1) (right : a+1=n) (protect : Prop) :=
+  placeOver (splitParts := true) f k (fun _ => ⟨left,right⟩) protect
 
 noncomputable def encodeChart (ξ : Ordinal.{0}) (n : ℕ) :
     Chart (Fin n) ξ ↪ Tables (Fin n) × (Fin n → Option (Set.Iio ξ × ℕ+)) := by

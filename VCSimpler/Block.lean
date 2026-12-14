@@ -8,6 +8,8 @@ public import VCSimpler.Restriction
 
 namespace VCSimpler.Tables
 
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
+
 variable {α : Type} [DecidableEq α] [Fintype α] {p : Tables α}
 
 omit [DecidableEq α] [Fintype α] in

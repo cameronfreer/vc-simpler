@@ -8,6 +8,8 @@ public section
 
 namespace VCSimpler.Tables
 
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
+
 variable {α : Type} [DecidableEq α] [Fintype α] {p : Tables α}
 
 theorem lawful_cap (h : p.Legal) {B : Finset α} {r : α → ℕ∞} (hr : p.Lawful B r)

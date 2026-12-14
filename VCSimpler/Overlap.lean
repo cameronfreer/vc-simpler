@@ -8,6 +8,8 @@ public import VCSimpler.Piece
 
 namespace VCSimpler.Piece
 
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
+
 open Tables (threshold)
 
 variable {X : Type} [DecidableEq X] {C D : Piece X} {A B : Finset X}

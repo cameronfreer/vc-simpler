@@ -67,6 +67,8 @@ theorem offset_project {β η : Ordinal.{0}} (h : β < η) (s : Stamp) :
 
 end Stamp
 
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
+
 variable {α : Type} [DecidableEq α] [Fintype α]
 
 noncomputable def startingMask (l : α → Stamp) (β : Ordinal.{0}) : Finset α := by

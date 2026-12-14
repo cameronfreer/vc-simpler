@@ -9,6 +9,8 @@ public import VCSimpler.UnionTrace
 
 namespace VCSimpler
 
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
+
 variable {X : Type} [DecidableEq X] [Fintype X]
 
 omit [Fintype X] in
@@ -70,7 +72,10 @@ def tables (m : J.Marks) (rows : J.Rows) : Tables X where
   univ_closed := Or.inl rfl
   singleton_closed := J.closed_singleton
   inter_closed := J.closed_inter
-  binary := J.binary
+  binary hu size := by
+    split
+    · exact J.binary (by assumption) hu size
+    · trivial
   order := J.order m
   row := rows.entry
   row_pos := rows.entry_pos

@@ -8,6 +8,8 @@ public import VCSimpler.Overlap
 
 namespace VCSimpler.Piece
 
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
+
 variable {X : Type} [DecidableEq X]
 
 def HasLow (C : Piece X) (B : Finset X) (r : X → ℕ∞) (H : ℕ) : Prop :=

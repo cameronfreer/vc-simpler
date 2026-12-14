@@ -9,6 +9,8 @@ public import VCSimpler.UnionProfiles
 
 namespace VCSimpler.BinaryJoin
 
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
+
 variable {X : Type} [DecidableEq X] [Fintype X] (J : BinaryJoin X)
 
 structure LabelData (ξ : Ordinal.{0}) where
