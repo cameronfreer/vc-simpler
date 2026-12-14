@@ -1457,7 +1457,21 @@ run_cmd do
     ``Auxiliary.OrbitCertificates.enumerableBases,
     ``Auxiliary.OrbitCertificates.computable_prime,
     ``Auxiliary.OrbitCertificates.orbitFormula,
-    ``Auxiliary.OrbitCertificates.orbitFamily]
+    ``Auxiliary.OrbitCertificates.orbitFamily,
+    ``Auxiliary.EffectiveDiagram.transportWeightFamily,
+    ``Auxiliary.EffectiveDiagram.model_transportWeight_iff,
+    ``Auxiliary.EffectiveDiagram.transportBlockFamily,
+    ``Auxiliary.EffectiveDiagram.model_transportBlock_iff,
+    ``Auxiliary.EffectiveDiagram.transportFamily,
+    ``Auxiliary.EffectiveDiagram.model_transport_iff,
+    ``Auxiliary.EffectiveDiagram.transportTheory_forall_exists,
+    ``Auxiliary.EffectiveDiagram.re_transportTheory,
+    ``Auxiliary.EffectiveDiagram.primrec_transportCode,
+    ``Auxiliary.EffectiveDiagram.range_transportCode,
+    ``TriangleGraph.EffectiveRequests.prim_ready,
+    ``TriangleGraph.EffectiveRequests.codes_ready,
+    ``TriangleGraph.EffectiveRequests.prim_answer,
+    ``TriangleGraph.EffectiveRequests.codes_answer]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do

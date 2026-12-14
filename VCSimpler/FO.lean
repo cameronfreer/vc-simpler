@@ -380,3 +380,9 @@ public import VCSimpler.FO.AuxiliaryOrbitCertificatesSound
 public import VCSimpler.FO.AuxiliaryOrbitCertificatesEncode
 public import VCSimpler.FO.AuxiliaryOrbitCertificatesComplete
 public import VCSimpler.FO.AuxiliaryOrbitCertificatesFamily
+public import VCSimpler.FO.AuxiliaryEffectiveTransportAtoms
+public import VCSimpler.FO.AuxiliaryEffectiveTransportMatrix
+public import VCSimpler.FO.AuxiliaryEffectiveTransportBlocks
+public import VCSimpler.FO.AuxiliaryEffectiveTransport
+public import VCSimpler.FO.TriangleReadyCodes
+public import VCSimpler.FO.TriangleAnswerCodes
