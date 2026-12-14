@@ -1,0 +1,1158 @@
+\documentclass[11pt,oneside]{amsart}
+\usepackage[letterpaper,hmargin=1.10in,vmargin=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,needspace,hyperref}
+\usepackage[expansion=false]{microtype}
+\definecolor{ink}{RGB}{22,66,109}
+\definecolor{signal}{RGB}{152,59,21}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+ pdftitle={Finite profiles and the infinitary Vaught spectrum},
+ pdfauthor={Research draft v172}}
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+\newcommand{\Top}{\mathord{\top}}
+\newcommand{\cl}{\operatorname{cl}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\N}{\mathbb N}
+\newcommand{\cut}{\mathbin{\wedge}}
+\newcommand{\base}{\mathcal L_{\omega_1,\omega}}
+\newcommand{\mm}{\mathsf m}
+\title[Finite profiles and the infinitary Vaught spectrum]{Finite profiles and the infinitary Vaught spectrum}
+\author{Research draft v172}
+\date{}
+\begin{document}
+\begin{abstract}
+We construct a computable infinitary $\Pi_2$ sentence with exactly
+$\aleph_1$ countable models up to isomorphism and no perfect family
+of pairwise nonisomorphic models. The sentence requires certain
+one-point extensions. Over a fixed finite root, one finite cover
+decides all finite extension requests up to a prescribed grade,
+simultaneously over all closed subsets of the root. A finite list of one-point questions
+suffices to recover the answers. We show exactly when an extra bit
+beyond the numerical data is needed. The same tables give the next level of
+a Knight hierarchy and to count the models that stop.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+We give a new construction for the following theorem.
+\begin{theorem}[Ackerman--Freer--Knight {\cite{AFK}}]\label{main}
+Some sentence $\sigma$ of $\base$ in a countable relational language has
+exactly $\aleph_1$ countable models up to isomorphism. On domain $\N$
+there is no nonempty perfect set of pairwise nonisomorphic models of $\sigma$.
+\end{theorem}
+
+We use the product topology on the truth values of the relation
+instances. Our sentence has only infinite models. We work throughout
+with countably infinite domains and count models up to isomorphism.
+The second conclusion matters even when $2^{\aleph_0}=\aleph_1$.
+
+\subsection{The two uses of an extension}
+Think of building a structure by successively answering requests
+to add one point to a finite closed set. If every possible request
+must be answered over every copy of its root, back-and-forth gives
+a unique countable structure. We want uncountably many structures.
+The difficulty is to leave some requests optional while preventing
+the answers from varying independently.
+
+A finite closed set $A$ may extend to $D=A\cup\{y\}$ in several
+ways. We require the extension if $y$ cannot leave while all the
+points of $A$ remain. Now suppose $y$ \emph{can} leave. We may still
+be able to put the request over a larger closed set $C$ already
+present, so that $y$ cannot leave while $C$ remains. This makes
+the original request compulsory over that copy of $A$.
+
+\begin{center}
+\begin{tikzpicture}[x=1.9cm,y=1.05cm,>=stealth,font=\small]
+\node (a) at (0,0) {$A$};
+\node (d) at (0,1) {$D$};
+\node (c) at (2,0) {$C$};
+\node (u) at (2,1) {$C\cup\{y\}$};
+\draw[->,ink] (a)--node[below]{already present}(c);
+\draw[->,ink] (d)--(u);
+\draw[->,signal,dashed] (a)--node[left]{optional}(d);
+\draw[->,signal,thick] (c)--node[right]{required}(u);
+\end{tikzpicture}
+\end{center}
+Two finite tables tell us when we can do this. Each extension
+has a nonnegative integer grade. For any bound $m$, one sufficiently
+large $C$ works simultaneously for \emph{all} the finite extensions
+of grade at most $m$ which occur over $A$. The list can
+be infinite. In fact we can supply each witness outside the cover
+(Theorem~\ref{window}). Conversely we can read the entire bounded
+list by asking about singletons, pairs, and at most one further
+one-point extension of $A$ (Proposition~\ref{questions}).
+
+\subsection{A Knight hierarchy}
+Leaving refers to an auxiliary labelling. Initially every point
+is present. At each successor stage some of the remaining points
+leave at positive integer times. A point retains its time and stage
+of departure forever. Forgetting later departures is projection.
+The sentence describes just the initial structures. We impose the
+same extension property at every stage, recomputing it on the
+points that remain.
+
+A model \emph{reaches} a stage if it admits such a labelling there.
+The two tasks suggested by Knight's framework
+\cite[Sections~2.5--2.6]{AFK} are especially concrete here.
+\begin{itemize}
+\item \emph{Answer a move after projection.} One level of labels
+on a finite closed set specifies exactly which finite extensions
+occur over it one level below. Thus a match at the higher level
+allows an arbitrary finite move at the lower level.
+\item \emph{Control the last level.} As we enlarge a finite closed
+set, the earliest possible departure time of each point can only
+increase. A single early departure forces the whole row of times
+up to the grade of the set. This gives uniqueness of a successor.
+At the last level either one finite root determines the model,
+or every request within the grade bound is answered.
+\end{itemize}
+Each countable model consequently has a last countable stage, with
+only countably many types ending at each stage. We build a model
+stopping at each countable stage. To rule out a perfect family we
+apply the first property to finite maps between two compact families.
+
+\section{Finite charts and the sentence}\label{sec:charts}
+A closed set tells us which points to match together. A \emph{mask}
+tells us which of them remain. Since we will use the same chart at
+every stage, we specify the rules for every possible mask.
+
+\subsection{Two tables}
+A \textbf{finite geometry} on a finite set $U$ designates a family of
+\textbf{closed} subsets containing $\varnothing,U$ and the singletons,
+closed under intersection. Each closed set of size at least two has
+exactly two maximal proper closed subsets, each obtained by deleting
+one point. Intervals of a finite linear order give examples. Every closed
+inclusion factors into one-point steps, by working down from the larger set.
+As for the plans of \cite[Section~4.1]{AFK},
+two points outside a closed set cannot each force the other into its
+closure, since one must enter first in such a chain. Write $\cl(S)$
+for the least closed set containing $S$, obtained by intersection.
+
+A \textbf{mask} is any $B\subseteq U$. Write $B_V=B\cap V$ for its trace
+and $r|_V$ for restriction of a function on $B$ to this trace.
+On closed subsets use the induced data throughout.
+\begin{enumerate}
+\item Give the masks a partial order $\preceq$ such that
+$W\preceq B$ implies $W\subseteq B$. Require $\varnothing$ to be
+least. Say $B$ can \textbf{thin} to $W$ if
+$W\preceq B$. The mask $B$ is \textbf{minimal over} $V$ if no strict thinning
+retains $B_V$.
+\item Give each mask a \textbf{least row} $\ell_B:B\to\N_{>0}$. Its
+maximum is its \textbf{grade} $k=g(B)$, with $g(\varnothing)=0$.
+Put $d(x)=g(\{x\})$. The permitted rows are $\ell_B$ and the uniform
+row $u_B$ of constant value $k$. They may coincide.
+\end{enumerate}
+
+A \textbf{block} $r$ on $B$ assigns offsets in $\N_{>0}\cup\{\infty\}$.
+Write $r\cut k$ for the pointwise minimum with $k$ and
+$B_r(t)=\{x\in B:r(x)\ge t\}$. The block is \textbf{lawful} if its cap
+$r\cut k$ is permitted and its thresholds satisfy
+\[
+                 B\succeq B_r(k)\succeq B_r(k+1)\succeq\cdots .
+\]
+An infinite offset means staying for this block. The chain eventually
+equals the survivor set $B_r(\infty)$. The first
+threshold $B_r(k)$ is the high set. Any offset below $k$, called a
+\textbf{low}, forces the whole cap to be $\ell_B$, since it rules
+out the uniform row. We impose no comparisons between thresholds
+strictly below $k$. The empty block is lawful.
+
+We need to pass between a closed set and a larger one. The three
+laws below say what can be read on the smaller set and which
+choices there extend back to the larger one.
+
+\begin{definition}[Profile system]\label{laws}
+For every mask $B$ and closed $V$, including $U$, require the following.
+\begin{enumerate}
+\item[(i)] Trace preserves order. Every $R\preceq B_V$ lifts to some
+$W\preceq B$ with $W_V=R$.
+\item[(ii)] The restriction $\ell_B|_V$ is a lawful block on $B_V$.
+\item[(iii)] If $B$ is minimal over $V$, then $g(B_V)=k$ and
+$\ell_B|_V=\ell_{B_V}$. Otherwise, if $g(B_V)=k$, then $\ell_B|_V=u_{B_V}$.
+\end{enumerate}
+\end{definition}
+
+Call $B_V$ a \textbf{full-grade trace} when $g(B_V)=k$.
+Thus (i) lifts individual thinnings, (ii) transports whole
+schedules, and (iii) relates the two. We shall often use
+\begin{equation}\label{low}
+ \boxed{g(B_V)=k\ \text{ and }\ (\exists x\in B_V)\ \ell_B(x)<k
+                  \quad\Longrightarrow\quad B\text{ is minimal over }V.}
+\end{equation}
+
+\begin{example}[When an offset is tested]\label{pairlow}
+On a pair $x,y$ take inclusion for thinning, singleton grades $1,2$
+and pair row $(1,2)$. The high set $\{y\}$ is allowed, and the only
+full-grade singleton sees the uniform value $2$. These data satisfy
+all three laws. Offsets $(1,7)$ are lawful, as are $(6,7)$.
+The cap at two distinguishes the two schedules. In the first schedule
+we have to use the least row, but the time seven is invisible in
+either cap. It is tested by the chain of thresholds.
+
+It is also possible to have both singleton grades one and pair row
+$(2,2)$ with inclusion for thinning. The row is lawful on the pair
+and both restrictions, and neither singleton is a full-grade trace
+or gives minimality. Thus the grade is a property of the whole row.
+\end{example}
+
+\Needspace{10\baselineskip}
+\begin{lemma}[Restriction and factorization]\label{restrict}
+For $V\subseteq Y$ closed, write $j=g(B_V)$ and $k=g(B)$.
+\begin{enumerate}
+\item $j\le k$ and $\ell_{B_V}\le\ell_B|_V$. Every lawful block
+on $B$ restricts lawfully to $B_V$.
+\item If $B$ is minimal over $V$, then $\ell_B$ is uniform if and
+only if $\ell_{B_V}$ is uniform.
+\item $B$ is minimal over $V$ if and only if $B$ is minimal over
+$Y$ and $B_Y$ is minimal over $V$.
+\end{enumerate}
+In constructing a system it suffices to check the laws at identities
+and at closed inclusions adding one point.
+\end{lemma}
+\begin{proof}
+(1) By (ii) the cap of $\ell_B|_V$ at $j$ is permitted. It dominates
+$\ell_{B_V}$ and, on a nonempty trace, attains $j$. This gives both
+inequalities. For a lawful $r$ on $B$ put $e=r\cut k$. The block
+$e|_V$ is lawful by (ii) if $e=\ell_B$. If $e=u_B$, the only
+possible strict step on the trace is to the empty mask, which is least.
+Since $j\le k$, this verifies the cap of $r|_V$ at $j$ and its
+threshold tests through $k$. The steps from $t$ to $t+1$ for
+$t\ge k$ follow by tracing the original comparisons, using (i).
+
+(2) Under minimality we have $j=k$ and equality of rows on the
+trace. If $\ell_B$ has a low, its high set is a strict predecessor
+by (ii) with the identity restriction. It must lose some point of
+$B_V$. This gives a low on the trace.
+
+(3) A strict thinning of $B$ fixing $B_V$ either fixes $B_Y$ or
+induces a strict thinning there fixing $B_V$. Conversely, a strict
+thinning on $Y$ fixing $B_V$ lifts by (i) and the lift is strict.
+A strict thinning fixing $B_Y$ already fixes $B_V$.
+
+Finally, trace and lifting compose, giving (i) along a chain of
+one-point inclusions. Part (1) at successive steps gives (ii).
+By (3), minimality along the whole chain means minimality at each
+step, where (iii) preserves the grade and the row. If the final
+trace has full grade, every step retains that grade. The first
+nonminimal step makes the restricted row constant, and it stays so.
+This proves (iii).
+\end{proof}
+
+\subsection{Lifting the thresholds of a block}
+Here is the reason for testing the successive thresholds separately
+from the cap. Once we have fitted the cap, all the remaining choices
+are instances of the very same lifting problem in (i).
+
+\begin{lemma}[Extending a block]\label{block}
+A lawful block $r$ on $B_V$ extends with prescribed permitted cap $e$
+on $B$ exactly when $e|_V=r\cut k$, where $k=g(B)$. We can arrange
+that the survivors are minimal over $V$. If $B$ is minimal over
+$V$, some permitted cap always works.
+\end{lemma}
+\begin{proof}
+The equality is necessary. Given it, write $R_t=(B_V)_r(t)$.
+Start with
+\[
+               W_k=\{x\in B:e(x)=k\}\preceq B.
+\]
+The comparison holds by (ii) at the identity or by equality,
+and $W_k$ has trace $R_k$. For $t>k$, lift $R_t\preceq R_{t-1}$
+inside $W_{t-1}$ by (i), taking a minimal such lift $W_t$.
+This works since $g(B_V)\le k$. A further thinning of $W_t$ with
+the same trace would still be below $W_{t-1}$, so $W_t$ is
+minimal over $V$. Stop as soon as $t>k$ exceeds every finite
+offset on the trace and repeat this last mask forever.
+
+Keep the lows of $e$. At each point of $W_k$ use the last index
+at which it occurs, or $\infty$ if it never leaves. The thresholds
+are the $W_t$, their traces give exactly $r$, and the final mask
+is minimal as required. Under minimality of $B$, (iii) identifies
+the grades and extends either permitted cap of the trace.
+\end{proof}
+
+\subsection{Labels and requests}
+At each countable ordinal $\xi$ we use the same finite systems.
+The labels record the history of departures before $\xi$.
+
+\begin{definition}[Charts]
+A \textbf{chart} $C$ at \textbf{stage} $\xi$ consists of a finite
+profile system and a label on each point. The label is $\Top$,
+read as \textbf{top}, or a stamp $(\beta,n)$ with $\beta<\xi$
+and $n\in\N_{>0}$. Order stamps lexicographically, with $\Top$
+last. Block $\beta$ starts on the points with labels at least
+$(\beta,1)$. Give those stamped $(\beta,n)$ offset $n$ and
+all others in the block offset $\infty$. Every block must be lawful.
+At stage zero all points are top.
+\end{definition}
+
+Write $T_C$ for the final top, the points labelled $\Top$, and put
+\[
+           H_C=g(T_C)\quad\text{and}\quad e_C=\ell_{T_C}.
+\]
+We call these the \textbf{top grade} and the \textbf{top row}.
+Only finitely many blocks contain departures. The survivors of one
+such block form the starting mask of the next, or $T_C$ after the last.
+Thus $T_C$ lies below every starting mask and every tested threshold.
+
+For $\eta\le\xi$, \textbf{projection} $\pi_\eta$ replaces stamps
+$(\beta,n)$ with $\beta\ge\eta$ by $\Top$. It keeps all earlier blocks.
+Restriction to a closed set is lawful by Lemma~\ref{restrict}
+and commutes with projection. A match of charts is a bijection
+preserving the geometry, the two tables and the labels.
+
+A \textbf{reading} at $\xi$ on a countably infinite set specifies a family of
+finite closed sets containing $\varnothing$ and the singletons, closed
+under intersections and providing every finite subset with a finite
+closed \textbf{cover}. Each such set carries a chart at $\xi$ designating
+exactly the globally closed subsets of its domain, with agreement under
+restriction. A \textbf{donor} $D/A$ is a chart extending a closed
+subchart $A$, its \textbf{root}. It \textbf{occurs} over a given copy of $A$ if that
+copy extends to an isomorphism from $D$ onto a closed chart.
+Call $D/A$ \textbf{minimal}, written $\mm(D/A)$, when $T_D$ is
+minimal over $A$.
+A \textbf{receiver} realizes every minimal one-point donor over
+every copy of its root, including the empty root. An occurrence
+must be on a closed set. Throughout we identify a root with its
+given copy when speaking of an extension over it.
+
+\begin{lemma}[Why these requests?]\label{rigid}
+In a receiver every finite minimal donor occurs. A donor is minimal
+exactly when every lawful next block fixing the root fixes the donor.
+For a minimal donor any lawful next block of the root extends with
+the resulting donor again minimal.
+\end{lemma}
+\begin{proof}
+Factor the root inclusion into one-point steps. If the whole is
+minimal, so is each step by Lemma~\ref{restrict}(3). Receive the steps
+in order, each time keeping the preceding copy fixed.
+
+The survivors of a block fixing the root thin $T_D$ with the same
+trace on $A$. Conversely, given any strict such thinning $S\preceq T_D$,
+give $T_D\setminus S$ offset $H_D$ and $S$ offset $\infty$. The
+cap is uniform and the only strict threshold step is to $S$.
+Finally apply Lemma~\ref{block} to a block on the root when
+$T_D$ is minimal over $A$. Minimality of the new survivors is exactly
+minimality of the extended donor.
+\end{proof}
+
+\subsection{The sentence}\label{sec:sentence}
+At zero all points are top. Put $[n]=\{1,\ldots,n\}$ and let
+$\mathcal C_n$ be the base charts on $[n]$. Our language has one
+$n$-ary predicate $R_t$ for each $t\in\mathcal C_n$, $n\ge1$.
+It says the tuple enumerates a closed set with that indexed chart.
+Only integer tables on finite sets are involved, so the language is
+countable. It names no later labels.
+
+Write $\delta_n(\bar x)$ for distinctness. The diagram $\Delta_t(\bar x)$
+requires $\delta_n(\bar x)$ and decides every instance
+$R_s(x_{f(1)},\ldots,x_{f(m)})$ for $s\in\mathcal C_m$ and $f:[m]\to[n]$.
+It asserts the instance exactly when $f$ is injective with closed image
+and pulls the chart back to $s$, and denies it otherwise.
+For example, on $1<2<3$, take all intervals
+as closed, inclusion for thinning and all rows constantly one.
+The diagram names the pairs $(1,2),(2,3)$ and denies every pair predicate
+on $(1,3)$. The endpoints form a mask, but their closure contains $2$.
+
+With universal tuples of the indicated lengths put
+\begin{align*}
+ \sigma_{\rm diag}&=\bigwedge_{n\ge1,\ t\in\mathcal C_n}
+   \forall\bar x\bigl(R_t(\bar x)\Rightarrow\Delta_t(\bar x)\bigr),\\
+ \sigma_{\rm cov}&=\bigwedge_{m\ge0}\forall\bar x
+ \left(\delta_m(\bar x)\Rightarrow
+ \bigvee_{n>m,\ t\in\mathcal C_n}
+ \exists x_{m+1}\cdots x_n\,R_t(x_1,\ldots,x_n)\right),\\
+ \sigma_{\rm ext}&=\bigwedge_{\substack{m\ge1,\ t\in\mathcal C_{m+1}\\
+ [m]\ \mathrm{closed},\ [m]\npreceq_t[m+1]}}
+ \forall\bar x\left(R_{t|_{[m]}}(\bar x)\Rightarrow
+                         \exists y\,R_t(\bar x,y)\right).
+\end{align*}
+Here $\delta_0$ is true. No singleton is minimal over the empty
+root at zero. All Boolean operations are countable and all variable
+lists finite.
+Set $\sigma=\sigma_{\rm diag}\land\sigma_{\rm cov}\land\sigma_{\rm ext}$.
+The test $[m]\npreceq_t[m+1]$ expresses minimality at zero, since
+in a one-point extension the only possible strict thinning fixing
+the root deletes precisely the new point.
+
+\begin{proposition}\label{coding}
+The models of $\sigma$ are exactly the stage-zero receivers.
+On closed finite sets, partial isomorphisms are precisely the base
+chart matches. In a computable coding of the charts, $\sigma$ is
+computable infinitary $\Pi_2$.
+\end{proposition}
+\begin{proof}
+Strict covers give an infinite domain. Declare the empty set and
+the point sets of true chart predicates closed. The diagram clauses
+imply that true predicates have distinct arguments. Put any two named
+sets in a common named cover by $\sigma_{\rm cov}$. Its diagram sees
+both predicates and hence both closed sets with their given charts.
+The intersection is closed there, and if nonempty is named with its
+induced chart. Taking different enumerations of the same set shows
+that its chart is well defined up to reindexing. The same argument
+gives precisely the globally closed subsets on every named set.
+This is a reading, and $\sigma_{\rm ext}$ gives reception. Conversely
+in a receiver each distinct tuple has a strictly larger cover by
+including one more point. The diagrams and requests hold by definition.
+A match preserves every literal on its domain. Conversely the predicate
+on a whole enumeration recovers its chart.
+
+Code a geometry, an order and the finite rows by finite lists.
+The laws are decidable, since in (ii) it suffices to test through
+one beyond the largest entry. Thus all conjunctions and disjunctions
+displayed here have effective index sets. Split the conclusion of
+each diagram implication into its individual literals. Each clause
+is then universal with a computable disjunction of finitary existential
+formulas inside, allowing zero existential variables. This is the
+claimed $\Pi_2$ form.
+\end{proof}
+
+On $\N$ the model space is $G_\delta$ in the product of truth values.
+For fixed tuples the diagram implications are closed, the cover
+and extension requirements open. The conditions naming single charts
+give a basis relative to the model space, since a cover of the
+points mentioned in any finite list of atomic facts decides that list.
+
+\section{Making a request compulsory}\label{sec:square}
+Fix a chart $C$ and a closed root $A\subseteq C$. Let $D=A\cup\{y\}$
+be a one-point donor at the same stage, with $y\notin C$. An
+\textbf{amalgam} is a chart on $C\cup\{y\}$ inducing both charts
+on closed subsets. We shall use ordinary amalgamation to build
+receivers, and a stronger version to see what must occur inside
+an existing receiver.
+
+\Needspace{12\baselineskip}
+\begin{proposition}[Adding one point to a cover]\label{glue}
+There is an amalgam $U$ with the union label and
+\begin{equation}\label{maximum}
+        g(B)=\max\{g(B_C),g(B_D)\}\qquad (B\subseteq U).
+\end{equation}
+We can require $\mm(U/C)$ in either of the following cases.
+\begin{enumerate}
+\item The donor $D/A$ is minimal.
+\item $C/A$ is nonminimal, $H_C\ge H_D$, and $e_C$ is uniform.
+\end{enumerate}
+\end{proposition}
+In the second case we say we \emph{protect} $C$. Observe that
+\eqref{maximum} applies to the top after \emph{any} projection.
+This will let us handle nonuniform rows by working one level higher.
+
+\subsection{The elementary square}
+Suppose $C=A\cup\{x\}$ and $D=A\cup\{y\}$ with $x,y$ distinct and fresh.
+Add only $U$ to the inherited closed sets. Mixed intersections are
+intersections of traces on $A$, hence closed. The maximal proper closed
+subsets of $U$ are $C,D$.
+
+Start with the product order $W\unlhd B$ comparing the two traces.
+On masks in one side this is the old order, since the opposite trace
+is taken on $A$. Keep their old rows as well. Fix a mixed mask $B$
+containing both $x,y$. Put $k=\max\{g(B_C),g(B_D)\}$ and write $i,h$
+for the two sides in either order.
+
+The sole strict thinning of $B$ that could keep $B_i$ is to $B_i$
+itself. Call $i$ \emph{forced} when this comparison is absent in
+the product. Equivalently $B_h$ is minimal over $A$, since the only
+extra point on side $h$ would have to go. Then
+$g(B_h)=g(B_A)\le g(B_i)=k$.
+
+\paragraph{A square with neither side forced.}
+We may delete either or both dashed comparisons without spoiling (i).
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.66cm]
+\node (b) at (0,2) {$B$};
+\node (c) at (-1.45,1) {$B_C$};
+\node (d) at (1.45,1) {$B_D$};
+\node (a) at (0,0) {$B_A$};
+\draw[signal,dashed,thick] (c)--(b) (d)--(b);
+\draw (a)--(c) (a)--(d);
+\draw[ink,very thick] (a)--(b);
+\node[right,align=left,font=\small] at (2.2,1)
+ {If $B_C$ is deleted as a predecessor of $B$,\\
+  $B$ still gives its trace on $C$,\\
+  and $B_A$ still gives its trace on $D$.};
+\end{tikzpicture}
+\end{center}
+
+\begin{lemma}[Keeping the diagonal]\label{diagonal}
+Starting with the product, at each mixed mask with neither side
+forced delete either, both or neither of the comparisons
+$B_C\unlhd B$, $B_D\unlhd B$. The result is a thinning order
+satisfying (i) to both sides.
+\end{lemma}
+\begin{proof}
+Every deleted comparison loses just one point. It therefore cannot
+be the composite of two strict comparisons. This proves transitivity.
+The empty mask stays least because a mixed mask contains at least
+two points. Projection still preserves comparisons.
+
+In the product a request $R\preceq B_C$ lifts by pairing $R$ with
+any predecessor of $B_D$ having trace $R_A$. Indeed $R_A\preceq B_A$
+by (i) on $C$, so (i) on $D$ applies and the two masks agree on $A$.
+This works for every $B$, mixed or otherwise. The same argument
+lifts from $D$. If a witness $B_C$ is deleted as a predecessor of $B$,
+we can use $B$ itself to keep its $C$-trace. To keep its $D$-trace,
+namely $B_A$, use $B_A$ itself. This works because neither side
+is forced, so both traces can thin to $B_A$. The comparison to $B_A$
+drops two points and survives. The other deletion is symmetric.
+\end{proof}
+
+\begin{lemma}[Which rows can be inherited?]\label{forcedrows}
+Call a positive row $e\le k$ on a mixed mask \emph{compatible} if it
+is lawful on both traces. There is a compatible row agreeing with
+the least row on every forced side. Every nonuniform compatible row
+already does so. For such a row, if either side is forced, the
+full-grade sides seeing a low are exactly the forced sides.
+\end{lemma}
+\begin{proof}
+On a full-grade side a compatible row is already capped, so it is
+permitted and attains $k$. If nonuniform, its high set at $k$ is a
+strict product predecessor, since $k$ is at least either side grade.
+It shrinks each forced side. Such a side has full grade, so this low
+forces the least row there.
+
+Suppose $i$ is forced and the opposite side $h$ also has full grade
+and sees a low. On $h$ we therefore have its least row. Since
+$B_h$ is minimal over $A$, Lemma~\ref{restrict}(2) carries the low
+and (iii) the full grade to $B_A$. The least row on $i$ thus sees
+a low on its own full-grade trace $B_A$. By \eqref{low}, $B_i$
+is minimal over $A$, making $h$ forced as well.
+
+For existence use the uniform row unless some forced side $i$ has
+nonuniform least row. In this case restrict $\ell_{B_i}$ to $B_A$.
+This is lawful by (ii). Extend it across $B_h$ by Lemma~\ref{block},
+which applies because $B_h$ is minimal over $A$. Cap the extension
+at $k$. This leaves the overlap unchanged and is lawful, since it
+preserves every test through $k$ and empties all higher thresholds.
+The union row is thus compatible and nonuniform. The first paragraph
+gives agreement even if both sides are forced.
+\end{proof}
+
+\begin{proof}[The elementary case of Proposition~\ref{glue}]
+Keep the union labels. At a mixed mask $B$ that starts a block with
+a low below $k$ use the actual cap at $k$. This is compatible, since
+capping preserves the side tests through $k$ and empties all higher
+thresholds. These starting masks are distinct since each loses
+a point. Elsewhere use Lemma~\ref{forcedrows}, preferring the
+uniform row. Every choice attains $k$ on a full-grade side.
+
+First finish the square without protection. Keep the product
+wherever a side is forced. Elsewhere delete just the steps
+retaining a full-grade side on which the row sees a low.
+Lemma~\ref{diagonal} gives (i). For (ii) the high set of the row
+is a product predecessor and loses a point on every side requiring
+a loss. Higher thresholds are empty.
+Minimality over a side now means precisely that it was forced or
+that a full-grade low was seen there. Both give full grade and
+the least row, by Lemma~\ref{forcedrows} and compatibility. All
+other full-grade traces see the constant row. This proves (iii).
+Unmixed masks inherit the old laws by tracing to $A$.
+
+Every deleted comparison starts at a block with an actual low,
+since without a forced side the default is uniform. The first
+step to the high set already loses the required points. No other
+block has a strict step from this mask, since earlier thresholds
+contain it and later blocks start strictly inside it. Thus the
+union label is lawful. At the final top no deletion was made.
+Thus before protection $\mm(U/C)\Longleftrightarrow\mm(D/A)$.
+Indeed a thinning fixing the $C$-trace is exactly a thinning of
+$T_D$ fixing $T_A$, with the $C$-trace put back.
+
+\smallskip
+\noindent\emph{Protection.}
+Suppose now that $C/A$ is nonminimal, $H_C\ge H_D$ and $e_C$
+is uniform. If $D/A$ is minimal we are done. Otherwise the top is
+mixed, neither side is forced and the chosen row is uniform.
+Delete the comparison retaining $C$. The diagonal still gives
+(i), the high set is the whole top, and no label step leaves
+the final top. The only change to (iii) is that $C$ must inherit
+its least row, which is already the uniform row of full grade.
+
+Notice that in this construction
+\begin{equation}\label{horizontal}
+                   \mm(U/D)\quad\Longleftrightarrow\quad\mm(C/A).
+\end{equation}
+Indeed, before protection this follows from the product order at
+the final top. A thinning fixing the $D$-trace is exactly a thinning
+of $T_C$ fixing $T_A$. Protection only removes the step dropping
+$y$, which changes the $D$-trace.
+\end{proof}
+
+\begin{example}\label{squareex}
+Give $a,x,y$ singleton grades $1,2,1$, respectively. On $(a,x)$ and
+$(a,y)$ use inclusion and rows $(1,2)$ and $(1,1)$. If only $a$
+departs at offset one, the union cap $(1,2,2)$ requires minimality over
+$\{a,x\}$. We delete just the step dropping $y$ alone. The actual step
+dropping $a$ survives.
+\end{example}
+
+\Needspace{12\baselineskip}
+\subsection{Passing one point along a chain}
+\begin{proof}[Proof of Proposition~\ref{glue}]
+Choose a chain of closed one-point steps
+$A=C_0\subsetneq C_1\subsetneq\cdots\subsetneq C_p=C$.
+Start with $U_0=D$. At step $i$ use the elementary square on
+$C_i$ and $U_{i-1}$ over $C_{i-1}$ to form $U_i=C_i\cup\{y\}$.
+\begin{center}
+\begin{tikzpicture}[x=1.5cm,y=1.1cm,>=stealth,font=\small]
+\fill[ink!10] (1,0) rectangle (2,1);
+\foreach \i/\low/\up in {0/A/D,1/{C_{r-1}}/{U_{r-1}},2/{C_r}/{U_r},3/{C_{r+1}}/{U_{r+1}},4/C/U}{
+  \node (b\i) at (\i,0) {$\low$};
+  \node (t\i) at (\i,1) {$\up$};}
+\foreach \i/\j in {0/1,3/4}{
+ \draw[->,dotted] (b\i)--(b\j);
+ \draw[->,dotted] (t\i)--(t\j);}
+\foreach \i/\j in {1/2,2/3}{
+ \draw[->] (b\i)--(b\j);
+ \draw[->] (t\i)--(t\j);}
+\foreach \i in {0,1} \draw[->] (b\i)--(t\i);
+\foreach \i in {2,3,4} \draw[->,very thick,ink] (b\i)--(t\i);
+\node[below=3pt,signal] at (1.5,-.16) {last nonminimal step};
+\node[right=4pt,ink,align=left] at (4.2,.5) {heavy arrows\\are minimal};
+\end{tikzpicture}
+\end{center}
+The maximum rule iterates because grades increase weakly along the
+bottom row. Once a vertical step is minimal, all later ones are
+minimal by the first case of the square. This handles $D/A$ minimal,
+even when the chain is empty.
+
+For protection use just one square. Let $r$ be the last index
+with $C_r/C_{r-1}$ nonminimal. Such a step exists by factorization.
+Since $C/C_r$ is minimal, $C_r$ has grade $H_C$ and uniform top row.
+Moreover $H_{U_{r-1}}=\max(H_{C_{r-1}},H_D)\le H_C$.
+Protect $C_r$ in that square. The vertical step there is minimal
+and remains so to the end. By \eqref{horizontal} the horizontal
+steps on top have exactly the minimality status of those below.
+Factorization therefore gives \eqref{horizontal} for the strip as well.
+\end{proof}
+
+\begin{corollary}[Finite requests]\label{finitefit}
+Proposition~\ref{glue} holds for any finite donor $D/A$, disjoint
+from $C$ off $A$. We can still require \eqref{horizontal}.
+\end{corollary}
+\begin{proof}
+Write $A=D_0\subsetneq\cdots\subsetneq D_q=D$ in one-point steps.
+Starting with $V_0=C$, add each $D_i/D_{i-1}$ to $V_{i-1}$ by a
+strip, obtaining $V_i=C\cup D_i$. Both the maximum rule and
+\eqref{horizontal} iterate.
+When $D/A$ is minimal, each step is minimal, hence so is $V_q/C$.
+
+For protection, maintain that $V_i/C$ is minimal and $V_i/D_i$
+is nonminimal. The latter follows at each step from \eqref{horizontal}.
+The former gives $V_i$ the grade and uniform top row of $C$ by
+Lemma~\ref{restrict}. Since $H_{D_{i+1}}\le H_D\le H_C$, we may
+protect $V_i$ at the next step and continue.
+\end{proof}
+
+\subsection{What a finite cover certifies}
+For a finite donor $D/A$ of top grade $j=H_D$ and a block $r$ on
+$T_A$, write
+\begin{equation}\label{cap}
+      \operatorname{Acc}(D,r)
+      \quad\Longleftrightarrow\quad
+      r\cut j\in\{e_D|_A,\ u_{T_D}|_A\}.
+\end{equation}
+The choice is between two whole rows. We cannot choose separately
+at the different points of the root.
+
+\begin{lemma}[The finite test]\label{fit}
+An amalgam minimal over $C$ exists if and only if
+\begin{equation}\label{test}
+    \mm(D/A)\quad\text{or}\quad
+    \bigl(\neg\mm(C/A),\quad j\le H_C,\quad
+                         \operatorname{Acc}(D,e_C|_A)\bigr),
+\end{equation}
+where the three conditions in parentheses are simultaneous.
+\end{lemma}
+\begin{proof}
+If $\mm(U/C)$, then $H_U=H_C$ and $e_U|_C=e_C$.
+Restriction to $D$ gives the grade and cap conditions.
+If also $\mm(C/A)$, factor minimality of $U/A$ through $D$.
+
+Conversely apply Corollary~\ref{finitefit} if $D/A$ is minimal or if
+the second alternative holds with uniform $e_C$. The remaining
+case explains the role of a low. Append $e_C$ itself as a new block
+on $C$. By \eqref{cap} and Lemma~\ref{block}, its restriction to
+$A$ extends to a block on $D$. Amalgamate one stage higher and
+project back. By \eqref{maximum} the projected top has grade
+$H_C$. The low on $C$ forces the cap of the appended block to be
+the least row on that top. Since the low is visible on the
+full-grade trace $C$, \eqref{low} gives minimality over $C$.
+\end{proof}
+
+\section{Passing between levels}\label{sec:projection}
+Write $K_\xi$ for the receivers at stage $\xi$. Call a closed root
+$A$ \textbf{determining} in a receiver $M$, written $\mm(M/A)$,
+if every finite closed cover of $A$ in $M$ is minimal over $A$.
+We can build a receiver in which this happens by keeping a
+particular root fixed throughout the construction.
+
+\begin{proposition}[Existence, projection and limits]\label{levels}
+Every $K_\xi$ is nonempty. In fact any chart at $\xi$ of positive
+top grade and uniform top row occurs as a determining root in some
+member of $K_\xi$. Projection carries $K_\xi$ into $K_\eta$
+for $\eta\le\xi$. At a nonzero countable limit $\delta$, a family
+$(M_\eta)_{\eta<\delta}$ on fixed points with $M_\eta\in K_\eta$
+and $\pi_\eta M_\zeta=M_\eta$ for $\eta<\zeta<\delta$ has a unique
+common lift in $K_\delta$.
+\end{proposition}
+\begin{proof}
+\emph{Existence.} There are countably many indexed charts at $\xi$,
+since only finitely many stamps from a countable set have to be
+added to the base data. Start with the proposed chart $A$, for
+instance a top singleton of grade one. Number the points in order
+of introduction. List all minimal one-point requests over finite
+sets of numbers, repeating each infinitely often.
+
+Keep the current chart $C$ minimal over $A$. It therefore has
+the same positive top grade and uniform top row. If the scheduled
+root is present with the indicated chart, use the first case of
+Proposition~\ref{glue} to add the requested point. Otherwise add
+a fresh top singleton of grade one over $\varnothing$, protecting
+$C$ by the second case. This is allowed since a nonempty top can
+thin to $\varnothing$. Either way the next chart is minimal over
+$C$ and hence over $A$.
+
+At the union take the closed sets inherited from the finite charts.
+Any two are in some later chart, so intersections and restrictions
+are correct. Each finite set has a cover. The domain is infinite and
+every minimal one-point request is eventually answered. Any finite
+closed cover of $A$ occurs in some chart of the chain, so is minimal
+over $A$ by factorization.
+
+\emph{Projection.} Fix a root upstairs and a minimal donor over
+its projection at $\eta$. Restore the finitely many occupied root
+blocks from $[\eta,\xi)$ in order. At each one, Lemma~\ref{rigid}
+extends the prescribed block while retaining minimality.
+Use constant $\infty$ in the other blocks. Receive the resulting
+minimal donor over the original root and project its copy.
+
+\emph{Limits.} The geometry and
+the tables are fixed. A point can leave only once. The finitely
+many labels on each closed chart therefore stabilize before $\delta$.
+The eventual charts are lawful and agree under restriction.
+These choices are forced since a stamp $(\beta,n)$ would already
+be visible at $\beta+1<\delta$.
+
+Given a minimal donor over a limit root, choose $\eta<\delta$
+past every stamp of the donor, taking zero if there is none.
+Its projection has the same top and is minimal. Receive a copy
+at $\eta$. The root of this copy will never change again.
+The remaining blocks on the copy can only thin its top with the
+root trace fixed, so by minimality that very copy survives at
+the limit.
+\end{proof}
+
+\subsection{What is visible one level below?}
+Projection has a stronger property at a successor. The test
+\eqref{cap} now applies with the last block on the root in place
+of the row on a larger cover.
+
+\begin{lemma}[The list below a successor]\label{cutlemma}
+Let $N\in K_{\eta+1}$ and fix a closed root $A$ in $\pi_\eta N$.
+Write $r$ for the offsets in block $\eta$ on $T_A$, including $\infty$
+at points still top in $N$. For every finite stage-$\eta$ donor $D/A$,
+\[
+      D\text{ occurs over } A \text{ in }\pi_\eta N
+             \quad\Longleftrightarrow\quad \operatorname{Acc}(D,r).
+\]
+\end{lemma}
+\begin{proof}
+On an actual copy, block $\eta$ begins on $T_D$ and its cap is
+permitted. Conversely the test supplies a permitted cap extending
+the capped root block. Apply Lemma~\ref{block} to obtain a block on
+$T_D$ with minimal survivors. This makes the enlarged donor minimal
+over the actual root in $N$. Receive it and project.
+\end{proof}
+
+\begin{corollary}[One move down]\label{density}
+A match of closed roots in two receivers at $\eta+1$ extends after
+projection to $\eta$ over any finite closed cover of either root.
+\end{corollary}
+\begin{proof}
+The match identifies the last offsets on the two roots. Hence
+Lemma~\ref{cutlemma} gives identical extension lists below.
+The specified cover is on one list and therefore on the other.
+\end{proof}
+
+\section{The last stage}\label{sec:stop}
+A base model \textbf{reaches} $\xi$ if it is the projection of
+a receiver at $\xi$, called a \textbf{lift} on the same points.
+A \textbf{successor} of a receiver $M$ at $\xi$ is a receiver at
+$\xi+1$ projecting to $M$. Without one, $M$ is \textbf{terminal}.
+We now work entirely inside $M$, with no assumption that it
+has a successor.
+
+\subsection{Reading the list on one cover}
+Let $T$ consist of the remaining top points of $M$.
+For finite closed charts $C$ of $M$ put
+\begin{equation}\label{sup}
+   K=\sup_C H_C,\qquad b(x)=\sup_{C\ni x}e_C(x)\quad(x\in T).
+\end{equation}
+Here $K$ is the \textbf{grade bound}, with empty supremum zero
+and unbounded supremum $\infty$. For every closed $P\subseteq A$,
+\begin{equation}\label{onebit}
+        \mm(M/P)\quad\Longleftrightarrow\quad
+                  \mm(M/A)\ \land\ \mm(A/P).
+\end{equation}
+To see this, factor minimality through $A$ on covers containing
+$A$. These suffice, since any cover of $P$ can be enlarged to
+contain $A$, and minimality over $P$ passes back to the original
+cover by Lemma~\ref{restrict}.
+
+The top of the whole model behaves like one more mask. Its grade
+is $K=\sup_{x\in T} b(x)$, and its least row is $b$.
+The precise assertion we need is the following.
+
+\begin{lemma}[Finite observations]\label{least}
+$b$ is the least block lawful on every finite chart. Given a root
+$A$ and $m\in\N$, there is a cover $B$ of $A$ such that for
+\emph{every} cover $C$ of $B$,
+\begin{align}
+ H_C\cut m&=K\cut m,\qquad
+ e_C|_A\cut m=b|_{T_A}\cut m, \label{finitecut}\\
+ \mm(C/A)&\quad\Longleftrightarrow\quad \mm(M/A). \label{finitefixed}
+\end{align}
+\end{lemma}
+\begin{proof}
+Grades and least entries increase under enlargement by
+Lemma~\ref{restrict}. Each capped supremum in \eqref{finitecut}
+is attained, since the capped values are integers in $[0,m]$.
+Choose one witness for the grade and one for each point of $T_A$.
+If $A$ fails to determine, include also one cover nonminimal over
+$A$. Take a common cover $B$ of $A$ and all these witnesses.
+The numerical equalities persist under enlargement, and a failure
+of minimality persists by factorization.
+
+On $A$, one cutoff above $H_A$ and every finite value of $b$ on
+$T_A$ suffices. Through that cutoff the tests hold by restriction
+of $e_C$. Beyond it all thresholds of $b$ coincide. Thus $b$ is
+lawful. Every lawful block dominates every $e_C$ on $T_C$, hence
+dominates $b$.
+\end{proof}
+
+\begin{theorem}[One cover for the whole bounded list]\label{window}
+Fix a root $A$ and $m\in\N$. Choose $B$ as in Lemma~\ref{least}.
+For every cover $C$ of $B$, every closed $P\subseteq A$ and
+every finite donor $D/P$ of top grade $j\le m$, the following
+are equivalent.
+\begin{enumerate}
+\item $D$ occurs over $P$ in $M$.
+\item The finite test \eqref{test} holds on $C$ with root $P$.
+\item There is a copy $D'$ over $P$ in $M$ such that $D'\cap C=P$
+and $C\cup D'$ is a closed chart minimal over $C$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The key point is that $B$ was chosen before $P$ as well as
+before $D$. The numerical observations \eqref{finitecut} restrict
+to $P$, and \eqref{finitefixed} holds for $P$ by factoring through
+$A$ in both $C$ and $M$ using \eqref{onebit}.
+
+For (1) to (2) suppose the donor is nonminimal. Its occurrence
+witnesses that $P$ fails to determine and that $j\le K$. Restrict $b$ to
+this copy. Its lawful cap at $j$ gives $\operatorname{Acc}(D,b|_{T_P})$.
+All three facts transfer to $C$ by \eqref{finitecut} and
+\eqref{finitefixed}, since capping at $m$ preserves every test at $j$.
+For (2) to (3) use Lemma~\ref{fit} and receive the resulting
+minimal finite extension over $C$ by Lemma~\ref{rigid}. The last implication is
+immediate.
+\end{proof}
+
+Thus, given the chart on $A$, the entire collection of lists
+through grade $m$ over all its closed subsets is specified by
+\[
+ \color{ink}
+       \underbrace{K\cut m}_{\text{one integer}},\qquad
+       \underbrace{b|_{T_A}\cut m}_{\text{one integer per top point}},
+       \qquad \underbrace{\mm(M/A)}_{\text{one bit}}.
+\]
+As the receiver varies, at most $2(m+1)^{|T_A|+1}$ such collections
+are possible. This bounds the number of different lists, even though
+a single list can contain infinitely many diagrams. To find a cover
+on which all these answers are correct, we used at most $|T_A|+2$
+witness charts besides $A$. The proof does not give a test for
+recognizing when a search for witnesses has finished.
+
+\begin{corollary}\label{occurs}
+A nonminimal finite donor $D/A$ of grade $j$ occurs exactly when
+\begin{equation}\label{list}
+        \neg\mm(M/A),\qquad j\le K,\qquad
+                        \operatorname{Acc}(D,b|_{T_A}).
+\end{equation}
+Every finite donor that occurs can be realized with all its new
+points outside any prescribed finite set.
+\end{corollary}
+\begin{proof}
+Take $P=A$ and $m=j$ in Theorem~\ref{window}. For the last
+assertion enlarge $B$ to cover the prescribed set.
+\end{proof}
+
+\Needspace{28\baselineskip}
+\subsection{How many questions do we need?}
+The cover in Theorem~\ref{window} depends on the receiver. We can
+also recover the bounded lists by questions specified in advance,
+given just the chart on $A$ and the cutoff.
+
+For a root $P$ and positive $n\ge H_P$, join $P$ over
+$\varnothing$ to a top singleton of grade $n$, protecting the
+\emph{singleton}. Call the resulting one-point donor $Q_n(P)/P$.
+The singleton is nonminimal over $\varnothing$, so protection is
+allowed by Corollary~\ref{finitefit}. The proof there keeps the
+union nonminimal over $P$ by \eqref{horizontal}. Minimality over
+the singleton makes the top row uniform of grade $n$.
+Hence \eqref{list} gives
+\begin{equation}\label{question}
+  Q_n(P)\text{ occurs over }P
+  \quad\Longleftrightarrow\quad
+  n\le K,\quad b|_{T_P}\ge n,\quad\neg\mm(M/P).
+\end{equation}
+When $n>H_P$ the last condition follows from the first. Indeed
+all covers of a determining root have its grade, and every chart
+is contained in such a cover.
+
+\begin{proposition}[A finite list of questions]\label{questions}
+For a fixed chart $A$ and cutoff $m$, the following questions
+determine which finite donors of grade at most $m$ occur over
+each closed $P\subseteq A$.
+\begin{center}\normalfont
+\begin{tabular}{@{}lll@{}}
+\toprule
+Question & When to ask & What it tests\\
+\midrule
+$Q_n(\varnothing)$ & $H_A<n\le m$ & $K\ge n$\\
+$Q_n(\{x\})$, $x\in T_A$ & $e_A(x)<n\le m$ & $b(x)\ge n$\\
+$Q_{H_A}(A)$ & $0<H_A\le m$ and $e_A$ uniform & $\neg\mm(M/A)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{proposition}
+\begin{proof}
+We already know $K\ge H_A$ and $K\ge b(x)\ge e_A(x)\ge d(x)$.
+Thus \eqref{question} gives the indicated tests. The first two
+lines recover $K\cut m$ and $b|_{T_A}\cut m$. The last, when
+available, gives determination for every subroot by \eqref{onebit}.
+
+Why can we omit the last question in all other cases?
+Suppose a nonminimal $D/P$ passes the two numerical tests but
+$P$ determines. Then
+\[
+                0<H_D=H_P=H_A=K\le m .
+\]
+Indeed nonminimality gives a nonempty top, and
+$H_P\le H_D\le K=H_P$. On $T_P$ the row of $D$ is uniform by
+(iii), whereas $b|_{T_P}=e_P$ since $P$ determines. The cap test
+therefore forces $e_P$ to be uniform. Since $A/P$ is minimal,
+$e_A$ is uniform as well. This is exactly the last line.
+\end{proof}
+
+\Needspace{10\baselineskip}
+\begin{corollary}[When the extra bit is necessary]\label{sharp}
+If $e_A$ is uniform and $0<H_A\le m$, there are two receivers containing
+$A$ with the same $K$ and the same $b|_{T_A}$, even without capping.
+One answers the last question positively and the other negatively.
+\end{corollary}
+\begin{proof}
+Start the construction in Proposition~\ref{levels} twice, once
+at $A$ and once at
+$Q_{H_A}(A)$. Both have uniform top row of grade $H_A$.
+In both receivers $K=H_A$ and $b|_{T_A}\equiv H_A$. But $A$
+determines in the first receiver and fails to determine in the
+second, witnessed by the starting chart itself.
+\end{proof}
+
+\begin{example}[Two copies of one root]\label{copies}
+Take a receiver at stage one. It contains singleton charts of grade
+one stamped $(0,1)$ and $(0,2)$ by reception over $\varnothing$.
+At stage zero these points have identical singleton charts.
+Yet the second admits $Q_2$ and the first does not. Indeed the
+pair has constant row two, so Lemma~\ref{cutlemma} tests whether
+the offset reaches two. The different extension lists at zero
+already record the difference that becomes explicit at stage one.
+\end{example}
+\subsection{A single departure determines the successor}
+At unbounded grade the least block $b$ is particularly rigid.
+If any point can leave, a cover of sufficiently high grade will
+see a low. This forces the whole capped row on that cover, including
+the entries for points we did not ask about.
+
+\begin{theorem}[The successor rule]\label{continue}
+$M$ has a successor if and only if $K=\infty$ and $b(x)<\infty$
+for some $x\in T$. The successor is unique on the given points
+and its new block is $b$.
+\end{theorem}
+\begin{proof}
+Suppose first that a successor is given and let $q$ be its new
+block. For every $d>0$ the grade-$d$ singleton departing at $d$
+in that block is a minimal donor over $\varnothing$. Its projection
+is top. Hence $K=\infty$ and some $q(x)$ is finite.
+
+In fact \emph{any} lawful $q$ with $q(x)<\infty$ at unbounded
+grade equals $b$. On a cover $C$ of $x$ of grade $H_C>q(x)$,
+the low forces $q|_{T_C}\cut H_C=e_C$. For each old top $y$ the
+covers also containing $y$ are cofinal and have unbounded grades.
+Taking suprema of their entries at $y$ proves $q(y)=b(y)$, including
+the case of infinite offset. This proves necessity and uniqueness.
+
+
+Conversely assume $K=\infty$ and $b(x)=n<\infty$. Append $b$,
+which is lawful by Lemma~\ref{least}. We must check reception.
+Take a minimal donor $F/E$ over an actual root in this
+new reading. Write $D/A$ for its projection and $s$ for its last
+block on $T_D$.
+
+Choose a cover $C$ of $A,x$ downstairs of grade $H$ strictly
+above $n$, $H_D$ and every finite value of $s$. This is possible
+by adjoining a chart of sufficiently high grade. On $C$ use
+its actual new block, namely $b|_{T_C}$. Amalgamate this upper
+chart with $F$ over $E$ and project back to a chart $U$.
+By \eqref{maximum} its top has grade $H$. As in Lemma~\ref{fit},
+the low at $x$ forces the union cap to be $e_U$ and gives
+$\mm(U/C)$. Thus $M$ contains a copy of $U$ fixing $C$.
+
+Here is why the copy is still correct upstairs. It contains the
+\emph{same} $x$ with offset $n$. Thus its actual block also has
+cap $e_U$ at $H$. On the copy of $D$ we have
+\[
+                           b\cut H=s\cut H.
+\]
+This identifies all the finite values of $s$ exactly. For prescribed
+survivors we have only a lower bound. But the actual threshold
+at $H$ is exactly the prescribed survivor set $T_F$. Since
+$H\ge H_D$, the actual survivors thin $T_F$. They have the same
+trace on $E$, so minimality forces equality. This realizes $F/E$.
+\end{proof}
+
+\Needspace{22\baselineskip}
+\subsection{Counting the ways to stop}
+\begin{proposition}[Counting descriptions]\label{terminalbound}
+At each countable stage there are at most countably many
+isomorphism types of countable terminal receivers.
+\end{proposition}
+\begin{proof}
+A determining root suffices as a description. Every cover of it
+also determines by factorization. Thus from matching determining
+roots we can extend alternately on either side to cover the next
+point, using only minimal requests.
+
+Suppose there is no determining root. We claim $b$ is constantly
+$K$. For $K=\infty$ this follows from Theorem~\ref{continue}.
+For finite $K$ put any top point in a chart $B$ attaining $K$
+by taking a common cover. Some cover $C$ of $B$ is nonminimal
+over $B$. Both grades equal $K$, so (iii) gives $e_C|_B\equiv K$.
+This proves the claim, including the vacuous case of an empty top.
+
+Now every finite donor within the bound occurs. For a minimal
+donor this is reception, and for the others the uniform cap passes
+\eqref{list}. Thus two such receivers with
+the same bound admit back-and-forth from the empty match.
+There are only countably many bounds and, at a countable stage,
+only countably many indexed finite charts.
+\end{proof}
+
+\begin{corollary}[Counting by height]\label{heights}
+Every base model has a last reached stage $\rho<\omega_1$, its
+\textbf{height}. At each height there are at most countably many types.
+\end{corollary}
+\begin{proof}
+By projection the stages reached form an initial segment.
+Induction gives uniqueness of the lifts by Theorem~\ref{continue}
+at successors and Proposition~\ref{levels} at limits. They therefore
+form a coherent tower. Every reached successor uses a fresh point,
+so a countable domain cannot reach all countable stages. By
+Proposition~\ref{levels} the first missed stage cannot be a limit.
+It is thus $\rho+1$, and the lift at $\rho$ is terminal.
+
+An isomorphism transports the whole tower, so height is invariant.
+Projecting isomorphic terminal lifts gives isomorphic base models.
+Proposition~\ref{terminalbound} now gives the count.
+\end{proof}
+
+\Needspace{16\baselineskip}
+\subsection{The Knight argument}
+Say that a finite partial isomorphism gives agreement through
+depth $\alpha$ if, for every $\beta<\alpha$, it can be extended
+over any finite tuple on either side to give agreement through
+depth $\beta$. At zero this asks only for atomic agreement.
+
+\begin{lemma}[Concentration at each depth]\label{concentration}
+A match at $\alpha$ gives agreement through back-and-forth
+depth $\alpha$, allowing a finite tuple in a move. In particular
+at each countable depth a single class contains all but countably
+many countable isomorphism types. Thus no infinitary sentence
+splits the models into two uncountable sets of types.
+\end{lemma}
+\begin{proof}
+At zero we have atomic agreement by Proposition~\ref{coding}.
+To play to any $\beta<\alpha$, project to $\beta+1$, cover the
+root and the requested tuple, and apply Corollary~\ref{density}.
+The new match at $\beta$ suffices by induction.
+Use the empty match for all models reaching $\alpha$.
+By Proposition~\ref{terminalbound} and Corollary~\ref{heights}
+only countably many types have stopped earlier. Agreement to
+the quantifier depth of a sentence decides its truth by induction
+on formulas, and that depth is countable.
+\end{proof}
+
+\Needspace{31\baselineskip}
+\begin{proof}[Proof of Theorem~\ref{main}]
+In fact every countable ordinal $\xi$ occurs as a height. Start
+Proposition~\ref{levels} at a top singleton of grade one at $\xi$.
+The resulting receiver has bound one since the singleton determines.
+It is terminal by Theorem~\ref{continue}. Its projection to zero
+has height exactly $\xi$ by uniqueness of lifts. With
+Corollary~\ref{heights} this gives exactly $\aleph_1$ types.
+
+A nonempty perfect family of pairwise nonisomorphic models would
+contain two disjoint compact Cantor sets $P,Q$. This works also for
+relative perfectness, since the family is then a $G_\delta$ in the
+ambient product by Section~\ref{sec:sentence}. Recursively choose two
+disjoint smaller clopen cylinders meeting the family inside each
+previous one, imposing the next open requirement with diameters
+tending to zero. The branch limits give a Cantor set. Split it at
+the first choice.
+
+Each of $P,Q$ contains uncountably many types. We finish by
+turning agreement at arbitrarily high depths into an isomorphism.
+For each countable $\alpha$ let
+\[
+ J_\alpha=\{f:\text{$f$ is a finite map giving agreement through
+ depth $\alpha$ for some $(M,N)\in P\times Q$}\}.
+\]
+The models may vary with $f$ and $\alpha$. Only the finite map
+is recorded. By Lemma~\ref{concentration} the empty map belongs
+to every $J_\alpha$, since the single class there meets both
+families. These sets decrease with $\alpha$.
+
+There are only countably many finite partial maps of $\N$. Taking the
+supremum of the first omission stages of the maps ever lost gives
+a countable $\gamma$ with
+\[
+                  \color{ink}J_\gamma=J_{\gamma+1}.
+\]
+Thus any $f\in J_\gamma$ extends in $J_\gamma$ over a prescribed
+point on either side. Simply take a pair witnessing membership
+at $\gamma+1$ and play down to $\gamma$.
+
+Alternating gives a bijection of $\N$ with increasing finite
+restrictions $f_i\in J_\gamma$ exhausting it. It remains to find
+one pair of structures for which all these maps work. For each $i$,
+the pairs in $P\times Q$ on which $f_i$ is a partial isomorphism
+form a nonempty closed set. Indeed, every atomic agreement is a
+clopen coordinate condition, and we intersect all of them. These
+closed sets are nested. Compactness supplies a pair in their
+intersection, and our bijection is an isomorphism for that pair.
+This contradicts the choice of $P,Q$.
+\end{proof}
+
+\begin{thebibliography}{AFK26}
+\bibitem[AFK26]{AFK} N. L. Ackerman, C. E. Freer, and R. W. Knight,
+\emph{A counterexample to Vaught's Conjecture for $L_{\omega_1,\omega}$},
+\href{https://arxiv.org/abs/2610.15217v1}{arXiv:2610.15217v1},
+\href{https://hexagonmath.org/2610.00188v1}{Hexagon:2610.00188v1} (2026).
+\end{thebibliography}
+\end{document}
