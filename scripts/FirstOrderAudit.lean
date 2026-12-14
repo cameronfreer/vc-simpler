@@ -1527,7 +1527,27 @@ run_cmd do
     ``EffectivePrenex.fragment_iff,
     ``EffectivePrenex.computable_fragment,
     ``Auxiliary.graphTheory_decidable_fragment,
-    ``VCSimpler.FO.decidableFirstOrderCounterexample]
+    ``VCSimpler.FO.decidableFirstOrderCounterexample,
+    ``TriangleGraph.Laws.finite_completion,
+    ``Auxiliary.FiniteGraphAge.Chart.realize,
+    ``Auxiliary.FiniteGraphAge.Chart.reads_iff,
+    ``Auxiliary.FiniteGraphAge.Chart.realize_indices,
+    ``Auxiliary.FiniteGraphAge.extract,
+    ``Auxiliary.FiniteGraphAge.embed,
+    ``Auxiliary.FiniteGraphAge.Described.inAge,
+    ``Auxiliary.FiniteGraphAge.certified_of_embedding,
+    ``Auxiliary.FiniteGraphAge.described_of_inAge,
+    ``Auxiliary.FiniteGraphAge.inAge_iff_described,
+    ``TriangleGraph.NatModel.Stabilization.decreasing,
+    ``TriangleGraph.NatModel.Stabilization.forth,
+    ``TriangleGraph.NatModel.Stabilization.back,
+    ``TriangleGraph.NatModel.Stabilization.stable,
+    ``TriangleGraph.NatModel.Stabilization.compact_overlap,
+    ``TriangleGraph.NatModel.Stabilization.split,
+    ``TriangleGraph.NatModel.Stabilization.countable_slice,
+    ``TriangleGraph.NatModel.Stabilization.compact_countable,
+    ``TriangleGraph.NatModel.Stabilization.perfect_pair,
+    ``Auxiliary.graphTheory_perfect_pair_stabilization]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
