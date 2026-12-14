@@ -94,7 +94,31 @@ run_cmd do
     ``Diamond.Generic.attach, ``Diamond.exists_generic, ``Diamond.map_tests, ``Diamond.iso_iff,
     ``Signed.Block.part_retain, ``Signed.Block.retain_change, ``Signed.Block.retain_trace,
     ``Signed.Block.retain_lawful, ``Signed.Block.retain_legal,
-    ``Diamond.test_existential, ``Diamond.realize_test, ``Diamond.realize_literal]
+    ``Diamond.test_existential, ``Diamond.realize_test, ``Diamond.realize_literal,
+    ``TriangleGraph.tip_iff, ``TriangleGraph.tip_owner,
+    ``TriangleGraph.fibre_matching, ``TriangleGraph.same_owner_blank,
+    ``TriangleGraph.tips_triangle_free, ``TriangleGraph.cross_matching,
+    ``TriangleGraph.henson_extension, ``TriangleGraph.henson_iff_infinite,
+    ``TriangleGraph.exists_path_le_three, ``TriangleGraph.diameter_three,
+    ``TrianglePattern.rigid, ``TrianglePattern.noncontainment,
+    ``TrianglePattern.surjective, ``TriangleGraph.double_position,
+    ``TriangleGraph.no_new_test, ``TriangleGraph.close_tips,
+    ``TriangleGraph.T3.sparse, ``TriangleGraph.test_existential,
+    ``TriangleGraph.realize_test,
+    ``UnsignedCode.countable_language, ``UnsignedCode.finite_truncation,
+    ``UnsignedCode.diagonal, ``UnsignedCode.determined,
+    ``UnsignedCode.edge_iff, ``UnsignedCode.distinct_vertices,
+    ``UnsignedCode.determined_of_tupleR, ``UnsignedCode.Displays.unique,
+    ``Unsigned.Change.trans, ``Unsigned.Change.restrict,
+    ``Unsigned.Change.rigid, ``Unsigned.Change.restore,
+    ``Unsigned.Lifts.proper, ``Unsigned.Lifts.forget,
+    ``Unsigned.Legal.cap_of_low, ``Unsigned.Legal.restrict,
+    ``Unsigned.Legal.truncate, ``Unsigned.Legal.lift,
+    ``Unsigned.Legal.lift_of_grade_eq, ``Unsigned.ScheduleLift.survivors,
+    ``Unsigned.joint_card, ``Unsigned.Square.tie,
+    ``Unsigned.Square.change_iff, ``Unsigned.Square.lift_left,
+    ``Unsigned.Round.legal_b, ``Unsigned.Round.unique,
+    ``Unsigned.Round.bit]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
