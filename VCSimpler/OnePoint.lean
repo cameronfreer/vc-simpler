@@ -23,24 +23,28 @@ theorem Occurs.pull (law : Lawful ξ l) {n m} {A : Chart (Fin n) ξ} {D : Chart 
     Occurs l A (ys ∘ f) :=
   ⟨((diagram_of_names law o.1).2 _ _ f).mpr h.fits,fun i => (o.2 _).trans (h.label i).symm⟩
 
-theorem OnePoint.extend (p : OnePoint ξ l need K) (law : Lawful ξ l)
+/-- Any pointwise restriction on the fresh choices propagates along a factorization. -/
+theorem extend_inside (law : Lawful ξ l) (P : M → Prop)
+    (p : ∀ n (A : Chart (Fin n) ξ) (D : Chart (Fin (n+1)) ξ), A.Embeds D (Fin.castAddEmb 1) →
+      (need → D.Fixed (Fin.castAddEmb 1)) → ↑D.topGrade ≤ K →
+      ∀ xs, Occurs l A xs → ∃ ys : Fin 1 → M, Occurs l D (Fin.append xs ys) ∧ ∀ i, P (ys i))
     {n m} {A : Chart (Fin n) ξ} {D : Chart (Fin m) ξ} {f : Fin n ↪ Fin m}
     (h : A.Embeds D f) (min : need → D.Fixed f) (bound : ↑D.topGrade ≤ K)
-    {xs : Fin n → M} (occ : Occurs l A xs) :
-    ∃ zs, Occurs l D zs ∧ zs ∘ f = xs := by
+    {xs : Fin n → M} (occ : Occurs l A xs) (good : ∀ i, P (xs i)) :
+    ∃ zs, Occurs l D zs ∧ zs ∘ f = xs ∧ ∀ i, P (zs i) := by
   induction m using Nat.strong_induction_on with
   | ind m ih =>
   have le : n ≤ m := by simpa using Fintype.card_le_of_injective _ f.injective
   rcases le.eq_or_lt with rfl | lt
   · exact ⟨_,occ.pull law (Embeds.inverse (onto f) h),funext fun i =>
-      congrArg xs ((onto f).symm_apply_apply i)⟩
+      congrArg xs ((onto f).symm_apply_apply i),fun i => good _⟩
   cases m with
   | zero => omega
   | succ m =>
   obtain ⟨B,b,t,rfl,hb,ht⟩ := h.factor lt
   have mb := fun hn => ht.fixed_comp.mp (min hn)
   have leB : B.topGrade ≤ D.topGrade := by simpa only [atGrade_self] using ht.atGrade_le ξ
-  obtain ⟨ys,oy,hy⟩ := ih m (Nat.lt_succ_self m) hb (fun hn => (mb hn).2)
+  obtain ⟨ys,oy,hy,py⟩ := ih m (Nat.lt_succ_self m) hb (fun hn => (mb hn).2)
     ((ENat.natCast_le_natCast.mpr leB).trans bound)
   obtain ⟨k,e,eq⟩ := enumerate_node t
   have size : k = 1 := by
@@ -57,12 +61,25 @@ theorem OnePoint.extend (p : OnePoint ξ l need K) (law : Lawful ξ l)
     (he.fixed_comp.mp (show D.Fixed ((Fin.castAddEmb 1).trans e.toEmbedding) from
       (show (Fin.castAddEmb 1).trans e.toEmbedding = t from Function.Embedding.ext eq).symm ▸ (mb hn).1)).2
   have he' : E.topGrade ≤ D.topGrade := by simpa only [atGrade_self] using he.atGrade_le ξ
-  obtain ⟨zs,oz⟩ := p _ B E step me ((ENat.natCast_le_natCast.mpr he').trans bound) _ oy
-  refine ⟨_,oz.pull law hi,?_⟩
+  obtain ⟨zs,oz,pz⟩ := p _ B E step me ((ENat.natCast_le_natCast.mpr he').trans bound) _ oy
+  have ok : ∀ i, P (Fin.append ys zs i) := by
+    intro i
+    induction i using Fin.addCases <;> simp [py,pz]
+  refine ⟨_,oz.pull law hi,?_,fun i => ok _⟩
   funext i
   change Fin.append ys zs (e.symm (t (b i))) = _
   rw [← eq,e.symm_apply_apply,Fin.append_left]
   exact congrFun hy i
+
+theorem OnePoint.extend (p : OnePoint ξ l need K) (law : Lawful ξ l)
+    {n m} {A : Chart (Fin n) ξ} {D : Chart (Fin m) ξ} {f : Fin n ↪ Fin m}
+    (h : A.Embeds D f) (min : need → D.Fixed f) (bound : ↑D.topGrade ≤ K)
+    {xs : Fin n → M} (occ : Occurs l A xs) :
+    ∃ zs, Occurs l D zs ∧ zs ∘ f = xs := by
+  obtain ⟨zs,hz,eq,_⟩ := extend_inside (need := need) (K := K) law (fun _ => True)
+    (fun n B E e m b ys oy => (p n B E e m b ys oy).imp fun _ o => ⟨o,fun _ => trivial⟩)
+    h min bound occ (fun _ => trivial)
+  exact ⟨zs,hz,eq⟩
 
 theorem OnePoint.finite (p : OnePoint ξ l need K) (law : Lawful ξ l)
     {n k} {A : Chart (Fin n) ξ} {D : Chart (Fin (n+k)) ξ}
@@ -70,10 +87,8 @@ theorem OnePoint.finite (p : OnePoint ξ l need K) (law : Lawful ξ l)
     (bound : ↑D.topGrade ≤ K) {xs} (occ : Occurs l A xs) :
     ∃ ys : Fin k → M, Occurs l D (Fin.append xs ys) := by
   obtain ⟨zs,o,rfl⟩ := p.extend law h min bound occ
-  refine ⟨zs ∘ Fin.natAdd n,?_⟩
-  convert o using 1
-  funext i
-  induction i using Fin.addCases <;> simp
+  exact ⟨zs ∘ Fin.natAdd n,
+    (congrArg (Occurs l D) (Fin.append_castAdd_natAdd (m := n) (n := k) (f := zs))).mpr o⟩
 
 def Lawful.namedChart {l : M → Stamp} (law : Lawful ξ l) {n} (a : BaseChart n) (xs : Fin n → M)
     (named : Names a xs) : Chart (Fin n) ξ where

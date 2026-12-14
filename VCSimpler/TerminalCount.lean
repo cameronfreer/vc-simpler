@@ -14,13 +14,11 @@ theorem hasKey_iso {M N : Type*} [chartLanguage.Structure M] [chartLanguage.Stru
     [Countable M] [Countable N] {ξ : Ordinal.{0}} {l : M → Stamp} {k : N → Stamp}
     (u : Receiver ξ l) (v : Receiver ξ k) {s : Key ξ} (hs : HasKey l s) (ht : HasKey k s) :
     Nonempty (M ≃[chartLanguage] N) := by
-  cases s with
-  | inl seed =>
-    rcases seed with ⟨n,C⟩
-    obtain ⟨xs,src,hm⟩ := hs
+  rcases s with ⟨n,C⟩ | K
+  · obtain ⟨xs,src,hm⟩ := hs
     obtain ⟨ys,dst,hn⟩ := ht
     exact iso_of_determining u v C xs ys src dst hm hn
-  | inr K => exact iso_of_grade_generic u v K hs ht
+  · exact iso_of_grade_generic u v K hs ht
 
 theorem count_fiber {ξ : Ordinal.{0}} (hξ : ξ < ω₁) :
     (height ⁻¹' {ξ}).Countable := by

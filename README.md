@@ -1,16 +1,19 @@
 # vc-simpler
 
-This Lean formalization develops the one-point sentence `Coding.sentence`
-and parts of the spectrum and Scott-process arguments of v164–165.
-Import
-[`VCSimpler.Spectrum`](VCSimpler/Spectrum.lean) for the two main theorems.
+The [standalone v172 paper](paper/finite_profiles_spectrum_v172.tex) gives a
+14-page proof from finite profile systems. The Lean formalization develops
+the one-point sentence `Coding.sentence`, its hierarchy, and the spectrum.
+Import [`VCSimpler.Spectrum`](VCSimpler/Spectrum.lean) for the main results.
 The full [`VCSimpler`](VCSimpler.lean) import adds the
-[weighted pair test](#the-hierarchy-from-weighted-pairs) and
+[bounded-list tests](#which-extensions-occur), the [weighted pair test](#the-hierarchy-from-weighted-pairs) and
 [Scott class counts](#scott-classes).
 
 * `VCSimpler.finite_profile_spectrum` exhibits a countable relational language
   and an infinitary sentence with exactly ℵ₁ countable isomorphism types and
   no nonempty perfect family of pairwise nonisomorphic countable models.
+* `VCSimpler.finite_profile_minimal` proves minimal uncountability in
+  TauCeti's sense. At each countable depth, one back-and-forth class
+  contains all but countably many isomorphism types.
 * `VCSimpler.not_vaughtConjecture` applies this witness to TauCeti's
   perfect-set formulation of the infinitary Vaught conjecture.
 
@@ -45,9 +48,9 @@ The full [`VCSimpler`](VCSimpler.lean) import adds the
    [receiving successor](VCSimpler/CanonicalReceiver.lean).
 6. [TerminalCount](VCSimpler/TerminalCount.lean) bounds the number of types at
    each height. [KnightDepth](VCSimpler/KnightDepth.lean) gives one back-and-forth
-   type at depth α for models reaching α. TauCeti's `BFScattered.isThinOn`
-   excludes a perfect family. Only the forward direction of the match theorem
-   is needed here. [Exactness](VCSimpler/Exactness.lean) proves the converse
+   type at depth α for models reaching α. TauCeti's characterization of
+   minimal uncountability by concentration gives thinness. Only the
+   forward direction of the match theorem is needed here. [Exactness](VCSimpler/Exactness.lean) proves the converse
    for named closed tuples in the full library.
 
 ### Which extensions occur?
@@ -67,6 +70,38 @@ makes a nonminimal request equivalent to one fixed one-point request over
 every copy of the root. One fresh point carries the requested grade and
 root row. A second strip contains the original donor and is minimal over
 the test. No rectangular protection theorem is used.
+
+Fix a finite root A and a cutoff m. The new results concern all closed
+subroots of A at once.
+
+* `Receiver.finite_window` chooses a cover before choosing the subroot
+  or the donor. On every larger cover the finite test gives the right
+  answer for all donors of top grade at most m.
+* `Receiver.fresh_finite` realizes any request that occurs with all its
+  new points outside a prescribed finite set.
+* [BoundedLists](VCSimpler/BoundedLists.lean) constructs a uniform
+  one-point question. Above the root grade it reads numerical
+  inequalities. At the grade of a positive flat root it tests failure
+  of determination. `Receiver.bounded_list` proves that the extra test
+  can be dropped outside the case in Proposition 5.4.
+* [Sharpness](VCSimpler/Sharpness.lean) builds a receiver starting at
+  any positive flat chart, keeping that chart determining.
+  `Generic.flat_bit_sharp` realizes both answers with identical grade
+  bound and root offsets, even before capping. `Generic.exact_height`
+  realizes each countable height on ℕ.
+
+### Reading the paper alongside Lean
+
+Lean uses a forced nullary predicate for the empty chart, a separate
+infinity conjunct and complete diagrams in its covers. The paper omits
+the nullary predicate, requires strictly larger covers and separates
+diagram implications. A common cover recovers the same finite chart
+data in either presentation. The effective Π₂ syntax check is a paper
+argument. For arbitrary finite donors, Lean proves the list test and
+avoidance via one-point reduction. The paper iterates strips to obtain
+the stronger simultaneous conclusion that the union with the given
+cover is itself closed and minimal. The last compactness argument in
+the paper is direct, while Lean uses TauCeti.
 
 ## The hierarchy from weighted pairs
 
@@ -195,6 +230,12 @@ measure that declaration first. `PROCESS_FIRST=1` puts the process count first
 and `PAIRS_FIRST=1` moves the stopping tests ahead of the Scott counts.
 The same target list drives both the line count and the axiom check. The
 script fails on any axiom outside `propext`, `Classical.choice` and `Quot.sound`.
+
+The v172 audit gives **3,948** local lines for the spectrum alone,
+5,349 with the Scott counts and 6,373 across all 57 audited targets.
+The whole library has 8,948 lines including comments and blank lines.
+
+For comparison, the earlier audits gave the following counts.
 
 | Local source lines | v163 (`95b5fd7`) | v165 |
 | --- | ---: | ---: |

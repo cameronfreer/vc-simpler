@@ -67,34 +67,47 @@ theorem step (P : Node ξ) (q : Request ξ) :
     obtain ⟨G,s⟩ := strip (empty_embeds P.chart f) (empty_embeds (uniform ξ (0+1)) (Fin.castAddEmb 1)) True
     exact ⟨⟨_,G⟩,⟨Nat.le_succ _,s.left⟩,Nat.lt_succ_self _,fun h => (ready h).elim⟩
 
-structure Chain (ξ : Ordinal.{0}) where
+structure Chain (ξ : Ordinal.{0}) (onlyMin : Prop := False) where
   node : ℕ → Node ξ
   inclusion (i j) : i ≤ j → Prefix (node i) (node j)
   grows (i) : i ≤ (node i).size
-  receives (i) (q : Request ξ) : q.Ready (node i) → ∃ j, q.Realized (node j)
+  receives (i) (q : Request ξ) : q.Ready (node i) →
+    (onlyMin → q.2.1.Fixed (Fin.castAddEmb 1)) → ∃ j, q.Realized (node j)
 
-theorem nonempty_chain (ξ : Ordinal.{0}) (hξ : ξ < ω₁) : Nonempty (Chain ξ) := by
+/-- Dovetail requests while maintaining a predicate on each finite chart. -/
+theorem schedule (hξ : ξ < ω₁) (onlyMin : Prop) (I : Node ξ → Prop) (initial : ∃ P, I P)
+    (advance : ∀ (P : Node ξ) (q : Request ξ), I P →
+      ∃ Q, I Q ∧ Prefix P Q ∧ P.size < Q.size ∧
+        (q.Ready P → (onlyMin → q.2.1.Fixed (Fin.castAddEmb 1)) → q.Realized Q)) :
+    ∃ T : Chain ξ onlyMin, ∀ i, I (T.node i) := by
   classical
   have ct (n) := Chart.countable_at ξ hξ n
   let en := Encodable.ofCountable (Request ξ)
   let : Subsingleton (Fin (0+1)) := inferInstanceAs (Subsingleton (Fin 1))
   let nil : Request ξ := ⟨0,uniform ξ (0+1),Fin.elim0⟩
   let req (n : ℕ) := (en.decode n.unpair.1).getD nil
-  let P (n : ℕ) : Node ξ := Nat.rec ⟨0,uniform ξ 0⟩ (fun i prev => (step prev (req i)).choose) n
-  have next (i : ℕ) := (step (P i) (req i)).choose_spec
-  have inclusion (i j : ℕ) (le : i ≤ j) : Prefix (P i) (P j) := by
+  let P (n : ℕ) : {p // I p} := Nat.rec ⟨_,initial.choose_spec⟩ (fun i prev =>
+    ⟨_,(advance _ (req i) prev.2).choose_spec.1⟩) n
+  have next (i : ℕ) := (advance _ (req i) (P i).2).choose_spec.2
+  have inclusion (i j : ℕ) (le : i ≤ j) : Prefix (P i).1 (P j).1 := by
     induction j, le using Nat.le_induction with
     | base => exact Prefix.refl _
     | succ j _ ih => exact ih.trans (next j).1
-  refine ⟨⟨P,inclusion,?_,?_⟩⟩
+  refine ⟨⟨fun i => (P i).1,inclusion,?_,?_⟩,fun i => (P i).2⟩
   · intro i
     induction i with
     | zero => exact Nat.zero_le _
     | succ i ih => exact Nat.succ_le_of_lt (ih.trans_lt (next i).2.1)
-  · intro i q ready
+  · intro i q ready ask
     let j := Nat.pair (en.encode q) i
     have eq : req j = q := by simp [req,j,en.encodek]
     have hr := ready.mono (inclusion i j (Nat.right_le_pair ..))
-    exact ⟨j+1,eq ▸ (next j).2.2 (eq ▸ hr)⟩
+    exact ⟨j+1,eq ▸ (next j).2.2 (eq ▸ hr) (eq ▸ ask)⟩
+
+theorem nonempty_chain (ξ : Ordinal.{0}) (hξ : ξ < ω₁) : Nonempty (Chain ξ) := by
+  obtain ⟨T,_⟩ := schedule hξ False (fun _ => True) ⟨⟨0,uniform ξ 0⟩,trivial⟩ fun P q _ => by
+    obtain ⟨Q,p,l,r⟩ := step P q
+    exact ⟨Q,trivial,p,l,fun h _ => r h⟩
+  exact ⟨T⟩
 
 end VCSimpler.Generic

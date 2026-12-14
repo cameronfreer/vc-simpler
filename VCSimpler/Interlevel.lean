@@ -104,18 +104,11 @@ theorem Match.depth (α : Ordinal.{0}) {l : M → Stamp} {k : N → Stamp}
   | add_one α ih =>
     have u' := receiver_project u (Order.le_succ α)
     have v' := receiver_project v (Order.le_succ α)
-    apply (BFEquiv.add_one α a b).mpr
-    refine ⟨ih u' v' (h.project _),?_,?_⟩
-    · intro x
-      obtain ⟨y,hm⟩ := h.extend u v x
-      exact ⟨y,ih u' v' hm⟩
-    · intro y
-      obtain ⟨x,hm⟩ := h.symm.extend v u y
-      exact ⟨x,ih u' v' hm.symm⟩
+    exact (BFEquiv.add_one α a b).mpr ⟨ih u' v' (h.project _),
+      fun x => (h.extend u v x).imp fun _ hm => ih u' v' hm,
+      fun y => (h.symm.extend v u y).imp fun _ hm => ih u' v' hm.symm⟩
   | limit α hl ih =>
-    apply (BFEquiv.limit hl a b).mpr
-    intro β hb
-    have le := hb.le
-    exact ih β hb (receiver_project u le) (receiver_project v le) (h.project _)
+    exact (BFEquiv.limit hl a b).mpr fun β hb =>
+      ih β hb (receiver_project u hb.le) (receiver_project v hb.le) (h.project _)
 
 end VCSimpler.Reading

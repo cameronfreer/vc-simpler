@@ -11,7 +11,7 @@ namespace VCSimpler.Generic.Chain
 
 open Coding FirstOrder FirstOrder.Language
 
-variable {ξ : Ordinal.{0}} (T : Chain ξ)
+variable {ξ : Ordinal.{0}} {onlyMin : Prop} (T : Chain ξ onlyMin)
 
 def stageChart (i : ℕ) := (T.node i).chart
 
@@ -58,10 +58,9 @@ theorem covers : @SentenceInf.Realize chartLanguage ℕ Coding.covers ℕ T.stru
   let D := (T.stageChart i).reindex e
   let ys (j : Fin k) := (e (Fin.natAdd n j)).val
   have eq : Fin.append xs ys = Fin.val ∘ e := by
-    funext z
-    induction z using Fin.addCases with
-    | left z => simp only [Fin.append_left,Function.comp_apply,he]; rfl
-    | right z => simp [ys]
+    have left : (fun z => (e (Fin.castAdd k z)).val) = xs := funext fun z => congrArg Fin.val (he z)
+    rw [← left]
+    exact Fin.append_castAdd_natAdd (m := n) (n := k) (f := Fin.val ∘ e)
   refine ⟨k,D.base,ys,eq ▸ ?_⟩
   exact ⟨Fin.val_injective.comp e.injective,fun _ a g =>
     (T.names_at i a (e ∘ g)).trans (((T.stageChart i).reindex_embeds e).fits.comp_iff g)⟩

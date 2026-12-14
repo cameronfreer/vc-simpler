@@ -3,7 +3,7 @@ module
 public import VCSimpler.Interlevel
 public import VCSimpler.ModelHeight
 public import VCSimpler.GenericReceiver
-public import TauCeti.ModelTheory.Counting.Scattered.Thin
+public import TauCeti.ModelTheory.Counting.MinimallyUncountable
 
 /-! # Knight matches imply TauCeti back-and-forth equivalence
 
@@ -28,34 +28,34 @@ theorem high_matches (α : Ordinal.{0}) (c d : BaseModel)
 
 open Cardinal Set
 
-/-- At each depth there is just one possible late type. The other types
-are indexed by the models that have already stopped. -/
+/-- All exceptions to a single depth-α class lie below height α. -/
+theorem minimal_of_countable_fibers (terminal : ∀ β < ω₁, (height ⁻¹' {β}).Countable) :
+    MinimallyUncountable sentence := by
+  apply (minimallyUncountable_iff_concentratedAtBFLevels sentence).mpr
+  constructor
+  · apply concentratedAtBFLevels_iff.mpr
+    intro α hα
+    obtain ⟨q,hq⟩ := height_cofinal α hα
+    induction q using Quotient.inductionOn with
+    | _ d =>
+      refine ⟨d.val,?_⟩
+      have early := countable_preimage_Iio_of_lt_omega_one hα
+        (fun o ho => terminal o (ho.trans hα))
+      let forget : BaseType → Quotient (isoSetoid chartLanguage ℕ) :=
+        Quotient.map Subtype.val (fun _ _ h => h)
+      apply (early.image forget).mono
+      rintro _ ⟨c,⟨hc,ne⟩,rfl⟩
+      exact ⟨⟦(⟨c,hc⟩ : BaseModel)⟧,lt_of_not_ge fun h =>
+        ne (high_matches α ⟨c,hc⟩ d h hq), rfl⟩
+  · intro small
+    obtain ⟨β,hβ,bound⟩ := (countable_univ (α := BaseType)).exists_lt_omega_one_forall_lt
+      (fun q _ => height_countable q)
+    obtain ⟨q,hq⟩ := height_cofinal β hβ
+    exact (bound q trivial).not_ge hq
+
 theorem thin_of_countable_fibers (terminal : ∀ β < ω₁, (height ⁻¹' {β}).Countable) :
-    ¬ (isoSetoid chartLanguage ℕ).HasPerfectAntichainOn (modelsOf sentence) := by
-  classical
-  apply Setoid.isThinOn_iff.mp
-  apply BFScattered.isThinOn
-  apply bfScattered_iff.mpr
-  intro α hα
-  let Early := {q : BaseType // height q < α}
-  have : Countable Early := (countable_preimage_Iio_of_lt_omega_one hα
-    (fun o ho => terminal o (ho.trans hα))).to_subtype
-  let obs (c : BaseModel) : Option Early :=
-    if hx : height ⟦c⟧ < α then some ⟨⟦c⟧, hx⟩ else none
-  have same (c d : BaseModel) (he : obs c = obs d) : bfEquivSetoid chartLanguage ℕ α c d := by
-    by_cases hc : height ⟦c⟧ < α <;> by_cases hd : height ⟦d⟧ < α
-    · have eq : (⟦c⟧ : BaseType) = ⟦d⟧ := by
-        simp only [obs, dite_eq_left hc, dite_eq_left hd] at he
-        exact congrArg Subtype.val (Option.some.inj he)
-      exact isoSetoid_le_bfEquivSetoid α (Quotient.exact eq : isoSetoidOn ℕ Coding.sentence c d)
-    · simp [obs, hc, hd] at he
-    · simp [obs, hc, hd] at he
-    · exact high_matches α c d (le_of_not_gt hc) (le_of_not_gt hd)
-  let R := (bfEquivSetoid chartLanguage ℕ α).comap (Subtype.val (p := (· ∈ modelsOf sentence)))
-  apply Function.Injective.countable (f := fun q : Quotient R => obs q.out)
-  intro q r eq
-  exact (Quotient.out_eq q).symm.trans ((Quotient.sound (same _ _ eq) : (⟦q.out⟧ : Quotient R) = ⟦r.out⟧).trans
-    (Quotient.out_eq r))
+    ¬ (isoSetoid chartLanguage ℕ).HasPerfectAntichainOn (modelsOf sentence) :=
+  Setoid.isThinOn_iff.mp (minimallyUncountable_def.mp (minimal_of_countable_fibers terminal)).isThinOn
 
 end VCSimpler.Reading
 
@@ -68,11 +68,8 @@ theorem spectrum_of_countable_fibers (fibers : ∀ β < ω₁, (height ⁻¹' {�
   apply not_hasVaughtDichotomy_iff.mp
   intro dichotomy
   rcases hasVaughtDichotomy_iff.mp dichotomy with small | perfect
-  · have : Countable BaseType := (countableModelCount_le_aleph0_iff.mp small).1
-    obtain ⟨β,hβ,bound⟩ := (countable_univ (α := BaseType)).exists_lt_omega_one_forall_lt
-      (fun q _ => height_countable q)
-    obtain ⟨q,hq⟩ := height_cofinal β hβ
-    exact (bound q trivial).not_ge hq
+  · exact (minimallyUncountable_def.mp (minimal_of_countable_fibers fibers)).not_countable_quotient
+      (countableModelCount_le_aleph0_iff.mp small).1
   · obtain nat | ⟨n,finite⟩ := hasPerfectlyManyCountableModels_iff.mp perfect
     · exact thin_of_countable_fibers fibers nat
     · obtain ⟨P,_,nonempty,subset,_⟩ := Setoid.hasPerfectAntichainOn_iff.mp finite
