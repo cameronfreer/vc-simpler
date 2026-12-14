@@ -29,3 +29,4 @@ public import VCSimpler.SurvivingBounds
 public import VCSimpler.LateSplit
 public import VCSimpler.ExactSplit
 public import VCSimpler.FilterRows
+public import VCSimpler.MarkedDiagram

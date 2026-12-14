@@ -106,7 +106,15 @@ run_cmd do
       ``VCSimpler.PairCut.no_comparison]),
     ("two consecutive marks", [``VCSimpler.Cuts.approximation_matrix,
       ``VCSimpler.Cuts.two_marks]),
-    ("three-vertex reversal", [``VCSimpler.PairCut.Three.reversal])]
+    ("three-vertex reversal", [``VCSimpler.PairCut.Three.reversal]),
+    ("maximal configuration rows", [``VCSimpler.Hidden.Side.commute,
+      ``VCSimpler.Hidden.joint_mono, ``VCSimpler.Hidden.exact_image, ``VCSimpler.Hidden.greatest]),
+    ("moving return maps", [``VCSimpler.Returns.word_criterion, ``VCSimpler.Returns.union_guard,
+      ``VCSimpler.Returns.menus_iff, ``VCSimpler.Returns.drift]),
+    ("one moving point", [``VCSimpler.Delay.first_failure, ``VCSimpler.Delay.delayed]),
+    ("exact late split", [``VCSimpler.Reading.rigid_after, ``VCSimpler.Reading.exact_split]),
+    ("packing finitely many marks", [``VCSimpler.Packing.pack_or_approximate,
+      ``VCSimpler.Packing.certificate])]
   let main := ("spectrum", [``VCSimpler.finite_profile_spectrum]) :: rest ++ more
   let audited := (main.flatMap Prod.snd).eraseDups
   let standard := [``propext, ``Classical.choice, ``Quot.sound]
