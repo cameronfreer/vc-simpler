@@ -2,6 +2,7 @@ module
 
 public import VCSimpler.GenericReceiver
 public import VCSimpler.BoundedLists
+public import VCSimpler.Mutual
 
 /-! # Necessity of the single determination bit at each positive flat root -/
 
@@ -18,7 +19,28 @@ is minimal over it. -/
 def Keeps (A : Chart (Fin n) ξ) (P : Node ξ) :=
   ∃ h : n ≤ P.size, A.Embeds P.chart (Fin.castLEEmb h) ∧ P.chart.Fixed (Fin.castLEEmb h)
 
-theorem protected_chain (hξ : ξ < ω₁) (A : Chart (Fin n) ξ) (flat : A.Flat)
+/-- A positive chart admits a proper minimal extension, even when its top row
+has a low. In that case the projection of the extended block forces minimality. -/
+theorem grow_seed (C : Chart (Fin n) ξ) (pos : 0 < C.topGrade) :
+    ∃ G : Chart (Fin (n+1)) ξ, C.Embeds G (Fin.castAddEmb 1) ∧ G.Fixed (Fin.castAddEmb 1) := by
+  let d : ℕ+ := ⟨_,pos⟩
+  by_cases flat : C.Flat
+  · obtain ⟨G,s⟩ := strip (empty_embeds C (emptyMap _))
+      (empty_embeds (topPoint ξ d) (Fin.castAddEmb 1)) True
+    exact ⟨G,s.left,s.left_min (.inr ⟨trivial,(topPoint_grade ξ d).le,
+      fun f => pos.ne' ((fixed_empty_iff _ _).mp f),flat⟩)⟩
+  obtain ⟨F,hf,gf,x,hx,low⟩ := with_low flat
+  let Y := Uniform.departing (Fin 1) d (Order.lt_succ ξ)
+  obtain ⟨G,s⟩ := strip (empty_embeds F (emptyMap _))
+    (empty_embeds Y (Fin.castAddEmb 1)) False
+  have gy : Y.atGrade ξ = C.topGrade := Uniform.grade d ⟨0,mem_startingMask.mpr le_rfl⟩
+  have gg := (s.grade ξ).trans (max_eq_left (gy.trans gf.symm).le)
+  refine ⟨G.project ξ (Order.le_succ ξ),hf ▸ s.left.project_embeds (Order.le_succ ξ),?_⟩
+  unfold Fixed
+  rw [G.top_after_projection]
+  exact s.left.minimal_start_of_low gg hx low
+
+theorem seed_chain (hξ : ξ < ω₁) (A : Chart (Fin n) ξ)
     (pos : 0 < A.topGrade) : ∃ T : Chain ξ True, ∀ i, Keeps A (T.node i) := by
   have base : Keeps A ⟨n,A⟩ :=
     ⟨le_rfl,(Prefix.refl ⟨n,A⟩).embeds,A.fixed_onto _⟩
@@ -32,24 +54,22 @@ theorem protected_chain (hξ : ξ < ω₁) (A : Chart (Fin n) ξ) (flat : A.Flat
     obtain ⟨G,s⟩ := strip hB hD False
     exact ⟨⟨_,G⟩,keep s.left (s.left_min (.inl fixed)),⟨Nat.le_succ _,s.left⟩,Nat.lt_succ_self _,
       fun _ _ => ⟨donorInclusion f 1,s.right,fun i => by rw [donor_left]; exact eq i⟩⟩
-  -- Even a skipped request must grow the chain. Protect the current chart.
-  let d : ℕ+ := ⟨A.topGrade,pos⟩
-  obtain ⟨G,s⟩ := strip (empty_embeds P.chart (emptyMap _))
-    (empty_embeds (topPoint ξ d) (Fin.castAddEmb 1)) True
-  have grade := e.fixed_grade m
-  have fixed := s.left_min (.inr ⟨trivial,(topPoint_grade ξ d).le.trans grade.le,
-    fun f => (pos.trans_eq grade).ne' ((fixed_empty_iff _ _).mp f),(e.fixed_flat m).mp flat⟩)
-  exact ⟨⟨_,G⟩,keep s.left fixed,⟨Nat.le_succ _,s.left⟩,Nat.lt_succ_self _,
+  obtain ⟨G,g,fixed⟩ := grow_seed P.chart (pos.trans_eq (e.fixed_grade m))
+  exact ⟨⟨_,G⟩,keep g fixed,⟨Nat.le_succ _,g⟩,Nat.lt_succ_self _,
     fun r f => (ready ⟨r,f trivial⟩).elim⟩
+
+theorem protected_chain (hξ : ξ < ω₁) (A : Chart (Fin n) ξ) (_flat : A.Flat)
+    (pos : 0 < A.topGrade) : ∃ T : Chain ξ True, ∀ i, Keeps A (T.node i) :=
+  seed_chain hξ A pos
 
 open Reading.Context
 
-/-- A flat chart of positive top grade can be made determining on ℕ. -/
-theorem determining_copy (hξ : ξ < ω₁) (A : Chart (Fin n) ξ) (flat : A.Flat)
+/-- A chart of positive top grade can be made determining on ℕ. -/
+theorem seed_copy (hξ : ξ < ω₁) (A : Chart (Fin n) ξ)
     (pos : 0 < A.topGrade) :
     ∃ (_ : chartLanguage.Structure ℕ) (l : ℕ → Stamp), Receiver ξ l ∧
       Occurs l A Fin.val ∧ Determines l (Set.range (Fin.val (n := n))) ξ := by
-  obtain ⟨T,hT⟩ := protected_chain hξ A flat pos
+  obtain ⟨T,hT⟩ := seed_chain hξ A pos
   let := T.structureOn
   obtain ⟨le,e,_⟩ := hT 0
   have o : Occurs T.label A Fin.val :=
@@ -73,6 +93,13 @@ theorem determining_copy (hξ : ξ < ω₁) (A : Chart (Fin n) ξ) (flat : A.Fla
   unfold Context.Minimal
   rw [eq]
   exact m
+
+/-- A flat chart of positive top grade can be made determining on ℕ. -/
+theorem determining_copy (hξ : ξ < ω₁) (A : Chart (Fin n) ξ) (_flat : A.Flat)
+    (pos : 0 < A.topGrade) :
+    ∃ (_ : chartLanguage.Structure ℕ) (l : ℕ → Stamp), Receiver ξ l ∧
+      Occurs l A Fin.val ∧ Determines l (Set.range (Fin.val (n := n))) ξ :=
+  seed_copy hξ A pos
 
 /-- At a positive flat root the extra bit really can vary. The two
 realizations agree even on the uncapped grade bound and all root offsets. -/
