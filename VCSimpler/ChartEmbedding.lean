@@ -10,6 +10,8 @@ public import VCSimpler.Coding
 
 namespace VCSimpler.Chart
 
+variable {splitParts : Prop} [policy : PartPolicy splitParts]
+
 variable {A B C : Type} [DecidableEq A] [Fintype A] [DecidableEq B] [Fintype B]
   [DecidableEq C] [Fintype C] {ξ : Ordinal.{0}}
 

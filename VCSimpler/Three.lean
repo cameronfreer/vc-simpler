@@ -23,7 +23,7 @@ theorem Tables.three {α : Type} [DecidableEq α] [Fintype α] (p : Tables α)
   | _ U ih =>
     intro cl hi hj hk
     have big : 1 < U.card := Finset.one_lt_card.mpr ⟨i,hi,j,hj,by grind⟩
-    obtain ⟨C,D,lc,ld,c,d,_,sc,sd,cover⟩ := p.binary cl big
+    obtain ⟨C,D,lc,ld,c,d,_,sc,sd,cover⟩ := p.binary trivial cl big
     have left := ih C ⟨lc,fun sub => by have := Finset.card_le_card sub; omega⟩ c
     have right := ih D ⟨ld,fun sub => by have := Finset.card_le_card sub; omega⟩ d
     have split (V) (cv : p.closed V) (bad : ¬ U ⊆ V) :=

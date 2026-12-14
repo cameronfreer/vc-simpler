@@ -8,6 +8,8 @@ public import VCSimpler.Block
 
 namespace VCSimpler.Tables
 
+variable {splitParts : Prop} [policy : PartPolicy splitParts]
+
 variable {α : Type} [DecidableEq α] [Fintype α] {p : Tables α}
 
 theorem lift_chain (h : p.Legal) {V L : Finset α} (hv : p.closed V)

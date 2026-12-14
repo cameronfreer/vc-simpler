@@ -8,6 +8,8 @@ public import VCSimpler.DonorLift
 
 namespace VCSimpler.RootLabel
 
+variable {splitParts : Prop} [policy : PartPolicy splitParts]
+
 variable {X : Type} [DecidableEq X] [Fintype X] {η ξ : Ordinal.{0}} {V : Finset X}
 
 def rebase {p q : Tables X} (r : RootLabel p V ξ) (ht : p = q) : RootLabel q V ξ where

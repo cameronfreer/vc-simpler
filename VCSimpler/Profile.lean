@@ -15,6 +15,13 @@ so that the ordinary inclusion order on finsets remains available.
 
 namespace VCSimpler
 
+/-- Whether every nontrivial part must split by deleting two different points.
+The original infinitary sentence uses this condition. Finite covers use the
+same profile and block calculus without it. -/
+class PartPolicy (requireSplits : outParam Prop) : Prop where
+
+variable {splitParts : Prop} [policy : PartPolicy splitParts]
+
 variable {α : Type} [DecidableEq α] [Fintype α]
 
 /-- The proper closed subsets of a nontrivial chart are covered by two
@@ -24,13 +31,13 @@ def Splits {X : Type} (closed : Finset X → Prop) (U : Finset X) : Prop :=
     C.card + 1 = U.card ∧ D.card + 1 = U.card ∧
     ∀ V, closed V → V ⊂ U → V ⊆ C ∨ V ⊆ D
 
-structure Tables (α : Type) [DecidableEq α] [Fintype α] where
+structure Tables {splitParts : Prop} [PartPolicy splitParts] (α : Type) [DecidableEq α] [Fintype α] where
   closed : Finset α → Prop
   empty_closed : closed ∅
   univ_closed : closed Finset.univ
   singleton_closed (x : α) : closed {x}
   inter_closed {U V} : closed U → closed V → closed (U ∩ V)
-  binary {U} : closed U → 1 < U.card → Splits closed U
+  binary (required : splitParts) {U} : closed U → 1 < U.card → Splits closed U
   order : PartialOrder (Finset α)
   row : Finset α → α → ℕ
   row_pos {B x} : x ∈ B → 0 < row B x

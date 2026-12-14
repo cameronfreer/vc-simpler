@@ -11,6 +11,8 @@ open FirstOrder FirstOrder.Language
 
 namespace VCSimpler
 
+variable {splitParts : Prop} [policy : PartPolicy splitParts]
+
 instance {α : Type} [DecidableEq α] [Fintype α] : Countable (Tables α) := by
   let code (p : Tables α) := (p.closed, p.order.le, p.row)
   apply Function.Injective.countable (f := code)
