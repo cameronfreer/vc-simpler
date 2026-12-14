@@ -8,6 +8,8 @@ public import VCSimpler.UnionLegal
 
 namespace VCSimpler.BinaryJoin
 
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
+
 open Piece
 
 variable {X : Type} [DecidableEq X] [Fintype X] {J : BinaryJoin X}

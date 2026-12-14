@@ -13,6 +13,8 @@ tests on a child use only the points of that child.
 
 namespace VCSimpler
 
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
+
 structure Piece (X : Type) [DecidableEq X] where
   points : Finset X
   tables : Tables points

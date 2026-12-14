@@ -8,6 +8,8 @@ public section
 
 namespace VCSimpler.Tables
 
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
+
 variable {α : Type} [DecidableEq α] [Fintype α] {p : Tables α}
 
 /-- Finite capped observations of a directed supremum are already visible together

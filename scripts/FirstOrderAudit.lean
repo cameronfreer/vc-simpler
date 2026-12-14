@@ -1,0 +1,37 @@
+import VCSimpler
+import Lean
+
+/-! Run with `lake env lean scripts/FirstOrderAudit.lean`.
+This checks the listed lemmas of the finite covers paper. The first-order
+theory and its model classification are not declarations in this audit. -/
+
+open Lean VCSimpler VCSimpler.FO
+
+-- Importing the first-order modules leaves the old language in binary mode.
+example : PartPolicy true := inferInstance
+example (p : Tables (Fin 4)) {U} (closed : p.closed U) (large : 1 < U.card) :
+    Splits p.closed U := p.binary closed large
+
+-- Neither chart in this span is a one-point extension. This checks that
+-- the arbitrary-parts specialization really is available outside the file.
+attribute [-instance] VCSimpler.binaryParts
+local instance : PartPolicy false := ⟨⟩
+example (f : Fin 1 ↪ Fin 4) :
+    Nonempty (Chart.Placement f (Fin.castAddEmb 2) (Fin 6)) :=
+  ⟨FO.placement f 2 True⟩
+
+run_cmd do
+  let targets := [``Tokens.canonical, ``Tokens.unique, ``supported_iff, ``VCSimpler.FO.clone, ``VCSimpler.FO.stabilize,
+    ``Similarity.cross_iff, ``Similarity.triangle, ``Similarity.parent,
+    ``Requests.complete, ``Admission.finish, ``FO.automatic, ``through_all_cuts, ``FO.product, ``attach, ``forget_exact,
+    ``serve, ``FO.fit, ``Intrinsic.Offer.lift, ``Intrinsic.extend, ``Intrinsic.Lists.finish,
+    ``Intrinsic.bounded_finite, ``Intrinsic.hereditary, ``Intrinsic.admission_iff, ``Intrinsic.finish,
+    ``Intrinsic.amalgamate, ``Intrinsic.fit_admitted, ``Intrinsic.admitted_empty,
+    ``Intrinsic.admitted_singleton, ``Intrinsic.System.receives, ``one_move, ``Covers.legal_b, ``Covers.resolved, ``Covers.determines,
+    ``recover, ``stabilize_matches, ``compact_match]
+  for name in targets do
+    let axioms ← collectAxioms name
+    unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
+      throwError "nonstandard axioms in {name}: {axioms.toList}"
+    logInfo m!"{name}: {axioms.toList}"
+  logInfo m!"Checked {targets.length} first-order paper results"

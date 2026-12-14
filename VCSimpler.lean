@@ -1,6 +1,7 @@
 module
 
 public import VCSimpler.Spectrum
+public import VCSimpler.FO
 public import VCSimpler.PairStep
 public import VCSimpler.InternalCount
 public import VCSimpler.RankInvariance
