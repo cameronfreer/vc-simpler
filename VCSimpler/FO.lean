@@ -386,3 +386,12 @@ public import VCSimpler.FO.AuxiliaryEffectiveTransportBlocks
 public import VCSimpler.FO.AuxiliaryEffectiveTransport
 public import VCSimpler.FO.TriangleReadyCodes
 public import VCSimpler.FO.TriangleAnswerCodes
+public import VCSimpler.FO.TriangleEffectiveRequestsRows
+public import VCSimpler.FO.TriangleEffectiveRequestsLinks
+public import VCSimpler.FO.TriangleEffectiveRequestsMatrix
+public import VCSimpler.FO.TriangleEffectiveRequestsNewTest
+public import VCSimpler.FO.TriangleEffectiveRequestsChecks
+public import VCSimpler.FO.TriangleEffectiveRequestsEnumeration
+public import VCSimpler.FO.TriangleEffectiveRequestsBounds
+public import VCSimpler.FO.TriangleEffectiveRequestsTheory
+public import VCSimpler.FO.TriangleEffectiveRequestsGraph

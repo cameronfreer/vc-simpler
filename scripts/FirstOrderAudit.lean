@@ -1471,7 +1471,31 @@ run_cmd do
     ``TriangleGraph.EffectiveRequests.prim_ready,
     ``TriangleGraph.EffectiveRequests.codes_ready,
     ``TriangleGraph.EffectiveRequests.prim_answer,
-    ``TriangleGraph.EffectiveRequests.codes_answer]
+    ``TriangleGraph.EffectiveRequests.codes_answer,
+    ``TriangleGraph.EffectiveRequests.codes_row,
+    ``TriangleGraph.EffectiveRequests.codes_old,
+    ``TriangleGraph.EffectiveRequests.codes_cross,
+    ``TriangleGraph.EffectiveRequests.codes_matrix,
+    ``TriangleGraph.EffectiveRequests.codes_tips,
+    ``TriangleGraph.EffectiveRequests.codes_newTest,
+    ``TriangleGraph.EffectiveRequests.codes_checkAt,
+    ``TriangleGraph.EffectiveRequests.prim_checks,
+    ``TriangleGraph.EffectiveRequests.codes_checks,
+    ``TriangleGraph.EffectiveRequests.checked_iff,
+    ``TriangleGraph.EffectiveRequests.prim_normalize,
+    ``TriangleGraph.EffectiveRequests.prim_range,
+    ``TriangleGraph.EffectiveRequests.prim_compile,
+    ``TriangleGraph.EffectiveRequests.compile_correct,
+    ``TriangleGraph.EffectiveRequests.realize_sentence,
+    ``TriangleGraph.EffectiveRequests.primrec_enumerate,
+    ``TriangleGraph.EffectiveRequests.range_enumerate,
+    ``TriangleGraph.EffectiveRequests.presentsT3,
+    ``TriangleGraph.EffectiveRequests.re_t3Theory,
+    ``TriangleGraph.EffectiveRequests.primrec_t3Theory,
+    ``TriangleGraph.EffectiveRequests.re_graphPresentation,
+    ``TriangleGraph.EffectiveRequests.model_graphPresentation_iff,
+    ``TriangleGraph.EffectiveRequests.re_graph_of_auxiliary,
+    ``TriangleGraph.EffectiveRequests.effective_graph_of_auxiliary]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
