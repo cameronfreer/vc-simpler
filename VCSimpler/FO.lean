@@ -30,3 +30,9 @@ public import VCSimpler.FO.SignedCode
 public import VCSimpler.FO.SignedLimit
 public import VCSimpler.FO.MarkerBlock
 public import VCSimpler.FO.EdgeChain
+public import VCSimpler.FO.Colour
+public import VCSimpler.FO.ColourModels
+public import VCSimpler.FO.ColourGeneric
+public import VCSimpler.FO.Subdivision
+public import VCSimpler.FO.HubTests
+public import VCSimpler.FO.HubFormulas
