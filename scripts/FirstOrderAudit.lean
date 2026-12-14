@@ -62,7 +62,18 @@ run_cmd do
     ``Signed.MarkerBlock.positive_low, ``Signed.MarkerBlock.schedule_lawful,
     ``Signed.MarkerBlock.schedule_exhausts, ``Signed.MarkerBlock.forces_cap,
     ``Signed.MarkerBlock.survivor_magnitude, ``EdgeChain.overlap, ``EdgeChain.light_iff,
-    ``EdgeChain.least_triple, ``EdgeChain.no_finite_closure, ``EdgeChain.legal]
+    ``EdgeChain.least_triple, ``EdgeChain.no_finite_closure, ``EdgeChain.legal,
+    ``Colour.rigid, ``Colour.noncontainment, ``Colour.Copy.range_rigid, ``Colour.no_cross,
+    ``Colour.copy_add_pattern_iff, ``ColourModels.fresh_witness, ``ColourModels.test_iff,
+    ``ColourModels.literal_iff, ``ColourModels.lift_iso, ``ColourModels.owner_sequence,
+    ``ColourModels.exists_marked, ``ColourModels.exists_generic,
+    ``Subdivision.Links.isBipartite, ``Subdivision.Links.three_lengths_le_cycle,
+    ``Subdivision.Links.cycle_length_ge, ``Subdivision.Links.short_path,
+    ``Subdivision.Links.coding_graph, ``Subdivision.Links.hub_iff_core,
+    ``Subdivision.Links.linkTest_iff_label, ``Subdivision.Links.xTest_iff,
+    ``Subdivision.Links.yTest_iff, ``Subdivision.Links.XTest.map, ``Subdivision.Links.YTest.map,
+    ``HubFormulas.hub_existential, ``HubFormulas.realize_hub, ``HubFormulas.link_existential,
+    ``HubFormulas.realize_link]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
