@@ -10,3 +10,4 @@ public import VCSimpler.FO.Compact
 public import VCSimpler.FO.Admission
 public import VCSimpler.FO.Similarity
 public import VCSimpler.FO.Fitting
+public import VCSimpler.FO.Budget
