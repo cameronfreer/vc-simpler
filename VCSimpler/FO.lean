@@ -106,3 +106,9 @@ public import VCSimpler.FO.AuxiliaryExtension
 public import VCSimpler.FO.AuxiliaryPaths
 public import VCSimpler.FO.AuxiliaryHenson
 public import VCSimpler.FO.AuxiliaryTheory
+public import VCSimpler.FO.GraphAge
+public import VCSimpler.FO.GraphAgeFinite
+public import VCSimpler.FO.GraphOrbits
+public import VCSimpler.FO.WeakRefinement
+public import VCSimpler.FO.AuxiliaryObstruction
+public import VCSimpler.FO.AuxiliaryRemarking
