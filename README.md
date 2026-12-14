@@ -7,7 +7,9 @@ that a sentence of $L_{\omega_1,\omega}$ has exactly $\aleph_1$ countable
 models up to isomorphism and no perfect family of pairwise
 nonisomorphic countable models.
 
-[First-order construction lemmas](VCSimpler/FO.lean).
+The [first-order development](VCSimpler/FO.lean) includes the
+[count of admitted systems](VCSimpler/FO/Count.lean) and the
+[compact antichain bound](VCSimpler/FO/SystemCompact.lean).
 
 ## Lean
 
