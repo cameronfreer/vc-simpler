@@ -33,6 +33,7 @@ def Table.pull (a : Table J) (f : I → J) : Table I :=
 
 structure Legal (a : Table I) (Q : Set I) (p : I → I → ℕ) : Prop where
   diag : ∀ x, a.color x x = 0
+  noLoop : ∀ d x, ¬a.bit d x x
   outgoing : ∀ x ∈ Q, ∀ y, a.color x y = if y ∈ Q ∧ p y y < p x x then 1 else 0
   symm : ∀ x ∈ Q, ∀ y ∈ Q, p x y = p y x
   vertex : ∀ x ∈ Q, ∀ y ∈ Q, ∀ z ∈ Q, p x x = p y z → x = y ∧ x = z
@@ -46,7 +47,7 @@ variable {a : Table I} {Q R : Set I} {p : I → I → ℕ}
 inherited. Only the outgoing color rule needs initiality. -/
 theorem Legal.retag (h : Legal a Q p) (sub : R ⊆ Q)
     (init : ∀ x ∈ R, ∀ y ∈ Q, p y y < p x x → y ∈ R) : Legal a R p := by
-  refine ⟨h.diag,?_,fun x hx y hy => h.symm x (sub hx) y (sub hy),
+  refine ⟨h.diag,h.noLoop,?_,fun x hx y hy => h.symm x (sub hx) y (sub hy),
     fun x hx y hy z hz => h.vertex x (sub hx) y (sub hy) z (sub hz),
     fun x hx y hy z hz w hw => h.compare x (sub hx) y (sub hy) z (sub hz) w (sub hw),
     fun x hx y hy z hz w hw => h.bits x (sub hx) y (sub hy) z (sub hz) w (sub hw)⟩
@@ -123,10 +124,15 @@ theorem exposes [Finite I] (h : Legal a Q p) {x : I} (hx : x ∉ Q) :
     | some u,some v => p u v
     | _,_ => 0
   refine ⟨e,⟨rfl,U,r,?_,fun i => by simp [e,U]⟩,none,?_⟩
-  · refine ⟨?_,?_,?_,?_,?_,?_⟩
+  · refine ⟨?_,?_,?_,?_,?_,?_,?_⟩
     · rintro (_ | u)
       · rfl
       · exact h.diag u
+    · rintro (_ | d) (_ | u)
+      · exact id
+      · exact id
+      · exact id
+      · exact h.noLoop d u
     · rintro _ ⟨u,hu,rfl⟩ (_ | v)
       · have ne : u ≠ x := fun z => hx (z ▸ hu)
         simp [e,b,ne,U]
@@ -154,6 +160,12 @@ theorem list_inclusion_iff [Finite I] {r : I → I → ℕ} (h : Legal a Q p) (k
   obtain ⟨_,U,s,v,w⟩ := requested_allows (le e ok)
   rw [v.outgoing _ ((w x).mpr hx)] at hy
   split at hy <;> contradiction
+
+/-- A possible last genuine vertex carries no free atomic information.
+These are all the relation symbols on a one-element support. -/
+theorem genuine_singleton (h : Legal a Q p) (x : I) (hx : x ∈ Q) :
+    a.color x x = 0 ∧ ¬a.cmp x x x x ∧ ¬a.bit x x x :=
+  ⟨h.diag x,fun t => (lt_irrefl _) ((h.compare x hx x hx x hx x hx).mp t),h.noLoop x x⟩
 
 /-- Two placements preserving the tables and dropping an end segment
 of genuine vertices suffice to rule out every positive separator.

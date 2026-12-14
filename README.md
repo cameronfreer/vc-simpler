@@ -276,7 +276,8 @@ that puts every lower tuple before every marked tuple.
 * [PairCut](VCSimpler/PairCut.lean) works directly with the ternary bits,
   colors and ordered pair positions of the five-model example. On a common
   atomic table, inclusion of finite extension lists is exactly reverse
-  inclusion of genuine vertex sets. The file also checks failure of every
+  inclusion of genuine vertex sets. All atomic values at a genuine singleton
+  are forced, including the diagonal bit. The file also checks failure of every
   positive separator given the two placements and the extension rules.
 
 The interpretation of the abstract hypotheses in tuple codes, the optional
@@ -351,8 +352,8 @@ base results add 279 lines to the previous union. The row, list and cut
 results add another 399. All 95 audited targets together use 7,973 lines.
 
 In v170 the spectrum path is unchanged. The comparison criterion adds 53
-lines, rejection adds 86, the ordered pair tables add 134 and the two-mark
-argument adds 62. The 108 audited targets use 8,308 local lines in total.
+lines, rejection adds 86, the ordered pair tables add 145 and the two-mark
+argument adds 62. The 109 audited targets use 8,319 local lines in total.
 
 The standalone spectrum went from 4,159 local lines at `3999b93` to
 4,123, 4,133, 3,975, 3,971 and 3,952 at the heads of PRs #1 through #5.

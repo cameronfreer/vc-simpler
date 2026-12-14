@@ -102,7 +102,8 @@ run_cmd do
       ``VCSimpler.Cuts.reject_or_approx, ``VCSimpler.Cuts.rejection_matrix,
       ``VCSimpler.Cuts.rejection_or_profiles]),
     ("hidden positions on pairs", [``VCSimpler.PairCut.restrict_request,
-      ``VCSimpler.PairCut.list_inclusion_iff, ``VCSimpler.PairCut.no_comparison]),
+      ``VCSimpler.PairCut.list_inclusion_iff, ``VCSimpler.PairCut.genuine_singleton,
+      ``VCSimpler.PairCut.no_comparison]),
     ("two consecutive marks", [``VCSimpler.Cuts.approximation_matrix,
       ``VCSimpler.Cuts.two_marks])]
   let main := ("spectrum", [``VCSimpler.finite_profile_spectrum]) :: rest ++ more
