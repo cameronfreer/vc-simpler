@@ -162,3 +162,7 @@ public import VCSimpler.FO.UnsignedChain
 public import VCSimpler.FO.UnsignedUnion
 public import VCSimpler.FO.TriangleThinness
 public import VCSimpler.FO.AuxiliaryLower
+public import VCSimpler.FO.UnsignedUnionRounds
+public import VCSimpler.FO.UnsignedCompletion
+public import VCSimpler.FO.UnsignedPushout
+public import VCSimpler.FO.UnsignedLabelLift
