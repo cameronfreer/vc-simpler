@@ -31,7 +31,8 @@ run_cmd do
     ``recover, ``stabilize_matches, ``compact_match, ``Intrinsic.System.receiver_zero,
     ``Intrinsic.System.Receiver.project, ``Intrinsic.System.Receiver.oneMove,
     ``Intrinsic.System.receiver_limit, ``Intrinsic.System.Receiver.unique,
-    ``Intrinsic.System.last_stage]
+    ``Intrinsic.System.last_stage, ``Intrinsic.Generic.Chain.all_extensions,
+    ``Intrinsic.Generic.exists_receiver, ``Intrinsic.Generic.cofinal_heights]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do

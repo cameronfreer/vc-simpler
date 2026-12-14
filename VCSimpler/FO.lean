@@ -14,3 +14,4 @@ public import VCSimpler.FO.Budget
 public import VCSimpler.FO.System
 public import VCSimpler.FO.Levels
 public import VCSimpler.FO.Height
+public import VCSimpler.FO.Generic

@@ -117,21 +117,27 @@ theorem hereditary (ok : Admitted m b) {f : Fin n ↪ Fin m} (h : a.Embeds b f) 
     change e.symm (w (Fin.castAdd o.k i)) = _
     rw [he,e.symm_apply_apply]
 
-theorem factor {f : Fin n ↪ Fin k} {g : Fin m ↪ Fin k}
+theorem factor_map {f : Fin n ↪ Fin k} {g : Fin m ↪ Fin k}
     (u : a.Embeds c f) (v : b.Embeds c g) (sub : carrier f ⊆ carrier g) :
-    ∃ p, a.Embeds b p := by
+    ∃ p, a.Embeds b p ∧ p.trans g = f := by
   have pre i : ∃ x, g x = f i := by
     obtain ⟨x,_,hx⟩ := Finset.mem_map.mp (sub (Finset.mem_map_of_mem f (Finset.mem_univ i)))
     exact ⟨x,hx⟩
   choose w hw using pre
   let p : Fin n ↪ Fin m := ⟨w,fun i j e => f.injective (by rw [← hw,← hw j,e])⟩
   have eq : p.trans g = f := Function.Embedding.ext hw
-  refine ⟨p,fun S => ?_,fun S T => ?_,fun S i hi => ?_,fun x => ?_⟩
+  refine ⟨p,⟨fun S => ?_,fun S T => ?_,fun S i hi => ?_,fun x => ?_⟩,eq⟩
   · rw [v.closed,Finset.map_map,eq,u.closed]
   · rw [v.order,Finset.map_map,Finset.map_map,eq,u.order]
   · rw [v.row _ _ (Finset.mem_map_of_mem _ hi),Finset.map_map,eq,show g (p i) = f i from hw i]
     exact u.row S i hi
   · rw [v.label,show g (p x) = f x from hw x,u.label]
+
+theorem factor {f : Fin n ↪ Fin k} {g : Fin m ↪ Fin k}
+    (u : a.Embeds c f) (v : b.Embeds c g) (sub : carrier f ⊆ carrier g) :
+    ∃ p, a.Embeds b p := by
+  obtain ⟨p,h,_⟩ := factor_map u v sub
+  exact ⟨p,h⟩
 
 theorem admission_iff (C : Block n ξ) :
     Admitted n (zero C) ↔ Covered Admitted C ∧ ∀ j i f, ¬ Missing (strict.offer j i) C f := by
