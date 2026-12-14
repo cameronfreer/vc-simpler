@@ -2,6 +2,15 @@
 
 by Nathanael Ackerman, Cameron Freer, and Robin Knight
 
+The shorter infinitary counterexample builds on the
+[Ackerman–Freer–Knight (AFK) paper on Hexagon](https://hexagonmath.org/2610.00188v1)
+and the [vaught-conjecture-counterexample Lean repository](https://github.com/cameronfreer/vaught-conjecture-counterexample).
+
+The first-order counterexample builds on ideas from the
+[Hexagon paper](https://hexagonmath.org/2612.01919v1) by Gabe Conant, James Freitag,
+Matthew Harrison-Trainor, and Caroline Terry, as well as from
+[Matthew Harrison-Trainor’s Lean repository](https://github.com/MatthewHT/Vaughts-conjecture).
+
 [`VCSimpler.finite_profile_spectrum`](VCSimpler/Spectrum.lean) proves
 that a sentence of $L_{\omega_1,\omega}$ has exactly $\aleph_1$ countable
 models up to isomorphism and no perfect family of pairwise
