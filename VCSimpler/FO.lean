@@ -372,3 +372,11 @@ public import VCSimpler.FO.AuxiliaryEffectiveMapsBlocks
 public import VCSimpler.FO.AuxiliaryEffectiveMapsScheme
 public import VCSimpler.FO.AuxiliaryEffectiveMapsDecide
 public import VCSimpler.FO.AuxiliaryEffectiveMapsEnumeration
+public import VCSimpler.FO.AuxiliaryOrbitCertificates
+public import VCSimpler.FO.AuxiliaryOrbitCertificatesBatch
+public import VCSimpler.FO.AuxiliaryOrbitCertificatesChecks
+public import VCSimpler.FO.AuxiliaryOrbitCertificatesGraph
+public import VCSimpler.FO.AuxiliaryOrbitCertificatesSound
+public import VCSimpler.FO.AuxiliaryOrbitCertificatesEncode
+public import VCSimpler.FO.AuxiliaryOrbitCertificatesComplete
+public import VCSimpler.FO.AuxiliaryOrbitCertificatesFamily
