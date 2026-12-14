@@ -297,6 +297,13 @@ a minimal donor and first differs at β + 1. The comparison here is
 TauCeti's single-point BFEquiv. The proof reuses the delayed block of
 [FirstBase](VCSimpler/FirstBase.lean).
 
+[BoundedCells](VCSimpler/BoundedCells.lean) proves pointed uniqueness for
+arbitrary countable relational structures at a nonzero limit. Only one
+model needs comparison cutoffs for its one-point extensions over each
+tuple containing the parameters. Each earlier comparison cell can have
+its own cutoff. This uses TauCeti's single-point back-and-forth and its
+isomorphism theorem for countable structures.
+
 The following files check independent steps of the general argument.
 
 * [FilterRows](VCSimpler/FilterRows.lean) proves that the two ceilings
@@ -400,11 +407,11 @@ lines, rejection adds 86, the ordered pair tables add 145 and the two-mark
 argument adds 62. The three-vertex example adds 44. The 110 audited
 targets use 8,363 local lines in total.
 
-In v171 the spectrum still uses 3,948 local lines. The 17 additional
-targets add 502 lines to the audited union, giving 8,865 across 127 targets.
+In v171 the spectrum still uses 3,948 local lines. The 19 additional
+targets add 558 lines to the audited union, giving 8,921 across 129 targets.
 The breakdown is 61 for filter rows, 184 for moving parameters, 99 for
 late comparisons, 73 for splitting in receivers, 52 for packing diagrams
-and 33 for upper bounds on lists.
+33 for upper bounds on lists and 56 for pointed uniqueness.
 
 The standalone spectrum went from 4,159 local lines at `3999b93` to
 4,123, 4,133, 3,975, 3,971 and 3,952 at the heads of PRs #1 through #5.
