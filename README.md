@@ -2,7 +2,8 @@
 
 This Lean formalization develops the one-point sentence `Coding.sentence`
 and parts of the spectrum and Scott-process arguments of v164–165, with the v167 degree and chain
-results, the v168 minimality and color theorems, and the v169–170 results on earlier bases and cuts.
+results, the v168 minimality and color theorems, the v169–170 results on earlier bases and cuts, and the
+v171 results on delayed splits and limits of embeddings.
 Import
 [`VCSimpler.Spectrum`](VCSimpler/Spectrum.lean) for the main theorems.
 The full [`VCSimpler`](VCSimpler.lean) import adds the
@@ -286,6 +287,47 @@ The interpretation of the abstract hypotheses in tuple codes, the optional
 extra parameters and subsequence refinements, and the construction of the
 placements, countable models and rank census are hand proofs.
 
+### Hidden filters and limits of embeddings (v171)
+
+[ExactSplit](VCSimpler/ExactSplit.lean) works in the actual receivers.
+Once every stamp of an enumerated closed donor is visible at β, its
+minimality over the fixed root is equivalent to rigidity from β onwards.
+If it is nonminimal, the replacement over that root can be requested as
+a minimal donor and first differs at β + 1. The comparison here is
+TauCeti's single-point BFEquiv. The proof reuses the delayed block of
+[FirstBase](VCSimpler/FirstBase.lean).
+
+The following files check independent steps of the general argument.
+
+* [FilterRows](VCSimpler/FilterRows.lean) proves that the two ceilings
+  commute under interpolation. Given amalgamation of individual later
+  configurations, the joint row has exact images and is the greatest
+  monotone assignment respecting both sides.
+* [ListSandwich](VCSimpler/ListSandwich.lean) characterizes transfer of
+  existential upper bounds by inclusion of lists. Given finite copying,
+  a failed transfer produces approximation by strict sublists over the
+  original witness.
+* [ReturnMaps](VCSimpler/ReturnMaps.lean) proves an exact criterion for
+  a coherent witness on a tail of every path of composable moves.
+  Witness names are countable. The marked states need no orbit bound.
+  [SurvivingBounds](VCSimpler/SurvivingBounds.lean) checks the finite
+  positive test at the union, reduction of a finite set of candidates
+  under no reentry, and failure of testing only stationary returns.
+* [LateSplit](VCSimpler/LateSplit.lean) uses the existing two-move theorem
+  to extract a shortest nonisolated tuple from instability after two
+  refinements. Given single-copy approximation and isolation in the copy,
+  it constructs a comparison matrix with any required lower bounds on
+  its depths.
+* [MarkedDiagram](VCSimpler/MarkedDiagram.lean) packs one diagram using
+  one mark per step. If this fails, a partial chain exhibits a list
+  approximated from below. Its input is the one-step bound with any
+  finite positive demands.
+
+The prime existence argument, the application of the moving-state
+criterion to direct limits, and the production of comparison bounds
+from thinness remain manuscript arguments. The external hidden-filter
+census and graph reductions are outside this formalization.
+
 ### Scope
 
 The Lean statements use TauCeti's single-point back-and-forth, potential
@@ -357,6 +399,12 @@ In v170 the spectrum path is unchanged. The comparison criterion adds 53
 lines, rejection adds 86, the ordered pair tables add 145 and the two-mark
 argument adds 62. The three-vertex example adds 44. The 110 audited
 targets use 8,363 local lines in total.
+
+In v171 the spectrum still uses 3,948 local lines. The 17 additional
+targets add 502 lines to the audited union, giving 8,865 across 127 targets.
+The breakdown is 61 for filter rows, 184 for moving parameters, 99 for
+late comparisons, 73 for splitting in receivers, 52 for packing diagrams
+and 33 for upper bounds on lists.
 
 The standalone spectrum went from 4,159 local lines at `3999b93` to
 4,123, 4,133, 3,975, 3,971 and 3,952 at the heads of PRs #1 through #5.
