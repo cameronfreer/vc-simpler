@@ -92,10 +92,29 @@ private theorem bound [Finite I] (b : I → ℕ) : ∃ m, ∀ i, b i < m := by
   obtain ⟨m, hm⟩ := Finite.bddAbove_range b
   exact ⟨m + 1, fun i => Nat.lt_succ_of_le (hm ⟨i, rfl⟩)⟩
 
+/-- Check only copies containing the vertex being installed. -/
+def NewOK (T : Tests X) (D : Diagram X ℕ) (n : ℕ) : Prop :=
+  ∀ k, 9 ≤ k → ∀ f, Copy D.colour f → n ∈ Set.range f → T k (D.owner ∘ f)
+
+noncomputable def step (T : Tests X) (o : ℕ → X) (r : ℕ → ℕ → Hue)
+    (n : ℕ) (M : Diagram X ℕ) : Diagram X ℕ := by
+  classical
+  exact put M n (o n) (if NewOK T (put M n (o n) (r n)) n then r n else fun _ => blank)
+
+noncomputable def stages (T : Tests X) (o : ℕ → X) (r : ℕ → ℕ → Hue) : ℕ → Diagram X ℕ :=
+  Nat.rec ⟨o, fun _ _ => blank, fun _ _ => rfl, fun _ => rfl⟩ (step T o r)
+
+noncomputable def limit (T : Tests X) (o : ℕ → X) (r : ℕ → ℕ → Hue) : Diagram X ℕ where
+  owner i := (stages T o r (i + 1)).owner i
+  colour i j := (stages T o r (max i j + 1)).colour i j
+  symm i j := by rw [max_comm, Diagram.symm]
+  diag i := Diagram.diag _ i
+
 /-- At stage n try the scheduled row, falling back to blank. Later
 stages leave the entire prefix through n unchanged. -/
 private theorem build (T : Tests X) (o : ℕ → X) (r : ℕ → ℕ → Hue) :
-    ∃ A : Diagram X ℕ, Allowed T A ∧ (∀ n, A.owner n = o n) ∧
+    let A := limit T o r
+    Allowed T A ∧ (∀ n, A.owner n = o n) ∧
       ∀ n, ∃ M : Diagram X ℕ, Allowed T M ∧
         (∀ i < n, M.owner i = A.owner i) ∧
         (∀ i < n, ∀ j < n, M.colour i j = A.colour i j) ∧
@@ -108,17 +127,15 @@ private theorem build (T : Tests X) (o : ℕ → X) (r : ℕ → ℕ → Hue) :
     let j : Fin k := ⟨1, by omega⟩
     have ne : i ≠ j := by simp [i, j]
     exact (ne ((pattern_blank_iff i j).mp (hf.2 i j ne).symm)).elim
-  let step (n : ℕ) (M : Diagram X ℕ) :=
-    put M n (o n) (if Allowed T (put M n (o n) (r n)) then r n else fun _ => blank)
-  let S : ℕ → Diagram X ℕ := Nat.rec init step
+  let S := stages T o r
   have ok (n) : Allowed T (S n) := by
     induction n with
     | zero => exact start
     | succ n ih =>
-      change Allowed T (step n (S n))
+      change Allowed T (step T o r n (S n))
       unfold step
       split
-      · assumption
+      · exact safe ih (by assumption)
       · exact sparse ih 0 (fun _ _ => rfl)
   have stable {m n : ℕ} (h : m ≤ n) (i : ℕ) (hi : i < m) :
       (S n).owner i = (S m).owner i ∧
@@ -126,36 +143,35 @@ private theorem build (T : Tests X) (o : ℕ → X) (r : ℕ → ℕ → Hue) :
     induction n, h using Nat.le_induction with
     | base => exact ⟨rfl, fun _ _ => rfl⟩
     | succ n hn ih =>
-      change (step n (S n)).owner i = _ ∧ ∀ j < m, (step n (S n)).colour i j = _
+      change (step T o r n (S n)).owner i = _ ∧ ∀ j < m, (step T o r n (S n)).colour i j = _
       constructor
       · simpa [step, put, (hi.trans_le hn).ne] using ih.1
       · intro j hj
         simpa [step, put, (hi.trans_le hn).ne, (hj.trans_le hn).ne] using ih.2 j hj
-  let A : Diagram X ℕ :=
-    { owner := fun i => (S (i + 1)).owner i
-      colour := fun i j => (S (max i j + 1)).colour i j
-      symm := fun i j => by rw [max_comm, Diagram.symm]
-      diag := fun i => Diagram.diag _ i }
+  let A := limit T o r
   have own (n i) (hi : i < n) : (S n).owner i = A.owner i :=
     (stable hi i (Nat.lt_succ_self i)).1
   have col (n i) (hi : i < n) (j) (hj : j < n) : (S n).colour i j = A.colour i j :=
     (stable (show max i j + 1 ≤ n by omega) i (by omega)).2 j (by omega)
-  refine ⟨A, ?_, ?_, fun n => ⟨S n, ok n, own n, col n, ?_⟩⟩
+  refine ⟨?_, ?_, fun n => ⟨S n, ok n, own n, col n, ?_⟩⟩
   · intro k hk f hf
     obtain ⟨n, h⟩ := bound f
     rw [show A.owner ∘ f = (S n).owner ∘ f from funext fun i => (own n _ (h i)).symm]
     exact ok n k hk f ⟨hf.1, fun i j hij => (col n _ (h i) _ (h j)).trans (hf.2 i j hij)⟩
   · intro n
-    change (step n (S n)).owner n = _
+    change (step T o r n (S n)).owner n = _
     simp [step, put]
   · intro ha j hj
     rw [← col (n + 1) n (by omega) j (by omega)]
-    change (step n (S n)).colour n j = _
-    simp only [step, ite_eq_left ha]
+    change (step T o r n (S n)).colour n j = _
+    have yes : NewOK T (put (S n) n (o n) (r n)) n := fun k hk f hf _ => ha k hk f hf
+    simp only [step, ite_eq_left yes]
     simp [put, hj.ne]
 
-private theorem schedule [Countable X] (x : X) (mark : ℕ → Hue) :
-    ∃ o : ℕ → X, ∃ r : ℕ → ℕ → Hue,
+private theorem schedule [Countable X] (x : X) :
+    ∃ o : ℕ → X, ∃ rows : ℕ → Hue → ℕ → Hue,
+      (∀ n a, ∃ m, ∀ j ≥ m, rows n a j = blank) ∧
+      ∀ mark : ℕ → Hue, let r := fun n => rows n (mark (n / 3))
       (∀ y : X, ∀ c : ℕ → Hue, ∀ m : ℕ, (∀ j ≥ m, c j = blank) →
         ∃ n ≥ m, o n = y ∧ r n = c) ∧
       ∀ t : ℕ, o (3 * t + 1) = x ∧ o (3 * t + 2) = x ∧
@@ -172,10 +188,13 @@ private theorem schedule [Countable X] (x : X) (mark : ℕ → Hue) :
   obtain ⟨s, hs⟩ := exists_surjective_nat R
   let q (n : ℕ) := s (Nat.unpair (n / 3)).1
   let o (n : ℕ) := if n % 3 = 0 then (q n).1 else x
-  let r (n j : ℕ) := if n % 3 = 0 then
+  let r (n : ℕ) (a : Hue) (j : ℕ) := if n % 3 = 0 then
       if h : j < (q n).2.1 then (q n).2.2 ⟨j, h⟩ else blank
-    else if n % 3 = 2 ∧ j = n - 1 then mark (n / 3) else blank
-  refine ⟨o, r, ?_, ?_⟩
+    else if n % 3 = 2 ∧ j = n - 1 then a else blank
+  refine ⟨o, r, ?_, fun mark => ⟨?_, ?_⟩⟩
+  · intro n a
+    refine ⟨max (q n).2.1 n + 1, fun j hj => ?_⟩
+    simp [r, show ¬ j < (q n).2.1 by omega, show j ≠ n - 1 by omega]
   · intro y c m hc
     obtain ⟨i, hi⟩ := hs ⟨y, m, fun j => c j⟩
     let n := 3 * Nat.pair i m
@@ -186,6 +205,7 @@ private theorem schedule [Countable X] (x : X) (mark : ℕ → Hue) :
       exact hi
     refine ⟨n, by have := Nat.right_le_pair i m; unfold n; omega, by simp [o, hn, eq], ?_⟩
     funext j
+    change r n (mark (n / 3)) j = c j
     unfold r
     rw [eq, ite_eq_left hn]
     split
@@ -200,16 +220,24 @@ end Generic
 
 open Generic
 
-/-- Every third position serves the dovetailed requests. The next two
-positions carry an arbitrary prescribed edge and are blank to earlier blocks. -/
-theorem exists_marked [Countable X] (T : Tests X) (x : X) (mark : ℕ → Hue) :
-    ∃ A : Diagram X ℕ, Allowed T A ∧ Extension T A ∧
+/-- One fixed enumeration works for all test and marker assignments. -/
+theorem scheduled [Countable X] (x : X) :
+    ∃ o : ℕ → X, ∃ rows : ℕ → Hue → ℕ → Hue,
+      (∀ n a, ∃ m, ∀ j ≥ m, rows n a j = blank) ∧
+      ∀ (T : Tests X) (mark : ℕ → Hue),
+      let A := limit T o (fun n => rows n (mark (n / 3)))
+      Allowed T A ∧ Extension T A ∧
       ∀ t : ℕ, A.owner (3 * t + 1) = x ∧ A.owner (3 * t + 2) = x ∧
         A.colour (3 * t + 2) (3 * t + 1) = mark t ∧
         ∀ j < 3 * t + 1, A.colour (3 * t + 1) j = blank ∧ A.colour (3 * t + 2) j = blank := by
-  obtain ⟨o, r, hit, pairs⟩ := schedule x mark
-  obtain ⟨A, ha, ao, stage⟩ := build T o r
-  refine ⟨A, ha, ?_, ?_⟩
+  obtain ⟨o, rows, fin, spec⟩ := schedule x
+  refine ⟨o, rows, fin, ?_⟩
+  intro T mark
+  let r := fun n => rows n (mark (n / 3))
+  let A := limit T o r
+  obtain ⟨hit, pairs⟩ := spec mark
+  obtain ⟨ha, ao, stage⟩ := build T o r
+  refine ⟨ha, ?_, ?_⟩
   · intro I _ D hd b hb own col
     let c := Function.extend b (fun i => D.colour none (some i)) (fun _ => blank)
     have row (i) : c (b i) = D.colour none (some i) := hb.extend_apply _ (fun _ => blank) i
@@ -218,6 +246,7 @@ theorem exists_marked [Countable X] (T : Tests X) (x : X) (mark : ℕ → Hue) :
     obtain ⟨m, hm⟩ := bound b
     obtain ⟨n, hn, on, rn⟩ := hit (D.owner none) c m (fun j hj =>
       out j (by rintro ⟨i, rfl⟩; exact (hm i).not_ge hj))
+    change r n = c at rn
     have lt (i) := (hm i).trans_le hn
     obtain ⟨M, h, mo, mc, run⟩ := stage n
     have ok : Allowed T (put M n (o n) (r n)) := by
@@ -242,6 +271,8 @@ theorem exists_marked [Countable X] (T : Tests X) (x : X) (mark : ℕ → Hue) :
       · exact col i j
   · intro t
     obtain ⟨a, b, u, v⟩ := pairs t
+    change r (3 * t + 1) = _ at u
+    change r (3 * t + 2) = _ at v
     obtain ⟨_, h, _, _, first⟩ := stage (3 * t + 1)
     obtain ⟨_, h', _, _, second⟩ := stage (3 * t + 2)
     specialize first (sparse h 0 (by simp [u]))
@@ -252,6 +283,16 @@ theorem exists_marked [Countable X] (T : Tests X) (x : X) (mark : ℕ → Hue) :
     · intro j hj
       rw [first _ hj, second _ (by omega), u, v]
       simp [hj.ne]
+
+/-- Every third position serves the dovetailed requests. The next two
+positions carry an arbitrary prescribed edge and are blank to earlier blocks. -/
+theorem exists_marked [Countable X] (T : Tests X) (x : X) (mark : ℕ → Hue) :
+    ∃ A : Diagram X ℕ, Allowed T A ∧ Extension T A ∧
+      ∀ t : ℕ, A.owner (3 * t + 1) = x ∧ A.owner (3 * t + 2) = x ∧
+        A.colour (3 * t + 2) (3 * t + 1) = mark t ∧
+        ∀ j < 3 * t + 1, A.colour (3 * t + 1) j = blank ∧ A.colour (3 * t + 2) j = blank := by
+  obtain ⟨o, rows, _, spec⟩ := scheduled x
+  exact ⟨_, spec T mark⟩
 
 theorem exists_generic [Countable X] [Nonempty X] (T : Tests X) :
     ∃ A : Diagram X ℕ, Allowed T A ∧ Extension T A := by

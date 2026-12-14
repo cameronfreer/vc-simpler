@@ -73,7 +73,19 @@ run_cmd do
     ``Subdivision.Links.linkTest_iff_label, ``Subdivision.Links.xTest_iff,
     ``Subdivision.Links.yTest_iff, ``Subdivision.Links.XTest.map, ``Subdivision.Links.YTest.map,
     ``HubFormulas.hub_existential, ``HubFormulas.realize_hub, ``HubFormulas.link_existential,
-    ``HubFormulas.realize_link]
+    ``HubFormulas.realize_link,
+    ``OrderMarkers.mem_wfPart_iff, ``OrderMarkers.wfPartIso, ``OrderMarkers.tail_nonempty,
+    ``OrderMarkers.late_record, ``OrderMarkers.Stage.remainder_eq_start,
+    ``OrderMarkers.Stage.row_eq_grade, ``OrderMarkers.entry_iSup_eq_top,
+    ``OrderMarkers.grade_iSup_eq_top, ``OrderMarkers.no_departure,
+    ``OrderMarkers.Exhaustion.unbounded, ``OrderMarkers.Exhaustion.read,
+    ``OrderMarkers.Exhaustion.step, ``OrderMarkers.Exhaustion.deletion,
+    ``OrderCoding.isCompact_orders, ``OrderCoding.Slots.continuous_slot,
+    ``OrderCoding.Slots.continuous_rank, ``OrderCoding.Links.continuous_graph,
+    ``MarkerInjection.recover_hubs, ``MarkerInjection.readLength_graph,
+    ``MarkerInjection.decode_graph, ``MarkerInjection.embeds_of_markers,
+    ``ColourModels.exists_continuous, ``ColourLinks.allowed_length, ``ColourLinks.Family.rich,
+    ``ColourLinks.Family.marked, ``ColourLinks.exists_embedding]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
