@@ -20,7 +20,9 @@ private def primitives := #[
 
 private def config := json% {
   challenge_module: "Challenge", solution_module: "Solution", theorem_names: [$(target)],
-  definition_names: [], permitted_axioms: $(axioms), external_kernels: {nanoda: ["nanoda_bin"]}
+  definition_names: [], permitted_axioms: $(axioms), external_kernels: {
+    nanoda: ["nanoda_bin"], "con-leche": ["con-leche"], "con-ron": ["con-ron"]
+  }
 }
 
 private def checked (cmd : String) (args : Array String) : IO Unit := do
@@ -87,7 +89,7 @@ private def judge (root out : FilePath) (candidate : String) : IO Unit := do
     IO.print log
     let lines := log.splitOn "\n"
     unless result.exitCode == 0 && lines.contains "Your solution is okay!" &&
-        ["Lean default", "nanoda"].all (fun k => lines.contains s!"{k} kernel accepts the solution") do
+        ["Lean default", "nanoda", "con-leche", "con-ron"].all (fun k => lines.contains s!"{k} kernel accepts the solution") do
       throw <| IO.userError s!"Graph verification failed (exit {result.exitCode})"
 
 def main : IO Unit := do
