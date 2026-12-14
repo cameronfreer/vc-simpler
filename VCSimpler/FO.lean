@@ -306,3 +306,17 @@ public import VCSimpler.FO.AuxiliaryEffectiveTestsSymbols
 public import VCSimpler.FO.AuxiliaryEffectiveTests
 public import VCSimpler.FO.AuxiliaryEffectiveTestsAnswers
 public import VCSimpler.FO.AuxiliaryEffectiveTestsTuples
+public import VCSimpler.FO.AuxiliaryPrimeEffectiveFinite
+public import VCSimpler.FO.AuxiliaryPrimeEffectiveWitness
+public import VCSimpler.FO.AuxiliaryPrimeEffectiveChain
+public import VCSimpler.FO.AuxiliaryPrimeEffectiveBase
+public import VCSimpler.FO.AuxiliaryPrimeEffectiveLimit
+public import VCSimpler.FO.AuxiliaryPrimeEffective
+public import VCSimpler.FO.AuxiliaryPrimeEffectiveOrbits
+public import VCSimpler.FO.TriangleEffectivePositiveSyntax
+public import VCSimpler.FO.TriangleEffectivePositiveCodes
+public import VCSimpler.FO.TriangleEffectivePositiveSearch
+public import VCSimpler.FO.TriangleEffectivePositive
+public import VCSimpler.FO.TriangleEffectivePositiveUnbind
+public import VCSimpler.FO.TriangleEffectivePositiveFree
+public import VCSimpler.FO.TriangleEffectivePositiveAxioms
