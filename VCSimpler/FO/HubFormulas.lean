@@ -46,6 +46,15 @@ theorem close [Finite β] {φ : lang.Formula (α ⊕ β)} (h : φ.IsQF) :
   unfold Formula.iExs
   exact exs ((h.relabel _).isExistential)
 
+theorem all_qf [Finite β] {f : β → lang.Formula α}
+    (h : ∀ i, (f i).IsQF) : (Formula.iInf f).IsQF := by
+  let _ := Fintype.ofFinite β
+  suffices aux : ∀ l : List β, ((l.map f).foldr (· ⊓ ·) ⊤).IsQF from aux _
+  intro l
+  induction l with
+  | nil => exact BoundedFormula.IsQF.top
+  | cons i l ih => exact (h i).inf ih
+
 def triple (x a b c : α) : lang.Formula α :=
   edge x a ⊓ (edge x b ⊓ (edge x c ⊓ ((eq a b).not ⊓ ((eq a c).not ⊓ (eq b c).not))))
 

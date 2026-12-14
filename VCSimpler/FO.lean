@@ -47,3 +47,14 @@ public import VCSimpler.FO.OrderCoding
 public import VCSimpler.FO.MarkerInjection
 public import VCSimpler.FO.ColourContinuity
 public import VCSimpler.FO.ColourLinks
+
+public import VCSimpler.FO.TriangleGraph
+public import VCSimpler.FO.TriangleDistance
+public import VCSimpler.FO.TrianglePattern
+public import VCSimpler.FO.TriangleExtension
+public import VCSimpler.FO.TriangleFormulas
+public import VCSimpler.FO.Unsigned
+public import VCSimpler.FO.UnsignedCode
+public import VCSimpler.FO.UnsignedLift
+public import VCSimpler.FO.UnsignedJoin
+public import VCSimpler.FO.UnsignedLimit
