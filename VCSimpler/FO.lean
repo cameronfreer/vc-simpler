@@ -337,3 +337,15 @@ public import VCSimpler.FO.AuxiliaryEffectiveLegalRows
 public import VCSimpler.FO.AuxiliaryEffectiveLegalTables
 public import VCSimpler.FO.AuxiliaryEffectiveLegalEmbedding
 public import VCSimpler.FO.AuxiliaryEffectivePermitted
+public import VCSimpler.FO.TriangleEffectiveTestsSyntax
+public import VCSimpler.FO.TriangleEffectiveTestsEdges
+public import VCSimpler.FO.TriangleEffectiveTestsPattern
+public import VCSimpler.FO.TriangleEffectiveTestsLiteral
+public import VCSimpler.FO.TriangleEffectiveTestsAllow
+public import VCSimpler.FO.TriangleEffectiveTestsExclusive
+public import VCSimpler.FO.TriangleEffectiveTestsProgram
+public import VCSimpler.FO.TriangleEffectiveTestsSound
+public import VCSimpler.FO.TriangleEffectiveTestsComplete
+public import VCSimpler.FO.TriangleEffectiveTestsTheory
+public import VCSimpler.FO.TriangleEffectiveTestsGraph
+public import VCSimpler.FO.TriangleEffectiveTestsReduction
