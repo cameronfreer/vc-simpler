@@ -320,3 +320,4 @@ public import VCSimpler.FO.TriangleEffectivePositive
 public import VCSimpler.FO.TriangleEffectivePositiveUnbind
 public import VCSimpler.FO.TriangleEffectivePositiveFree
 public import VCSimpler.FO.TriangleEffectivePositiveAxioms
+public import VCSimpler.FO.TriangleEffectivePrenex
