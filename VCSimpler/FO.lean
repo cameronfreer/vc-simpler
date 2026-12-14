@@ -58,3 +58,15 @@ public import VCSimpler.FO.UnsignedCode
 public import VCSimpler.FO.UnsignedLift
 public import VCSimpler.FO.UnsignedJoin
 public import VCSimpler.FO.UnsignedLimit
+public import VCSimpler.FO.TriangleModel
+public import VCSimpler.FO.TriangleFrame
+public import VCSimpler.FO.TriangleFrameLaws
+public import VCSimpler.FO.TriangleStep
+public import VCSimpler.FO.TriangleLimit
+public import VCSimpler.FO.TriangleAttach
+public import VCSimpler.FO.TriangleWitness
+public import VCSimpler.FO.TriangleIsomorphism
+public import VCSimpler.FO.TriangleChain
+public import VCSimpler.FO.TriangleGeneric
+public import VCSimpler.FO.TriangleClassification
+public import VCSimpler.FO.FactorialCode
