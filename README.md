@@ -279,6 +279,8 @@ that puts every lower tuple before every marked tuple.
   inclusion of genuine vertex sets. All atomic values at a genuine singleton
   are forced, including the diagonal bit. The file also checks failure of every
   positive separator given the two placements and the extension rules.
+  [ThreeVertices](VCSimpler/ThreeVertices.lean) verifies the three-vertex
+  reversal with its two finite boundaries and strict list inclusion.
 
 The interpretation of the abstract hypotheses in tuple codes, the optional
 extra parameters and subsequence refinements, and the construction of the
@@ -353,7 +355,8 @@ results add another 399. All 95 audited targets together use 7,973 lines.
 
 In v170 the spectrum path is unchanged. The comparison criterion adds 53
 lines, rejection adds 86, the ordered pair tables add 145 and the two-mark
-argument adds 62. The 109 audited targets use 8,319 local lines in total.
+argument adds 62. The three-vertex example adds 44. The 110 audited
+targets use 8,363 local lines in total.
 
 The standalone spectrum went from 4,159 local lines at `3999b93` to
 4,123, 4,133, 3,975, 3,971 and 3,952 at the heads of PRs #1 through #5.

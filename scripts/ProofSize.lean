@@ -105,7 +105,8 @@ run_cmd do
       ``VCSimpler.PairCut.list_inclusion_iff, ``VCSimpler.PairCut.genuine_singleton,
       ``VCSimpler.PairCut.no_comparison]),
     ("two consecutive marks", [``VCSimpler.Cuts.approximation_matrix,
-      ``VCSimpler.Cuts.two_marks])]
+      ``VCSimpler.Cuts.two_marks]),
+    ("three-vertex reversal", [``VCSimpler.PairCut.Three.reversal])]
   let main := ("spectrum", [``VCSimpler.finite_profile_spectrum]) :: rest ++ more
   let audited := (main.flatMap Prod.snd).eraseDups
   let standard := [``propext, ``Classical.choice, ``Quot.sound]
