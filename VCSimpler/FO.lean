@@ -36,3 +36,9 @@ public import VCSimpler.FO.ColourGeneric
 public import VCSimpler.FO.Subdivision
 public import VCSimpler.FO.HubTests
 public import VCSimpler.FO.HubFormulas
+public import VCSimpler.FO.OrderMarkers
+public import VCSimpler.FO.OrderDeletion
+public import VCSimpler.FO.OrderCoding
+public import VCSimpler.FO.MarkerInjection
+public import VCSimpler.FO.ColourContinuity
+public import VCSimpler.FO.ColourLinks
