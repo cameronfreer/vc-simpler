@@ -30,7 +30,7 @@ structure Legal (M : System X) (ξ : Ordinal.{0}) (l : X → Stamp) : Prop where
   law {n : ℕ} {a : Block n 0} {f : Fin n ↪ X} : M.names a f → ∀ β, β < ξ →
     a.tables.Lawful (startingMask (l ∘ f) β) (fun i => (l (f i)).offset β)
 
-structure Receiver (M : System X) (ξ : Ordinal.{0}) (l : X → Stamp)  : Prop extends M.Legal ξ l where
+structure Receiver (M : System X) (ξ : Ordinal.{0}) (l : X → Stamp) : Prop extends M.Legal ξ l where
   receive {n m : ℕ} {a : Block n ξ} {d : Block m ξ} {f : Fin n ↪ X} {i : Fin n ↪ Fin m} :
     M.Displays l a f → Admitted m (zero d) → a.Embeds d i → d.Fixed i →
     ∃ g, M.Displays l d g ∧ i.trans g = f

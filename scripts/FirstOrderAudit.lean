@@ -30,7 +30,8 @@ run_cmd do
     ``Intrinsic.admitted_singleton, ``Intrinsic.System.receives, ``one_move, ``Covers.legal_b, ``Covers.resolved, ``Covers.determines,
     ``recover, ``stabilize_matches, ``compact_match, ``Intrinsic.System.receiver_zero,
     ``Intrinsic.System.Receiver.project, ``Intrinsic.System.Receiver.oneMove,
-    ``Intrinsic.System.receiver_limit]
+    ``Intrinsic.System.receiver_limit, ``Intrinsic.System.Receiver.unique,
+    ``Intrinsic.System.last_stage]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
