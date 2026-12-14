@@ -33,7 +33,7 @@ structure Sample (ξ : Ordinal.{0}) (K : ℕ∞) where
   generic : ExactAbove label ∅ (boundedClass ξ K)
   grade : gradeBound ξ label = K
 
-noncomputable def sampleOfComplete {w : Stage} {K : ℕ∞} {X : Type u} [Infinite X]
+noncomputable def sampleOfComplete {w : Level} {K : ℕ∞} {X : Type u} [Infinite X]
     {S : Set (Node w X K)} (U : Complete S) : Sample.{u} w.ξ K := by
   let := U.structureOn
   have sat : SentenceInf.Realize sentence X := by

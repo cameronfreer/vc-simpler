@@ -16,9 +16,9 @@ namespace VCSimpler.UncountableModel
 
 open Chart Ordinal Set
 
-variable {w : Stage} {K : ℕ∞}
+variable {w : Level} {K : ℕ∞}
 
-private def Task (w : Stage) (K : ℕ∞) :=
+private def Task (w : Level) (K : ℕ∞) :=
   ℕ ⊕ (Σ A : Node w ℕ K, Chart (Fin (A.n + 1)) w.ξ)
 
 private def done : Task w K → Node w ℕ K → Prop
@@ -26,7 +26,7 @@ private def done : Task w K → Node w ℕ K → Prop
   | .inr ⟨A,D⟩, B => A.c.Embeds D (Fin.castAddEmb 1) → D.topGrade ≤ K →
       (∃ C, B ≤ C ∧ A ≤ C) → Accepts A D B
 
-private theorem dense (t : Task w K) (B : Node w ℕ K) :
+private theorem dense (seed : 0 < w.ξ ∨ 1 ≤ K) (t : Task w K) (B : Node w ℕ K) :
     ∃ C, done t C ∧ B ≤ C := by
   rcases t with x | ⟨A,D⟩
   · by_cases old : x ∈ range B.pt
@@ -35,11 +35,9 @@ private theorem dense (t : Task w K) (B : Node w ℕ K) :
     have ab : A ≤ B := by
       let f : Fin 0 ↪ Fin B.n := ⟨Fin.elim0, Function.injective_of_subsingleton _⟩
       exact ⟨f,Generic.empty_embeds B.c f,fun i => Fin.elim0 i⟩
-    let D := Uniform.departing (Fin 1) 1 w.pos
-    have grade : D.topGrade = 0 :=
-      D.tables.grade_eq_zero_iff.mpr (by ext; simp [D,Uniform.departing,finalTop])
+    obtain ⟨D,grade⟩ := small_point (w := w) seed
     let E : A.Extra x := ⟨D,Generic.empty_embeds D (Fin.castAddEmb 1),
-      show (D.topGrade : ℕ∞) ≤ K by simp [grade],fun h => old (Node.range_le ab h)⟩
+      grade,fun h => old (Node.range_le ab h)⟩
     obtain ⟨F,_⟩ := E.grow ab old
     exact ⟨F.node,F.last,F.contains⟩
   · by_cases ready : A.c.Embeds D (Fin.castAddEmb 1) ∧ D.topGrade ≤ K ∧
@@ -52,7 +50,8 @@ private theorem dense (t : Task w K) (B : Node w ℕ K) :
       exact (eq _).trans (Fin.append_left A.pt (fun _ : Fin 1 => x) i)
     · exact ⟨B,fun e b c => (ready ⟨e,b,c⟩).elim,le_rfl⟩
 
-theorem countable_complete (w : Stage) (small : w.ξ < ω₁) (K : ℕ∞) :
+theorem countable_complete_at (w : Level) (small : w.ξ < ω₁) (K : ℕ∞)
+    (seed : 0 < w.ξ ∨ 1 ≤ K) :
     ∃ S : Set (Node w ℕ K), Complete S := by
   classical
   have cnt (n : ℕ) : Countable (Chart (Fin n) w.ξ) := countable_at w.ξ small n
@@ -66,7 +65,7 @@ theorem countable_complete (w : Stage) (small : w.ξ < ω₁) (K : ℕ∞) :
     rfl
   have : Countable (Task w K) := by unfold Task; infer_instance
   let := Encodable.ofCountable (Task w K)
-  let Q (t : Task w K) : Order.Cofinal (Node w ℕ K) := ⟨{B | done t B},dense t⟩
+  let Q (t : Task w K) : Order.Cofinal (Node w ℕ K) := ⟨{B | done t B},dense seed t⟩
   let z := Node.empty w ℕ K
   let I := Order.idealOfCofinals z Q
   refine ⟨I,I.directed',Order.mem_idealOfCofinals z Q,?_,?_⟩
@@ -77,6 +76,10 @@ theorem countable_complete (w : Stage) (small : w.ξ < ω₁) (K : ℕ∞) :
     obtain ⟨B,h,hb⟩ := Order.cofinal_meets_idealOfCofinals z Q (.inr ⟨A,D⟩)
     obtain ⟨C,_,bc,ac⟩ := I.directed' B hb A ha
     exact ⟨B,hb,h e b ⟨C,bc,ac⟩⟩
+
+theorem countable_complete (w : Stage) (small : w.ξ < ω₁) (K : ℕ∞) :
+    ∃ S : Set (Node w.level ℕ K), Complete S :=
+  countable_complete_at w.level small K (.inl w.pos)
 
 end VCSimpler.UncountableModel
 

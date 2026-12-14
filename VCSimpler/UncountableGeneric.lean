@@ -10,7 +10,7 @@ namespace VCSimpler.UncountableModel
 
 open Chart Ordinal Set
 
-variable {w : Stage} {X : Type*} {K : ℕ∞} {S : Set (Node w X K)}
+variable {w : Level} {X : Type*} {K : ℕ∞} {S : Set (Node w X K)}
 
 open Coding Reading FirstOrder.Language
 
