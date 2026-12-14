@@ -10,7 +10,7 @@ namespace VCSimpler.FO.TriangleGraph.Scheme
 
 open FirstOrder FirstOrder.Language FirstOrder.Language.Structure HubFormulas TestIndices
 
-variable (L : Language.{0,0}) [∀ n, Countable (L.Relations n)]
+variable (L : Language.{0,0}) [∀ n, Encodable (L.Relations n)]
 
 /-- A test size specifies at most one literal. -/
 local instance (k : ℕ) : Subsingleton {a : Atom L // a.size = k} :=

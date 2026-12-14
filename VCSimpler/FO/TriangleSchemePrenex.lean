@@ -126,7 +126,7 @@ theorem holds_newTestMatrix (G : SimpleGraph V) (w : α → V) (o : α) (d : Fin
 
 open TestIndices
 
-variable (L : Language.{0,0}) [∀ n, Countable (L.Relations n)]
+variable (L : Language.{0,0}) [∀ n, Encodable (L.Relations n)]
 
 local instance (k : ℕ) : Subsingleton {a : Atom L // a.size = k} :=
   ⟨fun a b => Subtype.ext (Atom.size_injective L (a.property.trans b.property.symm))⟩
@@ -271,7 +271,7 @@ theorem prenex_model_iff (G : SimpleGraph V) (law : Laws G) (signs : T2.Signs L 
 
 end Scheme
 
-variable {L : Language.{0,0}} [∀ n, Countable (L.Relations n)] [L.IsRelational]
+variable {L : Language.{0,0}} [∀ n, Encodable (L.Relations n)] [L.IsRelational]
   (S : L.Theory)
 
 theorem T2.signs_of_model (G : SimpleGraph V) :

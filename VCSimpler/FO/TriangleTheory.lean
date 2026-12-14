@@ -19,7 +19,7 @@ namespace VCSimpler.FO.TriangleGraph
 
 open FirstOrder FirstOrder.Language HubFormulas
 
-variable {L : Language.{0,0}} [∀ n, Countable (L.Relations n)] [L.IsRelational]
+variable {L : Language.{0,0}} [∀ n, Encodable (L.Relations n)] [L.IsRelational]
   {X V W : Type} {G : SimpleGraph V} {u : X → V}
 
 noncomputable def theory (S : L.Theory) : lang.Theory :=

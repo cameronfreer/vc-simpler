@@ -149,7 +149,7 @@ private theorem finite_support (X Y : Type) [L.Structure X] [L.Structure Y]
     rw [BoundedFormula.realize_all, BoundedFormula.realize_all, e.surjective.forall]
     exact forall_congr' fun a => by rw [← Fin.comp_snoc, hs e h]
 
-variable [∀ n, Countable (L.Relations n)] {S : L.Theory}
+variable [∀ n, Encodable (L.Relations n)] {S : L.Theory}
 
 /-- The same finite reducts give completeness of the auxiliary theory. -/
 theorem FiniteRelationIsomorphisms.isComplete
@@ -194,7 +194,7 @@ private theorem graphSymbols_countable : Countable lang.Symbols := by
 
 attribute [local instance] graphSymbols_countable
 
-variable [∀ n, Countable (L.Relations n)] [L.IsRelational] (S : L.Theory)
+variable [∀ n, Encodable (L.Relations n)] [L.IsRelational] (S : L.Theory)
 
 /-- Every nonempty countable graph model has a nonempty countable center model. -/
 private theorem countablePresentation (V : Type) [M : lang.Structure V]

@@ -12,7 +12,7 @@ namespace VCSimpler.FO.TriangleGraph.Scheme
 
 open FirstOrder FirstOrder.Language HubFormulas
 
-variable {V α : Type} {n k : ℕ} (L : Language.{0,0}) [∀ n, Countable (L.Relations n)]
+variable {V α : Type} {n k : ℕ} (L : Language.{0,0}) [∀ n, Encodable (L.Relations n)]
 
 noncomputable def checkAt (o : α) (d : Fin n → α) (A B : Set (Fin n)) (i : Fin k) :
     lang.Formula α :=

@@ -10,7 +10,7 @@ namespace VCSimpler.FO.TriangleGraph.T2
 
 open FirstOrder FirstOrder.Language FirstOrder.Language.Structure HubFormulas
 
-variable {L : Language.{0,0}} [∀ n, Countable (L.Relations n)] [L.IsRelational]
+variable {L : Language.{0,0}} [∀ n, Encodable (L.Relations n)] [L.IsRelational]
 variable {α X V : Type} {n : ℕ} {G : SimpleGraph V} {u : X → V} [L.Structure X]
 
 /-- All quantified variables range over centers. -/
@@ -22,7 +22,7 @@ def index : L.Term α → α
   | .var a => a
   | .func f _ => isEmptyElim f
 
-omit [∀ n, Countable (L.Relations n)] in
+omit [∀ n, Encodable (L.Relations n)] in
 private theorem term (t : L.Term α) (x : α → X) : t.realize x = x (index t) := by
   cases t with
   | var => rfl
@@ -115,7 +115,7 @@ theorem model_iff (S : L.Theory) [Infinite X] (p : Presents G u (reports L X)) :
 
 /-- On an arbitrary graph decode relations on the actual center subtype. -/
 @[instance_reducible]
-noncomputable def decode (L : Language.{0,0}) [∀ n, Countable (L.Relations n)] [L.IsRelational]
+noncomputable def decode (L : Language.{0,0}) [∀ n, Encodable (L.Relations n)] [L.IsRelational]
     (G : SimpleGraph V) : L.Structure {a // Owner G a} where
   funMap f := isEmptyElim f
   RelMap R x := letI := model G

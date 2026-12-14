@@ -10,7 +10,7 @@ namespace VCSimpler.FO.TriangleGraph.T2
 
 open FirstOrder FirstOrder.Language HubFormulas
 
-variable {L : Language.{0,0}} [∀ n, Countable (L.Relations n)]
+variable {L : Language.{0,0}} [∀ n, Encodable (L.Relations n)]
 
 /-- Expanding distinct entries restores the equality pattern of the literal
 and leaves exactly those entries as the arguments of its test. -/

@@ -57,7 +57,7 @@ theorem realize_guard (G : SimpleGraph V) (w : Fin n → V) (p : TestIndices.Pat
   · rintro rfl
     exact TestIndices.firstIndex_eq_iff w
 
-variable {L : Language.{0,0}} [∀ n, Countable (L.Relations n)]
+variable {L : Language.{0,0}} [∀ n, Encodable (L.Relations n)]
 
 noncomputable def literal (R : L.Relations n) (s : Bool) : lang.Formula (Fin n) :=
   Formula.iSup fun p : TestIndices.Pattern n =>

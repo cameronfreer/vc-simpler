@@ -183,7 +183,7 @@ open FirstOrder FirstOrder.Language HubFormulas
 
 /-- Forgetting the centers and their partition leaves the same graph in every
 countable model with infinitely many decoded centers. -/
-theorem model_tips_iso {L : Language.{0,0}} [∀ n, Countable (L.Relations n)] [L.IsRelational]
+theorem model_tips_iso {L : Language.{0,0}} [∀ n, Encodable (L.Relations n)] [L.IsRelational]
     {V W : Type} [Countable V] [Countable W] (S : L.Theory) (G : SimpleGraph V) (H : SimpleGraph W)
     [Infinite {x // Owner G x}] [Infinite {y // Owner H y}] :
     letI := model G

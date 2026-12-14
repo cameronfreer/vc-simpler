@@ -17,7 +17,7 @@ variable {X Y V W : Type} {G : SimpleGraph V} {H : SimpleGraph W}
 
 /-- The relations queried by tests of size at most r, including both signs
 and all equality patterns that occur within this bound. -/
-noncomputable def testSymbols (L : Language.{0,0}) [∀ n, Countable (L.Relations n)]
+noncomputable def testSymbols (L : Language.{0,0}) [∀ n, Encodable (L.Relations n)]
     (r : ℕ) : Finset (Σ n, L.Relations n) :=
   let atoms : {a : Atom L | a.size ≤ r}.Finite :=
     (Set.finite_le_nat r).preimage (Atom.size_injective L).injOn
@@ -30,7 +30,7 @@ def PreservesRelations (s : Finset (Σ n, L.Relations n)) (e : X ≃ Y) : Prop :
   ∀ {n} (R : L.Relations n), ⟨n, R⟩ ∈ s → ∀ x : Fin n → X,
     RelMap R (e ∘ x) ↔ RelMap R x
 
-variable [∀ n, Countable (L.Relations n)]
+variable [∀ n, Encodable (L.Relations n)]
 
 namespace Presents
 
