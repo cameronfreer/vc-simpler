@@ -112,3 +112,14 @@ public import VCSimpler.FO.GraphOrbits
 public import VCSimpler.FO.WeakRefinement
 public import VCSimpler.FO.AuxiliaryObstruction
 public import VCSimpler.FO.AuxiliaryRemarking
+public import VCSimpler.FO.AuxiliaryMapWeights
+public import VCSimpler.FO.AuxiliarySupport
+public import VCSimpler.FO.AuxiliaryProjection
+public import VCSimpler.FO.AuxiliaryBlockMaps
+public import VCSimpler.FO.AuxiliaryFinite
+public import VCSimpler.FO.AuxiliaryClone
+public import VCSimpler.FO.AuxiliaryCuts
+public import VCSimpler.FO.AuxiliaryFiniteClosure
+public import VCSimpler.FO.AuxiliaryAxioms
+public import VCSimpler.FO.TriangleElementary
+public import VCSimpler.FO.UnsignedSystems
