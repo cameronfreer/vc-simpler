@@ -1290,7 +1290,13 @@ run_cmd do
     ``Auxiliary.graphTheory_effective_positive_free,
     ``Auxiliary.graphTheory_effective_positive_of_axioms,
     ``Auxiliary.graphTheory_effective_positive_of_prenex,
-    ``Auxiliary.graphTheory_re_of_presentation]
+    ``Auxiliary.graphTheory_re_of_presentation,
+    ``EffectivePrenex.prim_matrix,
+    ``EffectivePrenex.prim_prefixCode,
+    ``EffectivePrenex.range_prefixCode,
+    ``EffectivePrenex.re_fragment,
+    ``EffectivePrenex.model_fragment_iff,
+    ``EffectivePrenex.effective_of_presentation]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
