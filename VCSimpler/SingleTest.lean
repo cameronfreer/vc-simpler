@@ -150,16 +150,16 @@ theorem Receiver.occurs_iff (r : Receiver ξ l) (hd : A.Embeds D (Fin.castAddEmb
 /-- One finite cover decides the whole bounded list, including requests
 of arbitrary length. The same finite test works on every larger cover. -/
 theorem Receiver.finite_window (r : Receiver ξ l) (A : Context ξ l) (m : ℕ) :
-    ∃ B ≥ A, ∀ C ≥ B, ∀ {q} (D : Chart (Fin (A.size+q)) ξ),
-      A.chart.Embeds D (Fin.castAddEmb q) → D.topGrade ≤ m →
-      ((∃ ys : Fin q → M, Occurs l D (Fin.append A.point ys)) ↔ A.Allows C D) := by
+    ∃ B ≥ A, ∀ C ≥ B, ∀ P ≤ A, ∀ {q} (D : Chart (Fin (P.size+q)) ξ),
+      P.chart.Embeds D (Fin.castAddEmb q) → D.topGrade ≤ m →
+      ((∃ ys : Fin q → M, Occurs l D (Fin.append P.point ys)) ↔ P.Allows C D) := by
   obtain ⟨B,ab,stable⟩ := A.window r.1 m
   refine ⟨B,ab,?_⟩
-  intro C bc q D hd hm
-  rw [stable C bc D hd hm]
+  intro C bc P pa q D hd hm
+  rw [stable C bc P pa D hd hm]
   by_cases fixed : D.Fixed (Fin.castAddEmb q)
-  · exact iff_of_true (r.one.finite r.1 hd (fun _ => fixed) le_top A.occurs) (.inl fixed)
-  rw [r.occurs_iff hd A.occurs]
+  · exact iff_of_true (r.one.finite r.1 hd (fun _ => fixed) le_top P.occurs) (.inl fixed)
+  rw [r.occurs_iff hd P.occurs]
   simp [fixed]
 
 /-- The testing point depends only on the two charts, so the *same* point request
