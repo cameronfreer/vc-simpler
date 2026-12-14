@@ -48,7 +48,15 @@ run_cmd do
     ``OneSide.trace_C, ``OneSide.trace_D, ``OneSide.minimal_C, ``OneSide.protected_top,
     ``Intrinsic.Witness.weak, ``Intrinsic.Witness.admitted,
     ``Intrinsic.System.Receiver.simultaneous, ``Intrinsic.System.Receiver.projected_gradeBound,
-    ``Cycle.rigid, ``Cycle.no_cross]
+    ``Cycle.rigid, ``Cycle.no_cross,
+    ``Factorial.canonical, ``Factorial.unique, ``Signed.Signs.trans, ``Signed.Signs.trace,
+    ``Signed.Signs.forget, ``Signed.Block.Legal.based_iff, ``Signed.Block.Legal.weak,
+    ``Signed.Block.Legal.lift_based, ``Signed.Block.Legal.factor, ``Signed.Join.change_iff,
+    ``Signed.Join.lift_left, ``Signed.Join.lift_right, ``Signed.Join.lift_part,
+    ``Signed.Join.keep_left, ``Signed.Join.keep_right, ``SignedCode.countable_language,
+    ``SignedCode.finite_truncation, ``SignedCode.edge_iff, ``SignedCode.change_iff,
+    ``SignedCode.determined_of_tupleR, ``SignedCode.Displays.unique, ``Signed.Cut.legal_b,
+    ``Signed.Cut.least, ``Signed.Cut.unique]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
