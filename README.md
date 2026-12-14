@@ -5,6 +5,8 @@ by Nathanael Ackerman, Cameron Freer, and Robin Knight
 The Lean formalization develops
 the one-point sentence `Coding.sentence`, its hierarchy, and the spectrum.
 Import [`VCSimpler.Spectrum`](VCSimpler/Spectrum.lean) for the main results.
+Start with
+[`VCSimpler.PaperII`](VCSimpler/PaperII.lean) for the graph theorems, or see the [Paper II proof guide](#paper-ii-in-lean).
 The full [`VCSimpler`](VCSimpler.lean) import adds the
 [bounded-list tests](#which-extensions-occur), the [weighted pair test](#the-hierarchy-from-weighted-pairs) and
 [Scott class counts](#scott-classes).
@@ -123,6 +125,32 @@ even at a terminal stage, by tying a duplicate point to x when needed.
 use the weights already present in the language. The standalone spectrum
 proof needs neither the pair tests nor the manuscript's unweighted path
 calculation.
+
+## Paper II in Lean
+
+The terminal record, directed graph and rank test refer to the same sentence
+as in Paper I. All names below belong to `VCSimpler.Reading`.
+
+| Paper II | Lean statement | Meaning |
+| --- | --- | --- |
+| §5, terminal census | [`census_iff`](VCSimpler/Census.lean), [`censusEquiv`](VCSimpler/ModelCode.lean) | Every legal height and tag occurs exactly once on the isomorphism quotient. |
+| §6, one block | [`rounds_iff`](VCSimpler/Arrows.lean), [`survives_top`](VCSimpler/Pruning.lean) | At grade d, surviving i rounds means the least offset reaches d + i. After ω times the stage ordinal the survivors are precisely the current top. |
+| §6, reading the labels | [`forest_stamp`](VCSimpler/PathSize.lean) | Outgoing paths give the singleton grade. Incoming paths give the ordinal round. |
+| §6, terminal distinctions | [`star_iff`](VCSimpler/Links.lean), [`Records.view`](VCSimpler/RecordView.lean) | A bound, whether the least row is constant, and the presence of a point with no remaining link determine the tag. |
+| Theorem 1.2, isomorphism | [`forest_classifies`](VCSimpler/ForestIso.lean), [`forest_acyclic`](VCSimpler/Acyclic.lean) | The single binary relation `Edge` classifies countable models. Its underlying simple graph is acyclic. |
+| §6, first stationary round | [`first_stationary`](VCSimpler/StoppingTime.lean) | The quotient by ω recovers the height, including at empty top and unbounded grade. |
+| Proposition 6.3 | [`rankCut_iff`](VCSimpler/ForestRank.lean), [`model_rank_test`](VCSimpler/PaperII.lean) | Bounding the well-founded predecessor ranks, including an extra common root, gives exactly the height and record criterion at every cut. |
+
+`Tag` uses `.inr K` for a generic bound, including zero and infinity.
+`.inl (j,true)` means a determining root of positive grade j with a uniform
+row. `.inl (j,false)` means a bounded last block and requires j ≥ 2.
+The bound-zero generic first occurs at positive height.
+
+The extra root in `RankCut` distinguishes two cases at a positive limit.
+If the last top is empty, the individual ranks are all below the cut
+and the common root attains it. In the unbounded generic there is an
+infinite path below that root. The new theorem applies to arbitrary cuts
+and isolates the model-theoretic part of the effective upper bound.
 
 ## Scott classes
 
@@ -371,11 +399,11 @@ census and graph reductions are outside this formalization.
 
 The Lean statements use TauCeti's single-point back-and-forth, potential
 isomorphism for full processes, and equality of realized tuple levels for
-initial segments. The remaining manuscript results include the general
-linear-order construction, the unweighted forest dictionary, the complete
-terminal realization and individual rank tables, the finite-tuple variants,
-the topology and multiplicity of processes,
-and the Turing degree and index-set results. The ℵ₂ count is for potential-isomorphism
+initial segments. Paper II ends with a detailed scope statement. Hand proofs
+include the arbitrary linear-order construction, genericity after appending
+the bounded last block, the full individual rank tables, finite-tuple
+variants, topology and multiplicity of processes, and the effective tree
+bound, oracle programs and index-set results. The ℵ₂ count is for potential-isomorphism
 classes. Multiplicity counts actual isomorphism types within one such class.
 
 ## Verification
@@ -391,6 +419,7 @@ lake build VCSimpler.Spectrum
 lake build
 lake env lean scripts/ProofSize.lean
 PROOF_FIRST=VCSimpler.not_vaughtConjecture lake env lean scripts/ProofSize.lean
+PROOF_FIRST=VCSimpler.Reading.forest_classifies lake env lean scripts/ProofSize.lean
 PAIRS_FIRST=1 lake env lean scripts/ProofSize.lean
 PROCESS_FIRST=1 lake env lean scripts/ProofSize.lean
 wc -l VCSimpler.lean VCSimpler/*.lean | tail -1
@@ -412,6 +441,11 @@ script fails on any axiom outside `propext`, `Classical.choice` and `Quot.sound`
 
 At the Paper I commit `0a00af1`, the audit gives **3,948** local lines for the spectrum alone,
 5,349 with the Scott counts and 6,373 across all 57 audited targets.
+
+With Paper II, the spectrum still uses **3,948** local lines. Measured alone,
+`forest_classifies` uses **5,373**. The union across all **183** audited
+declarations uses **10,627**. Comparator checks the independent Paper I
+spectrum statement. The Lean audit covers the additional targets.
 
 For comparison, the earlier audits gave the following counts.
 
