@@ -13,13 +13,14 @@ Matthew Harrison-Trainor, and Caroline Terry, as well as from
 [Matthew Harrison-Trainor’s Lean repository](https://github.com/MatthewHT/Vaughts-conjecture).
 
 [`VCSimpler.finite_profile_spectrum`](VCSimpler/Spectrum.lean) proves
-that a sentence of $L_{\omega_1,\omega}$ has exactly $\aleph_1$ countable
+that a particular sentence of $L_{\omega_1,\omega}$ has exactly $\aleph_1$ many countable
 models up to isomorphism and no perfect family of pairwise
 nonisomorphic countable models.
 
-The [first-order development](VCSimpler/FO.lean) includes the
-[count of admitted systems](VCSimpler/FO/Count.lean) and the
-[compact antichain bound](VCSimpler/FO/SystemCompact.lean).
+The proof of this infinitary theorem passes [Comparator](comparator/README.md)
+against an independent statement, with both Lean and Nanoda checking the proof.
+
+The Lean formalization of the first-order counterexample is in progress.
 
 ## Lean
 
@@ -30,5 +31,4 @@ lake env lean scripts/FirstOrderAudit.lean
 ```
 
 Import `VCSimpler.Spectrum` for the infinitary theorem or `VCSimpler` for
-the full library. The audits check axiom dependencies. [Comparator](comparator/README.md)
-checks the spectrum proof against an independent statement.
+the full library. The audits check axiom dependencies.
