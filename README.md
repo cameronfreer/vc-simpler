@@ -17,12 +17,13 @@ that a particular sentence of $L_{\omega_1,\omega}$ has exactly $\aleph_1$ many 
 models up to isomorphism and no perfect family of pairwise
 nonisomorphic countable models.
 
-The proof of this infinitary theorem passes [Comparator](comparator/README.md)
-against an independent statement, with both Lean and Nanoda checking the proof.
+[The first-order theorem](VCSimpler/FO/DecidableFirstOrderCounterexample.lean)
+gives a small decidable complete theory of simple graphs with the same spectrum
+and a computable $\forall\exists$ axiomatization. Every homomorphism between
+models is an elementary embedding.
 
-[The first-order theorem](https://github.com/cameronfreer/vc-simpler/pull/35) gives a small complete
-theory of simple graphs with the same spectrum. [Comparator](https://github.com/cameronfreer/vc-simpler/pull/37)
-checked this result with Lean and Nanoda. The computability proofs are in progress.
+[Comparator](comparator/README.md) checked both theorems against independent
+statements using Lean, Nanoda, con-leche, and con-ron.
 
 ## Lean
 
