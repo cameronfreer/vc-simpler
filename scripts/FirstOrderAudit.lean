@@ -1079,7 +1079,9 @@ run_cmd do
     ``Auxiliary.PrimeModel.exists_graph,
     ``Auxiliary.PrimeModel.GraphCandidate.noUnused,
     ``Auxiliary.PrimeModel.GraphCandidate.noHeight,
-    ``Auxiliary.PrimeModel.GraphCandidate.iso]
+    ``Auxiliary.PrimeModel.GraphCandidate.iso,
+    ``Auxiliary.graphTheory_diameter,
+    ``VCSimpler.FO.firstOrderCounterexample]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
