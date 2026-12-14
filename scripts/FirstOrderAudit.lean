@@ -1436,7 +1436,28 @@ run_cmd do
     ``Auxiliary.EffectiveMaps.re_legalInputs,
     ``Auxiliary.EffectiveMaps.re_S5,
     ``Auxiliary.EffectiveMaps.primrec_batch,
-    ``Auxiliary.EffectiveMaps.batch_spec]
+    ``Auxiliary.EffectiveMaps.batch_spec,
+    ``Auxiliary.OrbitCertificates.exists_window,
+    ``Auxiliary.OrbitCertificates.Window.determines,
+    ``Auxiliary.OrbitCertificates.Window.orbit,
+    ``Auxiliary.OrbitCertificates.primrec_counter,
+    ``Auxiliary.OrbitCertificates.computable_passes,
+    ``Auxiliary.OrbitCertificates.pr_batch,
+    ``Auxiliary.OrbitCertificates.pr_markBatch,
+    ``Auxiliary.OrbitCertificates.pr_centerBatch,
+    ``Auxiliary.OrbitCertificates.pr_ready,
+    ``Auxiliary.OrbitCertificates.pr_compares,
+    ``Auxiliary.OrbitCertificates.whole_iff,
+    ``Auxiliary.OrbitCertificates.lift,
+    ``Auxiliary.OrbitCertificates.re_cert,
+    ``Auxiliary.OrbitCertificates.encode,
+    ``Auxiliary.OrbitCertificates.sound,
+    ``Auxiliary.OrbitCertificates.dense,
+    ``Auxiliary.OrbitCertificates.supply,
+    ``Auxiliary.OrbitCertificates.enumerableBases,
+    ``Auxiliary.OrbitCertificates.computable_prime,
+    ``Auxiliary.OrbitCertificates.orbitFormula,
+    ``Auxiliary.OrbitCertificates.orbitFamily]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
