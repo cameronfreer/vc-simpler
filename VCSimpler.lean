@@ -25,3 +25,4 @@ public import VCSimpler.PairCut
 public import VCSimpler.Rejection
 public import VCSimpler.TwoMarks
 public import VCSimpler.ThreeVertices
+public import VCSimpler.SurvivingBounds
