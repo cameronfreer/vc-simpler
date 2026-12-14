@@ -1518,7 +1518,16 @@ run_cmd do
     ``Auxiliary.graphTheory_positive_elimination,
     ``Auxiliary.graphTheory_decidable_age,
     ``Auxiliary.graphTheory_computable_prime,
-    ``VCSimpler.FO.effectiveFirstOrderCounterexample]
+    ``VCSimpler.FO.effectiveFirstOrderCounterexample,
+    ``EffectivePrenex.prim_isShape,
+    ``EffectivePrenex.isShape_iff,
+    ``EffectivePrenex.isShape_code,
+    ``EffectivePrenex.prim_shape,
+    ``EffectivePrenex.computable_shape,
+    ``EffectivePrenex.fragment_iff,
+    ``EffectivePrenex.computable_fragment,
+    ``Auxiliary.graphTheory_decidable_fragment,
+    ``VCSimpler.FO.decidableFirstOrderCounterexample]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do

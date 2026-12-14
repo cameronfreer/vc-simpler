@@ -407,3 +407,6 @@ public import VCSimpler.FO.AuxiliaryEffectiveTransfer
 public import VCSimpler.FO.AuxiliaryEffectivePresentation
 public import VCSimpler.FO.EffectiveFirstOrderCounterexample
 public import VCSimpler.FO.AuxiliaryComputability
+public import VCSimpler.FO.TriangleDecidablePrenexScan
+public import VCSimpler.FO.TriangleDecidablePrenex
+public import VCSimpler.FO.DecidableFirstOrderCounterexample
