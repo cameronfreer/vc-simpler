@@ -10,7 +10,9 @@ public import VCSimpler.FO.Language
 namespace VCSimpler.FO.SignedCode
 
 open Finset Signed TableCode FirstOrder
-open Signature (width)
+
+/-- Both signed table symbols use the edge size of the power representation. -/
+abbrev width := Supports.Rule.width .power
 
 attribute [-instance] VCSimpler.binaryParts
 local instance : PartPolicy false := ⟨⟩
@@ -270,17 +272,16 @@ theorem edge_iff (a : Fin (width n) → D) :
 
 variable {P Q : Finset (Finset X)} {U W : Finset D}
 
-theorem distinct_vertices (h : Supports.Block n s univ P W)
+theorem distinct_vertices (h : Supports.Block n s univ P W .power)
     {a : Fin n → Fin (width n) → D} {u v : D}
     (r : tupleR p s t (pack a u v)) (i : Fin n) : Function.Injective (a i) := by
   obtain ⟨b, hb, _⟩ := (tupleR_pack p s t a u v).mp r
   have eq : (univ.image (a i)).card = (univ : Finset (Fin (width n))).card := by
     rw [hb i, h.card_support (mem_univ _), card_univ, Fintype.card_fin]
-    rfl
   exact fun _ _ e => (card_image_iff.mp eq) (mem_univ _) (mem_univ _) e
 
 omit [NeZero n] in
-theorem list_support (h : Supports.Block n s univ P W) (x : X) :
+theorem list_support (h : Supports.Block n s univ P W .power) (x : X) :
     ∃ a : Fin (width n) → D, univ.image a = s x := by
   let e : ↥(s x) ≃ Fin (width n) := (s x).equivFinOfCardEq (h.card_support (mem_univ x))
   refine ⟨fun j => (e.symm j).val, ?_⟩
@@ -293,7 +294,7 @@ theorem list_support (h : Supports.Block n s univ P W) (x : X) :
     exact mem_image.mpr ⟨e ⟨y, hy⟩, mem_univ _, by simp⟩
 
 omit [NeZero n] in
-theorem part_iff_closure (h : Supports.Block n s univ P W) (A : Finset X) :
+theorem part_iff_closure (h : Supports.Block n s univ P W .power) (A : Finset X) :
     A ∈ P ↔ Supports.closure s univ A = A := by
   have least := h.least (subset_univ A)
   exact ⟨fun ha => Finset.Subset.antisymm (least.2 ⟨ha, Subset.refl _⟩) least.1.2,
@@ -302,7 +303,7 @@ theorem part_iff_closure (h : Supports.Block n s univ P W) (A : Finset X) :
 /-- After identifying edges by their supports, equality of the raw table
 relations determines the signed block, even with different padding places. -/
 theorem determined_of_tupleR {q : Signed.Block X} (ht : Function.Injective t)
-    (h : Supports.Block n s univ P W) (g : Supports.Block n s univ Q U)
+    (h : Supports.Block n s univ P W .power) (g : Supports.Block n s univ Q U .power)
     (hp : ∀ A, p.part A ↔ A ∈ P) (hq : ∀ A, q.part A ↔ A ∈ Q)
     (same : ∀ z, tupleR (n := n) p s t z ↔ tupleR (n := n) q s t z) : p = q := by
   have inj : Function.Injective s :=
@@ -338,7 +339,7 @@ variable {p s t}
 
 /-- Padded queries can be made directly against the interpretation of Rₙ. -/
 theorem Displays.reads_iff (display : Displays p s t n)
-    (h : Supports.Block n s univ P W) (B : Finset X) (x : X) (u v : D) :
+    (h : Supports.Block n s univ P W .power) (B : Finset X) (x : X) (u v : D) :
     Reads p t n B x u v ↔
       ∃ (b : Fin n → X) (a : Fin n → Fin (width n) → D),
         mask b = B ∧ b 0 = x ∧ (∀ i, univ.image (a i) = s (b i)) ∧
@@ -384,7 +385,7 @@ theorem Displays.edge (display : Displays p s t n)
 
 theorem Displays.unique {q : Signed.Block X} (display : Displays p s t n)
     (other : Displays q s t n) (ht : Function.Injective t)
-    (h : Supports.Block n s univ P W) (g : Supports.Block n s univ Q U)
+    (h : Supports.Block n s univ P W .power) (g : Supports.Block n s univ Q U .power)
     (hp : ∀ A, p.part A ↔ A ∈ P) (hq : ∀ A, q.part A ↔ A ∈ Q) : p = q := by
   apply determined p t ht (n := n) (by simpa using h.bound)
   · intro A

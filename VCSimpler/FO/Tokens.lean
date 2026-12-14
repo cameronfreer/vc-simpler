@@ -42,8 +42,8 @@ theorem unique {m m' : Finset X → ℕ} (h : Counts P n q m) (h' : Counts P n q
     rw [eq] at e
     exact Nat.add_right_cancel e
 
-private theorem room (hq : P.card < q) (bound : ∀ B ∈ P, B.card ≤ n)
-    (A : Finset X) (m : Finset X → ℕ)
+private theorem room (bound : ∀ B ∈ P, B.card ≤ n)
+    (A : Finset X) (hq : (P.filter (A ⊂ ·)).card < q) (m : Finset X → ℕ)
     (small : ∀ B ∈ P, A ⊂ B → m B ≤ q ^ (n - B.card)) :
     ∑ B ∈ P.filter (A ⊂ ·), m B < q ^ (n - A.card) := by
   have pos : 0 < q := (Nat.zero_le _).trans_lt hq
@@ -57,7 +57,7 @@ private theorem room (hq : P.card < q) (bound : ∀ B ∈ P, B.card ≤ n)
       have := Finset.card_lt_card sub
       exact (small B hb sub).trans (Nat.pow_le_pow_right pos (by unfold k; omega))
     rw [Finset.sum_const,nsmul_eq_mul] at le
-    have card : F.card < q := lt_of_le_of_lt (Finset.card_filter_le ..) hq
+    have card : F.card < q := hq
     refine lt_of_le_of_lt le ?_
     conv_rhs => rw [show n - A.card = k + 1 by unfold k; omega, pow_succ']
     exact Nat.mul_lt_mul_of_pos_right card (Nat.pow_pos pos)
@@ -69,7 +69,8 @@ private theorem room (hq : P.card < q) (bound : ∀ B ∈ P, B.card ≤ n)
     rw [emp,Finset.sum_empty]
     exact Nat.pow_pos pos
 
-theorem positive_counts (bound : ∀ B ∈ P, B.card ≤ n) (hq : P.card < q) :
+theorem positive_counts_of_filter (bound : ∀ B ∈ P, B.card ≤ n)
+    (hq : ∀ A ∈ P, (P.filter (A ⊂ ·)).card < q) :
     ∃ m, Counts P n q m ∧ ∀ A ∈ P, 0 < m A := by
   suffices go : ∀ i : ℕ, ∃ m : Finset X → ℕ, ∀ A ∈ P, n - A.card < i →
       m A + ∑ B ∈ P.filter (A ⊂ ·), m B = q ^ (n - A.card) ∧ 0 < m A by
@@ -97,10 +98,25 @@ theorem positive_counts (bound : ∀ B ∈ P, B.card ≤ n) (hq : P.card < q) :
     by_cases old : n - A.card < i
     · rw [show f A = m A from ite_eq_left old]
       exact hm A ha old
-    · have h := room hq bound A m (fun B hb sub =>
+    · have h := room bound A (hq A ha) m (fun B hb sub =>
         (Nat.le_add_right ..).trans_eq (hm B hb (lt B hb sub)).1)
       simp only [f,ite_eq_right old]
       exact ⟨Nat.sub_add_cancel h.le,Nat.sub_pos_of_lt h⟩
+
+theorem positive_counts (bound : ∀ B ∈ P, B.card ≤ n) (hq : P.card < q) :
+    ∃ m, Counts P n q m ∧ ∀ A ∈ P, 0 < m A :=
+  positive_counts_of_filter bound fun _ _ => (Finset.card_filter_le ..).trans_lt hq
+
+/-- Only strict supersets contribute, even if all subsets are closed. -/
+theorem power {U : Finset X} (hu : U.card ≤ n) (parts : ∀ B ∈ P, B ⊆ U) :
+    ∃ m, Counts P n (2^n) m ∧ ∀ A ∈ P, 0 < m A := by
+  apply positive_counts_of_filter fun B hb => (Finset.card_le_card (parts B hb)).trans hu
+  intro A ha
+  have smaller : P.filter (A ⊂ ·) ⊂ P := Finset.filter_ssubset.mpr ⟨A, ha, fun h => h.2 (by rfl)⟩
+  have sub : P ⊆ U.powerset := fun B h => Finset.mem_powerset.mpr (parts B h)
+  refine (Finset.card_lt_card smaller).trans_le ((Finset.card_le_card sub).trans ?_)
+  rw [Finset.card_powerset]
+  exact Nat.pow_le_pow_right (by decide) hu
 
 /-- The chosen alphabet works uniformly, even with all subsets as parts. -/
 theorem canonical {U : Finset X} (hu : U.card ≤ n) (parts : ∀ B ∈ P, B ⊆ U) :

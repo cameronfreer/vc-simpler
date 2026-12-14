@@ -24,8 +24,13 @@ public import VCSimpler.FO.OneSide
 public import VCSimpler.FO.TableCode
 public import VCSimpler.FO.Witness
 public import VCSimpler.FO.Cycle
+public import VCSimpler.FO.Diamond
+public import VCSimpler.FO.DiamondTests
+public import VCSimpler.FO.DiamondGeneric
+public import VCSimpler.FO.DiamondFormulas
 public import VCSimpler.FO.Signed
 public import VCSimpler.FO.SignedJoin
+public import VCSimpler.FO.SignedRetention
 public import VCSimpler.FO.SignedCode
 public import VCSimpler.FO.SignedLimit
 public import VCSimpler.FO.MarkerBlock
