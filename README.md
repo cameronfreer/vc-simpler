@@ -193,6 +193,180 @@ where an earlier height could also contribute.
 limit stage identifies all models reaching it, and otherwise preserves
 potential-isomorphism distinctions.
 
+### Tuple degrees and elementary chains
+
+[Degrees](VCSimpler/Degrees.lean) takes the smallest top grade of a
+closed cover of a tuple. At any nonzero limit below ω₂, a receiver realizes
+the tuple's back-and-forth type exactly when its bound reaches that grade.
+`rkLe_iff` computes semantic implication of realization over all small
+models reaching the level. Every natural degree occurs and every nonempty
+lower set is realized. [CountableDegrees](VCSimpler/CountableDegrees.lean)
+gets the same order by testing only countable models at countable limits.
+It builds witnesses on ℕ by applying mathlib's Rasiowa–Sikorski lemma to
+the same bounded finite conditions used in the construction on ω₁.
+
+[PrimeChains](VCSimpler/PrimeChains.lean) proves a sufficient condition
+for the unbounded generic. Each point must belong to images of receivers
+with flat determining roots of arbitrarily large grade, under maps
+preserving tuple types at the level. This includes an elementary union
+with cofinally many such stages. The construction of the other limits
+and the descriptive set theory of transition maps remain hand arguments.
+
+[TupleMoves](VCSimpler/TupleMoves.lean) proves the abstract two-move
+bound from v167, independently of the charts. A tuple relation with the
+coordinate laws and one base over which extensions are compulsory
+stabilizes after at most two refinements by finite tuple moves. The
+identification of this hypothesis with isolation in a fragment and the
+general existence proof for primes remain on paper.
+
+### Colors at grade one
+
+The variant in v168 §14 adds a color-conservation law on every grade-one
+mask. Minimal traces see every color of that mask. The numerical row and
+the definition of a lawful block stay unchanged.
+
+* [OptionalMarks](VCSimpler/OptionalMarks.lean) proves that uniform
+  protections can be switched independently.
+  [ColoredSquare](VCSimpler/ColoredSquare.lean) checks conservation on
+  every closed trace, including traces below the two input charts.
+* [ColoredStrip](VCSimpler/ColoredStrip.lean) and
+  [ColoredSpan](VCSimpler/ColoredSpan.lean) paste ordinary squares.
+  [ProtectionRouting](VCSimpler/ProtectionRouting.lean) proves
+  `Chart.Painted.amalgamate` for arbitrary named charts. It gives
+  both requested protections with exact tests for minimality,
+  the intersection on the root and the maximum grade at every projection.
+* [Palette](VCSimpler/Palette.lean) classifies active palettes up to
+  permutation by the sizes of the set and its complement. For a finite
+  request only the first size matters. [ColorNames](VCSimpler/ColorNames.lean)
+  proves that on a lawful reading with a surjective coloring satisfying
+  the color law, prescribing names is equivalent to prescribing equality
+  patterns for minimal one-point requests.
+* [Intervals](VCSimpler/Intervals.lean), [ColorFork](VCSimpler/ColorFork.lean)
+  and [ColorCost](VCSimpler/ColorCost.lean) give two intervals at any
+  positive stage. The endpoints generate the interval. Each interval
+  has r surviving colors, and a joint realization over the first
+  endpoint needs exactly r+1. The lower bound allows extra intersections.
+  [ColoredDegrees](VCSimpler/ColoredDegrees.lean) computes implication
+  of the finite permission tests across all bounds and proves failure
+  for every principal list of positive grade-one support.
+
+The colored proofs use the actual charts and readings with a separate
+color function. The new sentence's syntax and identification of its
+models, passage to all named receiver levels, identification of the
+finite tests with limit types, and the application to Larson's question
+remain hand proofs. The spectrum and minimality theorems above concern
+the original sentence.
+
+### Earlier bases and exceptional lists
+
+[FirstBase](VCSimpler/FirstBase.lean) works in the original receivers
+on arbitrary carriers. For a finite closed root, `EarlierBase` asks that
+each finite closed extension have a cover whose lower diagram forces
+agreement on the extension at every depth over the root. At the preceding
+stage this holds exactly when the root determines the successor receiver
+and contains a new departure. The file also proves the existence criterion
+and excludes earlier bases in receivers admitting a further successor.
+
+The other v169 results are independent implications with explicit inputs.
+
+* [RowCost](VCSimpler/RowCost.lean) uses two copies of one extension to
+  show why a low has to remain visible on a minimal trace.
+* [ListDescent](VCSimpler/ListDescent.lean) traces an omission through
+  two tables with attainable upper bounds and finite positive witnesses.
+  It gives either approximation by strict sublists or a missing joint
+  diagram. [CutImitation](VCSimpler/CutImitation.lean) derives imitation
+  from the transfer properties of an anchor in a pointed model.
+* [JointTrace](VCSimpler/JointTrace.lean) proves the obstruction to
+  separate tests, even allowing extra tests that transfer over proper
+  faces. A directed cover by proper lower sets gives a cofinal half graph.
+* [OneDiagram](VCSimpler/OneDiagram.lean) proves `diagram_or_profiles`.
+  Given simultaneous matches for finite sets of columns, a diagram for
+  each match covering its columns, and a missed upper cone in every
+  individual row, a half graph occurs either for one diagram or in
+  membership in the matching lists.
+
+Identifying the earlier-base property with existential orbit tests in
+the manuscript, counting first bases, constructing pointed generics,
+and obtaining the transfer and comparison hypotheses from their tuple
+codes are hand arguments. These modules do not assume a solution to
+the general three-model question.
+
+### What is visible a step earlier?
+
+The v170 calculations separate a half graph from a positive comparison
+that puts every lower tuple before every marked tuple.
+
+* [EarlyTest](VCSimpler/EarlyTest.lean) gives the largest positive comparison
+  under equality and witness packing. It characterizes separation by
+  excluding reversals, with a single reversed pair under finite refinement.
+* [Rejection](VCSimpler/Rejection.lean) uses the first marks to test candidates
+  at the second step. Packing witnesses gives monotonicity. The attainable
+  bounds give detection or approximation by strict sublists.
+  [TwoMarks](VCSimpler/TwoMarks.lean) derives two matrix alternatives using
+  the indicated imitation and packing inputs. With simultaneous finite
+  matches, the matrix can be tied to a missing diagram or to profile
+  membership in the generic.
+* [PairCut](VCSimpler/PairCut.lean) works directly with the ternary bits,
+  colors and ordered pair positions of the five-model example. On a common
+  atomic table, inclusion of finite extension lists is exactly reverse
+  inclusion of genuine vertex sets. All atomic values at a genuine singleton
+  are forced, including the diagonal bit. The file also checks failure of every
+  positive separator given the two placements and the extension rules.
+  [ThreeVertices](VCSimpler/ThreeVertices.lean) verifies the three-vertex
+  reversal with its two finite boundaries and strict list inclusion.
+
+The interpretation of the abstract hypotheses in tuple codes, the optional
+extra parameters and subsequence refinements, and the construction of the
+placements, countable models and rank census are hand proofs.
+
+### Hidden filters and limits of embeddings (v171)
+
+[ExactSplit](VCSimpler/ExactSplit.lean) works in the actual receivers.
+Once every stamp of an enumerated closed donor is visible at β, its
+minimality over the fixed root is equivalent to rigidity from β onwards.
+If it is nonminimal, the replacement over that root can be requested as
+a minimal donor and first differs at β + 1. The comparison here is
+TauCeti's single-point BFEquiv. The proof reuses the delayed block of
+[FirstBase](VCSimpler/FirstBase.lean).
+
+[BoundedCells](VCSimpler/BoundedCells.lean) proves pointed uniqueness for
+arbitrary countable relational structures at a nonzero limit. Only one
+model needs comparison cutoffs for its one-point extensions over each
+tuple containing the parameters. Each earlier comparison cell can have
+its own cutoff. This uses TauCeti's single-point back-and-forth and its
+isomorphism theorem for countable structures.
+
+The following files check independent steps of the general argument.
+
+* [FilterRows](VCSimpler/FilterRows.lean) proves that the two ceilings
+  commute under interpolation. Given amalgamation of individual later
+  configurations, the joint row has exact images and is the greatest
+  monotone assignment respecting both sides.
+* [ListSandwich](VCSimpler/ListSandwich.lean) characterizes transfer of
+  existential upper bounds by inclusion of lists. Given finite copying,
+  a failed transfer produces approximation by strict sublists over the
+  original witness.
+* [ReturnMaps](VCSimpler/ReturnMaps.lean) proves an exact criterion for
+  a coherent witness on a tail of every path of composable moves.
+  Witness names are countable. The marked states need no orbit bound.
+  [SurvivingBounds](VCSimpler/SurvivingBounds.lean) checks the finite
+  positive test at the union, reduction of a finite set of candidates
+  under no reentry, and failure of testing only stationary returns.
+* [LateSplit](VCSimpler/LateSplit.lean) uses the existing two-move theorem
+  to extract a shortest nonisolated tuple from instability after two
+  refinements. Given single-copy approximation and isolation in the copy,
+  it constructs a comparison matrix with any required lower bounds on
+  its depths.
+* [MarkedDiagram](VCSimpler/MarkedDiagram.lean) packs one diagram using
+  one mark per step. If this fails, a partial chain exhibits a list
+  approximated from below. Its input is the one-step bound with any
+  finite positive demands.
+
+The prime existence argument, the application of the moving-state
+criterion to direct limits, and the production of comparison bounds
+from thinness remain manuscript arguments. The external hidden-filter
+census and graph reductions are outside this formalization.
+
 ### Scope
 
 The Lean statements use TauCeti's single-point back-and-forth, potential
@@ -201,7 +375,7 @@ initial segments. The remaining manuscript results include the general
 linear-order construction, the unweighted forest dictionary, the complete
 terminal realization and individual rank tables, the finite-tuple variants,
 the topology and multiplicity of processes,
-and the degree and index-set results. The ℵ₂ count is for potential-isomorphism
+and the Turing degree and index-set results. The ℵ₂ count is for potential-isomorphism
 classes. Multiplicity counts actual isomorphism types within one such class.
 
 ## Verification
@@ -236,9 +410,8 @@ and `PAIRS_FIRST=1` moves the stopping tests ahead of the Scott counts.
 The same target list drives both the line count and the axiom check. The
 script fails on any axiom outside `propext`, `Classical.choice` and `Quot.sound`.
 
-The v172 audit gives **3,948** local lines for the spectrum alone,
+At the Paper I commit `0a00af1`, the audit gives **3,948** local lines for the spectrum alone,
 5,349 with the Scott counts and 6,373 across all 57 audited targets.
-The whole library has 8,948 lines including comments and blank lines.
 
 For comparison, the earlier audits gave the following counts.
 
@@ -254,6 +427,32 @@ For comparison, the earlier audits gave the following counts.
 | Same plus size, descriptions, segments and total count | — | 5,966 |
 | Union of all 46 axiom-checked targets | — | 6,013 |
 | Entire library including imports, comments and blanks | 7,763 | 8,511 |
+
+On the v167 branch generalizing the sample construction adds 2 lines,
+tuple degrees and ideals add 81, pointed chains add 58 and countable
+witnesses add 100. The general two-move bound adds 72 lines.
+Those 59 targets used 6,326 lines in v167, with 3,952 for the spectrum.
+
+In v168 the concentration proof brings the original spectrum path to
+3,948 local lines. The first 59 targets use 6,322. The explicit minimality
+theorem adds 3 lines and the color theorems add 970. The 79 audited
+targets together use 7,295 local lines. All counts exclude TauCeti and
+mathlib and use the same declaration-range method.
+
+In v169 the original spectrum still uses 3,948 local lines. The earlier
+base results add 279 lines to the previous union. The row, list and cut
+results add another 399. All 95 audited targets together use 7,973 lines.
+
+In v170 the spectrum path is unchanged. The comparison criterion adds 53
+lines, rejection adds 86, the ordered pair tables add 145 and the two-mark
+argument adds 62. The three-vertex example adds 44. The 110 audited
+targets use 8,363 local lines in total.
+
+In v171 the spectrum still uses 3,948 local lines. The 19 additional
+targets add 558 lines to the audited union, giving 8,921 across 129 targets.
+The breakdown is 61 for filter rows, 184 for moving parameters, 99 for
+late comparisons, 73 for splitting in receivers, 52 for packing diagrams,
+33 for upper bounds on lists and 56 for pointed uniqueness.
 
 The standalone spectrum went from 4,159 local lines at `3999b93` to
 4,123, 4,133, 3,975, 3,971 and 3,952 at the heads of PRs #1 through #5.
