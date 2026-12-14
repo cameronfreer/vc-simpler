@@ -177,6 +177,8 @@ theorem serve {f : A ↪ C} {g : A ↪ D} (p : Placement f g X)
       (∀ x, c.label x = H.label (p.left x)) ∧
       (∀ V, H.tables.closed V → V ≠ Finset.univ →
         (c.piece p.left).closed V ∨ (d.piece p.right).closed V ∧ V.card ≤ Fintype.card D) ∧
+      (∀ β, β ≤ ξ → ∀ V, H.tables.MinimalOver (startingMask H.label β) (V.map p.left) ↔
+        c.tables.MinimalOver (startingMask c.label β) V) ∧
       ∀ β, β ≤ ξ → MinimalAt H p.left β ∧ H.atGrade β = c.atGrade β ∧
         ∀ x ∈ startingMask c.label β, H.tables.row (startingMask H.label β) (p.left x) =
           c.tables.row (startingMask c.label β) x := by
@@ -204,7 +206,7 @@ theorem serve {f : A ↪ C} {g : A ↪ D} (p : Placement f g X)
   let H := forget G _ big proper maximal
   have kept (V) : H.tables.closed V ↔ G.tables.closed V ∧ V ≠ carrier p.left := Iff.rfl
   refine ⟨H,⟨?_,hr.order,hr.row,hr.label⟩,fun h => (kept _ |>.mp h).2 rfl,?_,
-    hl.order,hl.row,hl.label,?_,all⟩
+    hl.order,hl.row,hl.label,?_,?_,all⟩
   · intro S
     rw [kept,← hr.closed]
     refine (and_iff_left ?_).symm
@@ -220,5 +222,10 @@ theorem serve {f : A ↪ C} {g : A ↪ D} (p : Placement f g X)
     · exact .inl old
     · have sub : V ⊆ carrier p.right := new.1
       exact .inr ⟨new,by simpa [carrier] using Finset.card_le_card sub⟩
+  · intro β hβ V
+    change G.tables.MinimalOver (startingMask G.label β) (V.map p.left) ↔ _
+    have sub : V.map p.left ⊆ carrier p.left := Finset.map_subset_map.mpr (Finset.subset_univ V)
+    erw [Tables.minimalOver_iff_factor G.legal ((hl.closed _).mp c.tables.univ_closed) sub,
+      hl.trace_start,hl.minimal_map,and_iff_right (all β hβ).1]
 
 end VCSimpler.FO
