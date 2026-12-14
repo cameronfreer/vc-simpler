@@ -28,19 +28,16 @@ theorem supporting_cover (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.s
   cases bound : gradeBound ξ l using ENat.recTopCoe with
   | top =>
     -- No finite limiting offset is possible. Realize the cutoff j simultaneously.
-    obtain ⟨B,ab,cap⟩ := A.approximate rec.1 j
-    obtain ⟨C,bc,high⟩ := B.higher rec.1 bound (max j A.topGrade)
-    refine ⟨C,ab.trans bc,(le_max_left ..).trans high.le,?_,fun i hi => ?_⟩
-    · rw [indices_inclusion rec.1 (ab.trans bc)]
-      intro m
-      apply ((le_max_right ..).trans_lt high).ne
-      apply (chart_embeds rec.1 (ab.trans bc)).fixed_grade
-      simpa only [Chart.Fixed,carrier,Finset.map_eq_image] using! m
-    · have lim : limiting ξ l (A.point i) = ⊤ := by
-        by_contra finite
-        exact terminal ⟨_,canonical_receives rec bound ((A.occurs.2 i).trans (mem_finalTop.mp hi)) finite⟩
-      exact (le_min (lim ▸ le_top : ↑j ≤ limiting ξ l (A.point i)) le_rfl).trans
-        ((cap C bc i hi).ge.trans (min_le_left ..))
+    obtain ⟨Q,aq,cap⟩ := A.approximate rec.1 j
+    obtain ⟨B,qb,high⟩ := Q.higher rec.1 bound j
+    obtain ⟨C,bc,nm⟩ := exists_nonminimal (noSeed B)
+    have ab := aq.trans qb
+    refine ⟨C,ab.trans bc,high.le.trans (grade_mono rec.1 bc),fun m =>
+      nm (m.mono fun _ h => mem_indices.mpr (ab (mem_indices.mp h))),fun i hi => ?_⟩
+    have lim : limiting ξ l (A.point i) = ⊤ := by
+      by_contra finite
+      exact terminal ⟨_,canonical_receives rec bound ((A.occurs.2 i).trans (mem_finalTop.mp hi)) finite⟩
+    exact min_eq_right_iff.mp (by simpa [lim] using cap C (qb.trans bc) i hi)
   | coe K =>
     -- A nonminimal step at maximum grade forces the uniform row on the entire trace.
     obtain ⟨B,ab,hb⟩ := exists_full_grade rec.1 A bound
@@ -48,24 +45,53 @@ theorem supporting_cover (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.s
     have eq := le_antisymm (grade_mono rec.1 bc)
       ((ENat.natCast_le_natCast.mp (C.grade_le_bound.trans_eq bound)).trans_eq hb.symm)
     have full := (ENat.natCast_le_natCast.mp (allowed.trans_eq bound)).trans_eq (hb.symm.trans eq)
-    refine ⟨C,ab.trans bc,full,?_,fun i hi => ?_⟩
-    · intro m
-      exact nm (m.mono fun _ h => mem_indices.mpr (ab (mem_indices.mp h)))
-    · have fits := chart_fits rec.1 bc
-      have grade := (chart_embeds rec.1 bc).grade_map (finalTop B.chart.label)
-      rw [Finset.map_eq_image] at grade
-      change B.topGrade = C.chart.tables.grade ((finalTop B.chart.label).image (inclusion bc)) at grade
-      rw [top_trace rec.1] at grade
-      have row := C.chart.legal.nonminimal ((fits.2.1 _).mp B.chart.tables.univ_closed)
-        (indices_inclusion rec.1 bc ▸ nm) (grade.symm.trans eq)
-      obtain ⟨k,hk⟩ := ab (Set.mem_range_self (f := A.point) i)
-      have top := mem_finalTop.mpr ((B.occurs.2 k).symm.trans
-        ((congrArg l hk).trans ((A.occurs.2 i).trans (mem_finalTop.mp hi))))
-      rw [← hk,← point_inclusion bc k,C.local_point rec.1,
-        row _ (top_trace rec.1 bc ▸ Finset.mem_image_of_mem _ top)]
-      exact ENat.natCast_le_natCast.mpr full
+    refine ⟨C,ab.trans bc,full,fun m =>
+      nm (m.mono fun _ h => mem_indices.mpr (ab (mem_indices.mp h))),fun i hi => ?_⟩
+    have e := chart_embeds rec.1 bc
+    have row := C.chart.legal.nonminimal ((e.closed _).mp B.chart.tables.univ_closed)
+      (by simpa only [indices_inclusion rec.1 bc,carrier,Finset.map_eq_image] using! nm)
+      (by erw [e.trace_top,← e.grade_map]; exact eq)
+    have top : inclusion ab i ∈ finalTop B.chart.label :=
+      mem_finalTop.mpr (((chart_embeds rec.1 ab).label i).symm.trans (mem_finalTop.mp hi))
+    rw [← point_inclusion ab i,← point_inclusion bc,C.local_point rec.1,
+      row _ (e.trace_top ▸ Finset.mem_map_of_mem _ top)]
+    exact ENat.natCast_le_natCast.mpr full
 
 end Context
+
+/-- A single strip supplies a copy of the requested point outside the entire cover. -/
+theorem receive_fresh_at_cover (rec : Receiver ξ l) (A C : Context ξ l) (ac : A ≤ C)
+    {D : Chart (Fin (A.size+1)) ξ} (hd : A.chart.Embeds D (Fin.castAddEmb 1))
+    (ready : D.Fixed (Fin.castAddEmb 1) ∨
+      D.topGrade ≤ C.topGrade ∧ Accepts D (C.localOffset ∘ A.point) ∧
+      ¬ C.chart.tables.MinimalOver (finalTop C.chart.label) (indices C.point (Set.range A.point))) :
+    ∃ ys : Fin 1 → M, Occurs l D (Fin.append A.point ys) ∧ ys 0 ∉ Set.range C.point := by
+  let f : Fin A.size ↪ Fin C.size := ⟨inclusion ac,(chart_fits rec.1 ac).1⟩
+  have emb := chart_embeds rec.1 ac
+  have support : ∃ G : Chart (Fin (C.size+1)) ξ, C.chart.Embeds G (Fin.castAddEmb 1) ∧
+      D.Embeds G (donorInclusion f 1) ∧ G.Fixed (Fin.castAddEmb 1) := by
+    rcases ready with fixed | ⟨full,cap,nm⟩
+    · obtain ⟨G,s⟩ := strip emb hd False
+      exact ⟨G,s.left,s.right,s.left_min (.inl fixed)⟩
+    rw [indices_inclusion rec.1 ac] at nm
+    apply fit_with_cap emb hd full (by simpa only [carrier,Finset.map_eq_image] using! nm)
+    obtain ⟨e,he,agree⟩ := cap
+    refine ⟨e,he,fun i hi => ?_⟩
+    have eq := agree i hi
+    rw [Function.comp_apply,← point_inclusion ac i,C.local_point rec.1] at eq
+    exact eq
+  obtain ⟨G,hC,hD,hm⟩ := support
+  obtain ⟨ys,named,lab⟩ := rec.2 _ C.chart.base _ G hC.fits
+    (by simpa only [Fixed,carrier,Finset.map_eq_image,Fin.coe_castAddEmb] using hm)
+    C.point C.occurs.1 (fun i => (C.occurs.2 i).trans (hC.label i))
+  have tuple : Fin.append C.point ys ∘ donorInclusion f 1 = Fin.append A.point ys := by
+    funext i
+    induction i using Fin.addCases with
+    | left i => simp only [Function.comp_apply,donor_left,Fin.append_left]; exact point_inclusion ac i
+    | right i => simp [donor_right]
+  refine ⟨ys,tuple ▸ (show Occurs l G _ from ⟨named,lab⟩).pull rec.1 hD,?_⟩
+  rintro ⟨i,hi⟩
+  exact (Fin.append_injective_iff.mp (diagram_of_names rec.1 named).1).2.2 i 0 hi
 
 theorem receive_at_cover (rec : Receiver ξ l) (A C : Context ξ l) (ac : A ≤ C)
     {D : Chart (Fin (A.size+1)) ξ} (hd : A.chart.Embeds D (Fin.castAddEmb 1))
@@ -73,27 +99,8 @@ theorem receive_at_cover (rec : Receiver ξ l) (A C : Context ξ l) (ac : A ≤ 
     (nm : ¬ C.chart.tables.MinimalOver (finalTop C.chart.label) (indices C.point (Set.range A.point)))
     (cap : Accepts D (C.localOffset ∘ A.point)) :
     ∃ ys : Fin 1 → M, Occurs l D (Fin.append A.point ys) := by
-  let f : Fin A.size ↪ Fin C.size := ⟨inclusion ac,(chart_fits rec.1 ac).1⟩
-  have emb := chart_embeds rec.1 ac
-  have map : indices C.point (Set.range A.point) = carrier f := by
-    rw [indices_inclusion rec.1 ac,carrier,Finset.map_eq_image]; rfl
-  obtain ⟨e,he,agree⟩ := cap
-  have shared : Accepts D (fun i => (C.chart.tables.row (finalTop C.chart.label) (f i) : ℕ∞)) := by
-    refine ⟨e,he,fun i hi => ?_⟩
-    have eq := agree i hi
-    simp only [Function.comp_apply] at eq
-    rw [← point_inclusion ac i,C.local_point rec.1] at eq
-    exact eq
-  obtain ⟨G,hC,hD,hm⟩ := fit_with_cap emb hd full (map ▸ nm) shared
-  obtain ⟨ys,named,lab⟩ := rec.2 _ C.chart.base _ G hC.fits
-    (by simpa only [carrier,Finset.map_eq_image,Fin.coe_castAddEmb] using hm)
-    C.point C.occurs.1 (fun i => (C.occurs.2 i).trans (hC.label i))
-  have tuple : Fin.append C.point ys ∘ donorInclusion f 1 = Fin.append A.point ys := by
-    funext i
-    induction i using Fin.addCases with
-    | left i => simp only [Function.comp_apply,donor_left,Fin.append_left]; exact point_inclusion ac i
-    | right i => simp [donor_right]
-  exact ⟨ys,tuple ▸ (show Occurs l G _ from ⟨named,lab⟩).pull rec.1 hD⟩
+  obtain ⟨ys,o,_⟩ := receive_fresh_at_cover rec A C ac hd (.inr ⟨full,cap,nm⟩)
+  exact ⟨ys,o⟩
 
 theorem terminal_exact (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.succ ξ))
     (noSeed : ∀ C : Context ξ l, ¬ Determines l (Set.range C.point) ξ) :
@@ -105,7 +112,8 @@ theorem terminal_exact (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.suc
   intro n a D hd _ allowed xs occ
   let A : Context ξ l := ⟨_,a,xs,occ⟩
   obtain ⟨C,ac,full,nm,high⟩ := supporting_cover rec terminal noSeed A allowed
-  apply receive_at_cover rec A C ac hd full nm
+  suffices cap : Accepts D (C.localOffset ∘ xs) from
+    (receive_fresh_at_cover rec A C ac hd (.inr ⟨full,cap,nm⟩)).imp fun _ h => h.1
   refine ⟨_,.inr (fun _ _ => rfl),fun i hi => (min_eq_right ?_).symm⟩
   exact high i (mem_finalTop.mpr ((hd.label i).trans (mem_finalTop.mp hi)))
 
