@@ -268,3 +268,4 @@ public import VCSimpler.FO.AuxiliaryAgeLimit
 public import VCSimpler.FO.AuxiliaryAgeAtomic
 public import VCSimpler.FO.AuxiliaryPrimeModel
 public import VCSimpler.FO.AuxiliaryPrimeModelGraph
+public import VCSimpler.FO.FirstOrderCounterexample
