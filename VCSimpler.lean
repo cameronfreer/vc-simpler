@@ -31,3 +31,4 @@ public import VCSimpler.ExactSplit
 public import VCSimpler.FilterRows
 public import VCSimpler.MarkedDiagram
 public import VCSimpler.ListSandwich
+public import VCSimpler.BoundedCells

@@ -116,7 +116,9 @@ run_cmd do
     ("packing finitely many marks", [``VCSimpler.Packing.pack_or_approximate,
       ``VCSimpler.Packing.certificate]),
     ("upper bounds on lists", [``VCSimpler.ListDescent.theory_le, ``VCSimpler.ListDescent.upper_or_approx,
-      ``VCSimpler.ListDescent.sandwich])]
+      ``VCSimpler.ListDescent.sandwich]),
+    ("pointed uniqueness from one side", [``VCSimpler.Delay.extend_at_limit,
+      ``VCSimpler.Delay.pointed_unique])]
   let main := ("spectrum", [``VCSimpler.finite_profile_spectrum]) :: rest ++ more
   let audited := (main.flatMap Prod.snd).eraseDups
   let standard := [``propext, ``Classical.choice, ``Quot.sound]
