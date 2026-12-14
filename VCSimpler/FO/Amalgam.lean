@@ -160,4 +160,65 @@ theorem forget_exact (c : Chart X ξ) (U : Finset X) (big : 1 < U.card)
       ∀ V, t.tables.closed V ↔ c.tables.closed V ∧ V ≠ U :=
   ⟨rfl,rfl,rfl,fun _ _ => Iff.rfl,fun _ => Iff.rfl⟩
 
+/-- A single nontrivial step of the intrinsic completion. The size
+inequality follows from the budget and the fact that the trigger is a
+proper part. Every new proper part has at most the donor's size. -/
+theorem serve {f : A ↪ C} {g : A ↪ D} (p : Placement f g X)
+    {a : Chart A ξ} {c : Chart C ξ} {d : Chart D ξ}
+    (hc : a.Embeds c f) (hd : a.Embeds d g)
+    (small : Fintype.card D < Fintype.card C)
+    (fresh : Fintype.card A < Fintype.card D)
+    (compulsory : ∀ β, β ≤ ξ → MinimalAt d g β) :
+    ∃ H : Chart X ξ, d.Embeds H p.right ∧
+      ¬ H.tables.closed (carrier p.left) ∧
+      (∀ S : Finset C, S ≠ Finset.univ → (c.tables.closed S ↔ H.tables.closed (S.map p.left))) ∧
+      (∀ S T, c.tables.Thin S T ↔ H.tables.Thin (S.map p.left) (T.map p.left)) ∧
+      (∀ S x, x ∈ S → c.tables.row S x = H.tables.row (S.map p.left) (p.left x)) ∧
+      (∀ x, c.label x = H.label (p.left x)) ∧
+      (∀ V, H.tables.closed V → V ≠ Finset.univ →
+        (c.piece p.left).closed V ∨ (d.piece p.right).closed V ∧ V.card ≤ Fintype.card D) ∧
+      ∀ β, β ≤ ξ → MinimalAt H p.left β ∧ H.atGrade β = c.atGrade β ∧
+        ∀ x ∈ startingMask c.label β, H.tables.row (startingMask H.label β) (p.left x) =
+          c.tables.row (startingMask c.label β) x := by
+  obtain ⟨G,hl,hr,geom,all⟩ := attach p hc hd compulsory
+  have big : 1 < (carrier p.left).card := by simp [carrier]; omega
+  have no : ¬ carrier p.left ⊆ carrier p.right := by
+    intro h
+    have := Finset.card_le_card h
+    simp [carrier] at this
+    omega
+  have proper : carrier p.left ≠ Finset.univ := by
+    intro eq
+    have h := p.meet
+    rw [eq,Finset.univ_inter] at h
+    have := congrArg Finset.card h
+    simp [carrier] at this
+    omega
+  have maximal : ∀ V, G.tables.closed V → carrier p.left ⊆ V →
+      V = carrier p.left ∨ V = Finset.univ := by
+    intro V hv sub
+    rcases (geom V).mp hv with whole | old | new
+    · exact .inr whole
+    · exact .inl (Finset.Subset.antisymm old.1 sub)
+    · exact (no (sub.trans new.1)).elim
+  let H := forget G _ big proper maximal
+  have kept (V) : H.tables.closed V ↔ G.tables.closed V ∧ V ≠ carrier p.left := Iff.rfl
+  refine ⟨H,⟨?_,hr.order,hr.row,hr.label⟩,fun h => (kept _ |>.mp h).2 rfl,?_,
+    hl.order,hl.row,hl.label,?_,all⟩
+  · intro S
+    rw [kept,← hr.closed]
+    refine (and_iff_left ?_).symm
+    intro eq
+    apply no
+    rw [← eq]
+    exact Finset.map_subset_map.mpr (Finset.subset_univ _)
+  · intro S properS
+    rw [kept,← hl.closed]
+    exact (and_iff_left (show S.map p.left ≠ carrier p.left from fun eq => properS (Finset.map_injective p.left eq))).symm
+  · intro V h ne
+    rcases ((geom V).mp ((kept _).mp h).1).resolve_left ne with old | new
+    · exact .inl old
+    · have sub : V ⊆ carrier p.right := new.1
+      exact .inr ⟨new,by simpa [carrier] using Finset.card_le_card sub⟩
+
 end VCSimpler.FO
