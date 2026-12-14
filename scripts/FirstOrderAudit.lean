@@ -93,7 +93,8 @@ run_cmd do
     ``Diamond.pattern_allowed, ``Diamond.test_iff, ``Diamond.literal_iff, ``Diamond.rich,
     ``Diamond.Generic.attach, ``Diamond.exists_generic, ``Diamond.map_tests, ``Diamond.iso_iff,
     ``Signed.Block.part_retain, ``Signed.Block.retain_change, ``Signed.Block.retain_trace,
-    ``Signed.Block.retain_lawful, ``Signed.Block.retain_legal]
+    ``Signed.Block.retain_lawful, ``Signed.Block.retain_legal,
+    ``Diamond.test_existential, ``Diamond.realize_test, ``Diamond.realize_literal]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do

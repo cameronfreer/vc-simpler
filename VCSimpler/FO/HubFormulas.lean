@@ -29,10 +29,10 @@ abbrev adj : lang.Relations 2 := Rel.adj
 def edge (x y : α) : lang.Formula α := adj.formula₂ (.var x) (.var y)
 def eq (x y : α) : lang.Formula α := Term.equal (.var x) (.var y)
 
-private theorem edge_qf (x y : α) : (edge x y).IsQF :=
+theorem edge_qf (x y : α) : (edge x y).IsQF :=
   (BoundedFormula.IsAtomic.rel _ _).isQF
 
-private theorem eq_qf (x y : α) : (eq x y).IsQF :=
+theorem eq_qf (x y : α) : (eq x y).IsQF :=
   (BoundedFormula.IsAtomic.equal _ _).isQF
 
 private theorem exs {n : ℕ} {φ : lang.BoundedFormula α n} (h : φ.IsExistential) :
@@ -41,7 +41,7 @@ private theorem exs {n : ℕ} {φ : lang.BoundedFormula α n} (h : φ.IsExistent
   | zero => exact h
   | succ n ih => exact ih h.ex
 
-private theorem close [Finite β] {φ : lang.Formula (α ⊕ β)} (h : φ.IsQF) :
+theorem close [Finite β] {φ : lang.Formula (α ⊕ β)} (h : φ.IsQF) :
     (φ.iExs β).IsExistential := by
   unfold Formula.iExs
   exact exs ((h.relabel _).isExistential)
@@ -60,14 +60,14 @@ theorem hub_existential (x : α) : (hub x).IsExistential := close (triple_qf ..)
 
 variable (G : SimpleGraph V)
 
-private theorem realize_edge (v : α → V) (x y : α) :
+theorem realize_edge (v : α → V) (x y : α) :
     letI := model G
     (edge x y).Realize v ↔ G.Adj (v x) (v y) := by
   let := model G
   rw [edge, Formula.realize_rel₂]
   rfl
 
-private theorem realize_eq (v : α → V) (x y : α) :
+theorem realize_eq (v : α → V) (x y : α) :
     letI := model G
     (eq x y).Realize v ↔ v x = v y := by
   let := model G
