@@ -65,8 +65,14 @@ compile_export() {
 compare() {
   local candidate=$1
   shift
+  local config="$src/comparator.json"
+  # In paranoid mode Lake registers Nanoda itself and rejects a duplicate name.
+  if [[ ${1:-} == --paranoid ]]; then
+    jq 'del(.external_kernels.nanoda)' "$config" > "$out/paranoid.json"
+    config="$out/paranoid.json"
+  fi
   COMPARATOR_BWRAP=/usr/bin/bwrap PATH="$tools:/usr/bin:/bin" \
-    "$tools/lake" comparator "$@" --config "$src/comparator.json" \
+    "$tools/lake" comparator "$@" --config "$config" \
     --challenge-from-export "$out/Challenge.ndjson" --solution-from-export "$out/$candidate.ndjson"
 }
 reject() {
