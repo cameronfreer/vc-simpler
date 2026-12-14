@@ -114,7 +114,9 @@ run_cmd do
     ("one moving point", [``VCSimpler.Delay.first_failure, ``VCSimpler.Delay.delayed]),
     ("exact late split", [``VCSimpler.Reading.rigid_after, ``VCSimpler.Reading.exact_split]),
     ("packing finitely many marks", [``VCSimpler.Packing.pack_or_approximate,
-      ``VCSimpler.Packing.certificate])]
+      ``VCSimpler.Packing.certificate]),
+    ("upper bounds on lists", [``VCSimpler.ListDescent.theory_le, ``VCSimpler.ListDescent.upper_or_approx,
+      ``VCSimpler.ListDescent.sandwich])]
   let main := ("spectrum", [``VCSimpler.finite_profile_spectrum]) :: rest ++ more
   let audited := (main.flatMap Prod.snd).eraseDups
   let standard := [``propext, ``Classical.choice, ``Quot.sound]
