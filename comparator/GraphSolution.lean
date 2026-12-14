@@ -1,4 +1,4 @@
-import VCSimpler.FO.FirstOrderCounterexample
+import VCSimpler.FO.DecidableFirstOrderCounterexample
 
 /-! # Verification of the graph statement using the auxiliary construction -/
 
@@ -19,18 +19,47 @@ noncomputable def coordinates {T : lang.Theory} (M : NatModel T) (i j : ℕ) : B
 @[instance_reducible] noncomputable def topology (T : lang.Theory) : TopologicalSpace (NatModel T) :=
   TopologicalSpace.induced coordinates inferInstance
 
-/-- Smallness, completeness, graph structure and diameter, elementary
-homomorphisms, universal-existential axiomatizability and the two
-spectrum conclusions. No computability assertion is made here. -/
+section
+
+local instance graphFunctions : Encodable (Σ i, lang.Functions i) where
+  encode v := nomatch v.2
+  decode _ := none
+  encodek v := nomatch v.2
+
+local instance graphRelations : Encodable (Σ i, lang.Relations i) where
+  encode _ := 0
+  decode n := if n = 0 then some ⟨2, Rel.adj⟩ else none
+  encodek := by
+    rintro ⟨n, r⟩
+    change Rel n at r
+    cases r
+    rfl
+
+/-- Mathlib syntax lists at arity zero, with adjacency assigned code zero. -/
+def sentenceCode (σ : lang.Sentence) : ℕ :=
+  Encodable.encode (0, σ.listEncode)
+
+end
+
+def consequences (T : lang.Theory) (x : ℕ) : Prop :=
+  ∃ σ : lang.Sentence, sentenceCode σ = x ∧ T ⊨ᵇ σ
+
+def axiomCodes (A : lang.Theory) (x : ℕ) : Prop :=
+  ∃ σ ∈ A, sentenceCode σ = x
+
+/-- The two algorithms act on sentence codes, rejecting invalid inputs.
+The axiom set and its deductive closure are checked separately. -/
 def Statement : Prop :=
     ∃ T : lang.Theory,
       T.IsComplete ∧
+      ComputablePred (consequences T) ∧
       (∀ α : Type, [Finite α] → Countable (T.CompleteType α)) ∧
       (∀ (V : Type) [M : lang.Structure V], V ⊨ T →
         Infinite V ∧ ∃ G : SimpleGraph V, model G = M ∧ G.ediam = 3) ∧
       (∀ (M N : Type) [lang.Structure M] [lang.Structure N] [Nonempty M] [Nonempty N]
         [M ⊨ T] [N ⊨ T] (f : M →[lang] N), ∃ e : M ↪ₑ[lang] N, e.toHom = f) ∧
       (∃ A : lang.Theory,
+        ComputablePred (axiomCodes A) ∧
         (∀ ⦃σ⦄, σ ∈ A →
           ∃ k, ∃ ψ : lang.BoundedFormula Empty k, ψ.IsExistential ∧ σ = ψ.alls) ∧
         ∀ (M : Type) [lang.Structure M], M ⊨ A ↔ M ⊨ T) ∧
@@ -59,8 +88,8 @@ private theorem iso_eq (T : lang.Theory) : iso T = NatModel.isomorphism T := by
   exact fun G H => (NatModel.iso_code_iff G H).symm
 
 theorem independent_challenge : Statement := by
-  obtain ⟨T,c,s,g,h,a,q,p⟩ := VCSimpler.FO.firstOrderCounterexample
-  refine ⟨T,c,s,g,h,a,?_,?_⟩
+  obtain ⟨T,c,d,s,g,f,a,q,p⟩ := VCSimpler.FO.decidableFirstOrderCounterexample
+  refine ⟨T,c,d,s,g,f,a,?_,?_⟩
   · rw [iso_eq]
     exact q
   · rw [topology_eq]
