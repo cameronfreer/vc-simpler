@@ -20,7 +20,7 @@ open FirstOrder FirstOrder.Language FirstOrder.Language.Structure HubFormulas Te
 variable {X Y V W : Type} {G : SimpleGraph V} {H : SimpleGraph W}
   {u : X → V} {v : Y → W}
 
-variable (L : Language.{0,0}) [∀ n, Countable (L.Relations n)]
+variable (L : Language.{0,0}) [∀ n, Encodable (L.Relations n)]
 
 /-- At unused lengths all patterns are allowed. -/
 def reports (X : Type) [L.Structure X] : Tests X := fun k c =>

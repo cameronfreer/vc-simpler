@@ -4,7 +4,7 @@ public import Mathlib.Basic.Countable.Basic
 public import Mathlib.ModelTheory.Basic
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.Fintype.Pi
-public import Mathlib.Logic.Encodable.Basic
+public import Mathlib.Logic.Encodable.Pi
 
 /-! # Indexing triangle tests by symbol, sign and equality pattern
 
@@ -26,7 +26,7 @@ variable {n : ℕ} {X Y : Type*}
 /-- A regressive idempotent is the least-representative map of its fibers. -/
 def Pattern (n : ℕ) := {p : Fin n → Fin n // ∀ i, p i ≤ i ∧ p (p i) = p i}
 
-instance (n : ℕ) : Countable (Pattern n) := by
+instance (n : ℕ) : Encodable (Pattern n) := by
   unfold Pattern
   infer_instance
 
@@ -201,33 +201,32 @@ theorem ofTuple_eq_iff (R : L.Relations n) (b c : Bool) (x : Fin n → X) (y : F
     ofTuple R b x = ofTuple R c y ↔ b = c ∧ ∀ i j, x i = x j ↔ y i = y j := by
   simp [ofTuple, pattern_eq_iff]
 
-variable [∀ n, Countable (L.Relations n)]
+variable [∀ n, Encodable (L.Relations n)]
 
-instance : Countable (Atom L) := by
-  let code : Atom L → Σ n, L.Relations n × Bool × Pattern n :=
-    fun a => ⟨a.n, a.symbol, a.sign, a.pattern⟩
-  apply Function.Injective.countable (f := code)
-  rintro ⟨n, R, b, p⟩ ⟨m, S, c, q⟩ h
-  cases h
-  rfl
+/-- Tests are numbered using the supplied symbol codes, including the
+sign and the complete repetition pattern of the arguments. -/
+instance : Encodable (Atom L) :=
+  Encodable.ofEquiv (Σ n, L.Relations n × Bool × Pattern n)
+    { toFun := fun a => ⟨a.n, a.symbol, a.sign, a.pattern⟩
+      invFun := fun ⟨n,R,b,p⟩ => ⟨n,R,b,p⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
 
-noncomputable local instance : Encodable (Atom L) := Encodable.ofCountable _
-
-noncomputable def serial (a : Atom L) := Encodable.encode a
+def serial (a : Atom L) := Encodable.encode a
 
 /-- At each serial number reserve at least as many places as needed, and
 strictly more than at the preceding number. Unused codes impose no bound. -/
-noncomputable def lengthAt (L : Language.{u,v}) [∀ n, Countable (L.Relations n)] : ℕ → ℕ
+def lengthAt (L : Language.{u,v}) [∀ n, Encodable (L.Relations n)] : ℕ → ℕ
   | 0 => 6
   | i + 1 => max (lengthAt L i + 1) ((((Encodable.decode i : Option (Atom L))).map arity).getD 0)
 
-theorem lengthAt_strictMono (L : Language.{u,v}) [∀ n, Countable (L.Relations n)] :
+theorem lengthAt_strictMono (L : Language.{u,v}) [∀ n, Encodable (L.Relations n)] :
     StrictMono (lengthAt L) :=
   strictMono_nat_of_lt_succ fun i => by rw [lengthAt]; exact Nat.lt_of_succ_le (le_max_left _ _)
 
-noncomputable def size (a : Atom L) := lengthAt L (a.serial + 1)
+def size (a : Atom L) := lengthAt L (a.serial + 1)
 
-theorem size_injective (L : Language.{u,v}) [∀ n, Countable (L.Relations n)] :
+theorem size_injective (L : Language.{u,v}) [∀ n, Encodable (L.Relations n)] :
     Function.Injective (size (L := L)) :=
   fun _ _ h => Encodable.encode_injective (Nat.succ.inj ((lengthAt_strictMono L).injective h))
 

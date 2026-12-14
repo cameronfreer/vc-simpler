@@ -2,6 +2,7 @@ module
 
 public import VCSimpler.FO.SignedCode
 public import VCSimpler.FO.Unsigned
+public import Mathlib.Logic.Encodable.Basic
 
 /-! # Unsigned tables in one relation per level
 
@@ -34,6 +35,54 @@ instance (n : ℕ) : Fintype (stock n) := by
   | _+2 => exact inferInstanceAs (Fintype (Level ⊕ Transition))
 
 abbrev Symbol := Σ n, stock n
+
+instance : Encodable Base where
+  encode
+    | .order => 0
+    | .lt => 1
+    | .initial => 2
+  decode
+    | 0 => some .order
+    | 1 => some .lt
+    | 2 => some .initial
+    | _ => none
+  encodek x := by cases x <;> rfl
+
+instance : Encodable Level where
+  encode
+    | .constant => 0
+    | .nodes => 1
+    | .vertices => 2
+    | .marked => 3
+    | .similarity => 4
+    | .weight => 5
+    | .table => 6
+  decode
+    | 0 => some .constant
+    | 1 => some .nodes
+    | 2 => some .vertices
+    | 3 => some .marked
+    | 4 => some .similarity
+    | 5 => some .weight
+    | 6 => some .table
+    | _ => none
+  encodek x := by cases x <;> rfl
+
+instance : Encodable Transition where
+  encode
+    | .parent => 0
+    | .transport => 1
+  decode
+    | 0 => some .parent
+    | 1 => some .transport
+    | _ => none
+  encodek x := by cases x <;> rfl
+
+instance stockEncodable (n : ℕ) : Encodable (stock n) := by
+  match n with
+  | 0 => exact inferInstanceAs (Encodable Base)
+  | 1 => exact inferInstanceAs (Encodable Level)
+  | _+2 => exact inferInstanceAs (Encodable (Level ⊕ Transition))
 
 theorem finite_truncation (h : ℕ) : Finite (Σ n : Fin (h+1), stock n.val) := by
   infer_instance
@@ -119,8 +168,8 @@ def language : Language where
   Relations k := {s : Symbol // arity rule s.1 s.2 = k}
 
 instance : (language rule).IsRelational := fun _ => inferInstanceAs (IsEmpty Empty)
-instance (k : ℕ) : Countable ((language rule).Relations k) :=
-  inferInstanceAs (Countable {s : Symbol // arity rule s.1 s.2 = k})
+instance (k : ℕ) : Encodable ((language rule).Relations k) :=
+  inferInstanceAs (Encodable {s : Symbol // arity rule s.1 s.2 = k})
 
 theorem countable_language : Countable (Σ k, (language rule).Relations k) := inferInstance
 

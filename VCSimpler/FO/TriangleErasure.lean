@@ -434,7 +434,7 @@ theorem image_iff (T : lang.Theory) (good : ∀ G : SimpleGraph V, Satisfies G T
 
 section Triangle
 
-variable {A : Language.{0,0}} [∀ n, Countable (A.Relations n)] [A.IsRelational]
+variable {A : Language.{0,0}} [∀ n, Encodable (A.Relations n)] [A.IsRelational]
   (S : A.Theory) (large : ∀ (X : Type) [A.Structure X], X ⊨ S → Infinite X)
 
 include large in

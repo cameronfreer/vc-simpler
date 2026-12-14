@@ -200,16 +200,17 @@ private theorem tuple_iso (V W : Type) [M : lang.Structure V] [N : lang.Structur
 
 private theorem relational : lang.IsRelational := fun _ => inferInstanceAs (IsEmpty Empty)
 
-private theorem countable_relations (n : ℕ) : Countable (lang.Relations n) := by
-  have : Subsingleton (Rel n) := by
-    constructor
-    rintro x y
-    cases x
-    cases y
+private instance graphRelations (n : ℕ) : Encodable (lang.Relations n) where
+  encode _ := 0
+  decode i := if h : 2 = n then
+      if i = 0 then some (h ▸ Rel.adj) else none
+    else none
+  encodek r := by
+    change Rel n at r
+    cases r
     rfl
-  exact inferInstanceAs (Countable (Rel n))
 
-attribute [local instance] relational countable_relations
+attribute [local instance] relational
 
 /-- A countable Henson model is homogeneous on every finite tuple, even
 when we prescribe the target tuple using an embedding into a second model. -/
@@ -441,7 +442,7 @@ theorem erasure_modelCompanion (T : lang.Theory) (simple : simpleAxioms ⊆ T)
   exact age_iff_erased G H T good hH K hG
 
 /-- The assumptions refer only to the auxiliary theory. -/
-theorem triangle_modelCompanion {L : Language.{0,0}} [∀ n, Countable (L.Relations n)]
+theorem triangle_modelCompanion {L : Language.{0,0}} [∀ n, Encodable (L.Relations n)]
     [L.IsRelational] (S : L.Theory) (sat : S.IsSatisfiable)
     (large : ∀ (X : Type) [L.Structure X], X ⊨ S → Infinite X) :
     IsModelCompanion theory (Erasure.theory (TriangleGraph.theory S)) := by
@@ -474,7 +475,7 @@ theorem triangleFree_modelCompanion :
 
 /-- Satisfiability is necessary too. A model of the companion embeds into
 an erased model, whose reconstruction is a model of the triangle theory. -/
-theorem triangle_modelCompanion_iff {L : Language.{0,0}} [∀ n, Countable (L.Relations n)]
+theorem triangle_modelCompanion_iff {L : Language.{0,0}} [∀ n, Encodable (L.Relations n)]
     [L.IsRelational] (S : L.Theory)
     (large : ∀ (X : Type) [L.Structure X], X ⊨ S → Infinite X) :
     IsModelCompanion theory (Erasure.theory (TriangleGraph.theory S)) ↔ S.IsSatisfiable := by

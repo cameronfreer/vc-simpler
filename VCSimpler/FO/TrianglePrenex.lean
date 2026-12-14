@@ -312,7 +312,7 @@ local instance : Finite (TestIndices.Pattern n) := by
   unfold TestIndices.Pattern
   infer_instance
 
-variable {L : Language.{0,0}} [∀ n, Countable (L.Relations n)]
+variable {L : Language.{0,0}} [∀ n, Encodable (L.Relations n)]
 
 /-- The guarded disjunction over equality patterns uses a single witness block. -/
 noncomputable def literalMatrix (R : L.Relations n) (s : Bool) : Matrix (Fin n) :=
@@ -392,7 +392,7 @@ theorem realize_exclusive_rules (G : SimpleGraph V) (R : L.Relations n) :
       exact (Matrix.holds_or _ _ G w).mpr (.inl ((holds_literal G _ _ w).mpr hp))
 
 /-- The test signs are complementary on every tuple of centers. -/
-def Signs (L : Language.{0,0}) [∀ n, Countable (L.Relations n)] (G : SimpleGraph V) : Prop :=
+def Signs (L : Language.{0,0}) [∀ n, Encodable (L.Relations n)] (G : SimpleGraph V) : Prop :=
   letI := model G
   ∀ {n}, ∀ R : L.Relations n, V ⊨ exclusive R
 
@@ -401,7 +401,7 @@ variable [L.IsRelational]
 def slot (t : L.Term (Empty ⊕ Fin n)) : Fin n :=
   Sum.elim Empty.elim id (index t)
 
-omit [∀ n, Countable (L.Relations n)] in
+omit [∀ n, Encodable (L.Relations n)] in
 private theorem slot_realize {X : Type} [L.Structure X] (x : Fin n → X)
     (t : L.Term (Empty ⊕ Fin n)) :
     t.realize (Sum.elim default x) = x (slot t) := by
@@ -484,7 +484,7 @@ theorem Signed.holds {φ : L.BoundedFormula Empty n} {p q} (h : Signed φ p q)
       BoundedFormula.realize_imp]
     exact ⟨imp_iff_not_or.symm, not_imp.symm⟩
 
-omit [∀ n, Countable (L.Relations n)] [L.IsRelational] in
+omit [∀ n, Encodable (L.Relations n)] [L.IsRelational] in
 theorem center_existential (x : α) : (center x).IsExistential :=
   close (T1.ownerMatrix_qf ..)
 
