@@ -8,6 +8,8 @@ public import VCSimpler.IndexedJoin
 
 namespace VCSimpler.Chart
 
+variable {splitParts : Prop} [policy : PartPolicy splitParts]
+
 variable {A C D X : Type} [DecidableEq A] [Fintype A] [DecidableEq C] [Fintype C]
   [DecidableEq D] [Fintype D] [DecidableEq X] [Fintype X] {ξ : Ordinal.{0}}
 
