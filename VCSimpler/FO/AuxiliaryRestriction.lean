@@ -507,41 +507,50 @@ theorem finite_marked_closure (model : M ⊨ theory) (pos : 0 < h)
 
 /-- Conversely, totality in the restriction forces closure in the ambient
 model. Uniqueness up to permutation suffices for all transport outputs. -/
-theorem closed_of_finiteLaws (laws : LocalLaws M) {extra : BlockCondition}
+theorem closed_of_unique
+    (single : ∀ i, i ≤ h → ∃! t : M, Threshold i t)
+    (nodes : NodeLaws M) (weights : WeightLaws M)
+    (maps : ∀ (i : ℕ) [NeZero i], i < h → MapLaws i M) {extra : BlockCondition}
     (L : letI := (diagram h f).model; FiniteLaws h α extra) :
     ClosedThrough h (Set.range f) := by
   let _ := (diagram h f).model
   have threshold (i : ℕ) (hi : i ≤ h) (t : M) (ht : Threshold i t) : t ∈ Set.range f := by
     obtain ⟨u, hu, _⟩ := L.order.singleton i hi
-    exact ⟨u, (laws.order.singleton i).unique ((threshold_iff h f i u).mp hu).2 ht⟩
+    exact ⟨u, (single i hi).unique ((threshold_iff h f i u).mp hu).2 ht⟩
   refine ⟨?_, ?_, threshold, ?_, ?_⟩
   · rintro i hi _ ⟨x, rfl⟩ p par
-    have nx := (laws.nodes.parent_typed _ _ _ par).1
+    have nx := (nodes.parent_typed _ _ _ par).1
     obtain ⟨q, hq, _⟩ := L.nodes.parent i x ((node_iff h f _ x).mpr ⟨hi, nx⟩)
-    exact ⟨q, (laws.nodes.parent i _ nx).unique ((parent_iff h f i x q).mp hq).2 par⟩
+    exact ⟨q, (nodes.parent i _ nx).unique ((parent_iff h f i x q).mp hq).2 par⟩
   · rintro i _ hi _ ⟨z, rfl⟩ a ha y tr
     choose b eq using (show ∀ j, ∃ x, f x = a j from fun j => ha (Set.mem_range_self j))
     have eb : f ∘ b = a := funext eq
     subst a
-    obtain ⟨t, nz, ht, input, _⟩ := (laws.maps i).typed _ _ _ tr
+    obtain ⟨t, nz, ht, input, _⟩ := (maps i hi).typed _ _ _ tr
     have one : 1 ≤ h := by omega
     obtain ⟨u, rfl⟩ := threshold 1 one _ ht
     obtain ⟨r, hr⟩ := (L.maps i hi).total z b u
       ⟨(node_iff h f i z).mpr ⟨hi, nz⟩, (threshold_iff h f 1 u).mpr ⟨one, ht⟩,
         (edge_iff hi.le f b u).mpr input.1⟩
-    obtain ⟨τ, rfl⟩ := (laws.maps i).unique _ _ _ _ ((transfer_iff h f i z b r).mp hr).2 tr
+    obtain ⟨τ, rfl⟩ := (maps i hi).unique _ _ _ _ ((transfer_iff h f i z b r).mp hr).2 tr
     exact Set.range_subset_iff.mpr fun j => ⟨r (τ j), rfl⟩
   · rintro i hi _ ⟨x, rfl⟩ _ ⟨y, rfl⟩ u sim
-    obtain ⟨nx, ny, ne, _⟩ := laws.nodes.similarity_typed _ _ _ _ sim
+    obtain ⟨nx, ny, ne, _⟩ := nodes.similarity_typed _ _ _ _ sim
     obtain ⟨v, hv, _⟩ := L.nodes.similarity i x y ((node_iff h f i x).mpr ⟨hi, nx⟩)
       ((node_iff h f i y).mpr ⟨hi, ny⟩) (fun e => ne (congrArg f e))
-    exact ⟨v, (laws.nodes.similarity i _ _ nx ny ne).unique
+    exact ⟨v, (nodes.similarity i _ _ nx ny ne).unique
       ((similarity_iff h f i x y v).mp hv).2 sim⟩
   · rintro i hi _ ⟨x, rfl⟩ _ ⟨y, rfl⟩ u wt
-    obtain ⟨vx, vy, ne, _⟩ := laws.weights.typed _ _ _ _ wt
+    obtain ⟨vx, vy, ne, _⟩ := weights.typed _ _ _ _ wt
     obtain ⟨v, hv⟩ := L.weights.total i x y ((vertex_iff h f i x).mpr ⟨hi, vx⟩)
       ((vertex_iff h f i y).mpr ⟨hi, vy⟩) (fun e => ne (congrArg f e))
-    exact ⟨v, laws.weights.unique _ _ _ _ _ ((weight_iff h f i x y v).mp hv).2 wt⟩
+    exact ⟨v, weights.unique _ _ _ _ _ ((weight_iff h f i x y v).mp hv).2 wt⟩
+
+theorem closed_of_finiteLaws (laws : LocalLaws M) {extra : BlockCondition}
+    (L : letI := (diagram h f).model; FiniteLaws h α extra) :
+    ClosedThrough h (Set.range f) :=
+  closed_of_unique (fun i _ => laws.order.singleton i) laws.nodes laws.weights
+    (fun i _ _ => laws.maps i) L
 
 theorem finiteLaws_iff (laws : Laws M) (inj : Function.Injective f) (h : ℕ) :
     letI := (diagram h f).model

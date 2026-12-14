@@ -166,3 +166,15 @@ public import VCSimpler.FO.UnsignedUnionRounds
 public import VCSimpler.FO.UnsignedCompletion
 public import VCSimpler.FO.UnsignedPushout
 public import VCSimpler.FO.UnsignedLabelLift
+public import VCSimpler.FO.AuxiliaryConstruction
+public import VCSimpler.FO.AuxiliaryFiniteIso
+public import VCSimpler.FO.AuxiliaryElementary
+public import VCSimpler.FO.AuxiliaryComparison
+public import VCSimpler.FO.AuxiliaryExceptional
+public import VCSimpler.FO.AuxiliaryDisjointBlock
+public import VCSimpler.FO.AuxiliaryDisjointDiagram
+public import VCSimpler.FO.AuxiliaryDisjointRealization
+public import VCSimpler.FO.AuxiliaryPieces
+public import VCSimpler.FO.AuxiliaryGluing
+public import VCSimpler.FO.AuxiliarySpan
+public import VCSimpler.FO.AuxiliaryRelations
