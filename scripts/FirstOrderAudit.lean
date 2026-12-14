@@ -32,7 +32,7 @@ run_cmd do
     ``Intrinsic.System.Receiver.project, ``Intrinsic.System.Receiver.oneMove,
     ``Intrinsic.System.receiver_limit, ``Intrinsic.System.Receiver.unique,
     ``Intrinsic.System.last_stage, ``Intrinsic.Generic.Chain.all_extensions,
-    ``Intrinsic.Generic.exists_receiver, ``Intrinsic.Generic.cofinal_heights]
+    ``Intrinsic.Generic.exists_receiver, ``Intrinsic.Generic.cofinal_heights, ``countable_slice]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
