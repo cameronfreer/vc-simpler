@@ -151,3 +151,14 @@ public import VCSimpler.FO.AuxiliaryCharts
 public import VCSimpler.FO.AuxiliarySystem
 public import VCSimpler.FO.TriangleErasure
 public import VCSimpler.FO.TriangleCompanion
+public import VCSimpler.FO.AuxiliaryRunIso
+public import VCSimpler.FO.AuxiliaryReadingIso
+public import VCSimpler.FO.AuxiliarySystemIso
+public import VCSimpler.FO.AuxiliaryGraphHeight
+public import VCSimpler.FO.AuxiliaryHighNode
+public import VCSimpler.FO.AuxiliaryNearSupply
+public import VCSimpler.FO.AuxiliaryBlank
+public import VCSimpler.FO.UnsignedChain
+public import VCSimpler.FO.UnsignedUnion
+public import VCSimpler.FO.TriangleThinness
+public import VCSimpler.FO.AuxiliaryLower
