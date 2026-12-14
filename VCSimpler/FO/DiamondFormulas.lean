@@ -10,16 +10,7 @@ public import VCSimpler.FO.HubFormulas
 namespace VCSimpler.FO.Diamond
 
 open FirstOrder FirstOrder.Language HubFormulas Vertex
-variable {V α β X Y : Type} {k r : ℕ}
-
-private theorem all_qf [Finite β] {f : β → lang.Formula α}
-    (h : ∀ i, (f i).IsQF) : (Formula.iInf f).IsQF := by
-  let _ := Fintype.ofFinite β
-  suffices aux : ∀ l : List β, ((l.map f).foldr (· ⊓ ·) ⊤).IsQF from aux _
-  intro l
-  induction l with
-  | nil => exact BoundedFormula.IsQF.top
-  | cons i l ih => exact (h i).inf ih
+variable {V α X Y : Type} {k r : ℕ}
 
 def shapeFormula (x b c d : α) : lang.Formula α :=
   (eq x b).not ⊓ ((edge x b).not ⊓ (edge x c ⊓ (edge x d ⊓
