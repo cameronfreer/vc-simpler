@@ -1495,7 +1495,30 @@ run_cmd do
     ``TriangleGraph.EffectiveRequests.re_graphPresentation,
     ``TriangleGraph.EffectiveRequests.model_graphPresentation_iff,
     ``TriangleGraph.EffectiveRequests.re_graph_of_auxiliary,
-    ``TriangleGraph.EffectiveRequests.effective_graph_of_auxiliary]
+    ``TriangleGraph.EffectiveRequests.effective_graph_of_auxiliary,
+    ``Auxiliary.EffectiveDiagram.transferTheory_forall_exists,
+    ``Auxiliary.EffectiveDiagram.model_transferTheory_iff_original,
+    ``Auxiliary.EffectiveDiagram.re_transferTheory,
+    ``Auxiliary.EffectiveDiagram.primrec_transferAxiomCode,
+    ``Auxiliary.EffectiveDiagram.range_transferAxiomCode,
+    ``Auxiliary.EffectiveDiagram.primrec_transferSentence,
+    ``Auxiliary.EffectiveDiagram.range_transferSentence,
+    ``Auxiliary.EffectiveDiagram.transferSentence_forall_exists,
+    ``Auxiliary.EffectiveDiagram.model_transfer_iff_original,
+    ``Auxiliary.EffectiveDiagram.presentationFamily,
+    ``Auxiliary.EffectiveDiagram.re_presentation,
+    ``Auxiliary.EffectiveDiagram.model_presentation_iff,
+    ``Auxiliary.EffectiveDiagram.presentation_forall_exists,
+    ``Auxiliary.EffectiveDiagram.primrec_presentationCode,
+    ``Auxiliary.EffectiveDiagram.range_presentationCode,
+    ``Auxiliary.graphTheory_re,
+    ``Auxiliary.graphTheory_decidable,
+    ``Auxiliary.theory_decidable,
+    ``Auxiliary.graphTheory_effective,
+    ``Auxiliary.graphTheory_positive_elimination,
+    ``Auxiliary.graphTheory_decidable_age,
+    ``Auxiliary.graphTheory_computable_prime,
+    ``VCSimpler.FO.effectiveFirstOrderCounterexample]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
