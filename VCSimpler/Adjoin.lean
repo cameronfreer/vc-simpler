@@ -17,8 +17,15 @@ structure Stage where
   pos : 0 < ξ
   lt : ξ < ω_ 2
 
+/-- The finite conditions make sense also at zero, where growth needs a positive bound. -/
+structure Level where
+  ξ : Ordinal.{0}
+  lt : ξ < ω_ 2
+
+def Stage.level (w : Stage) : Level := ⟨w.ξ,w.lt⟩
+
 open Cardinal in
-noncomputable def Stage.code (w : Stage) (n : ℕ) : Chart (Fin n) w.ξ ↪ Iio first := by
+noncomputable def Level.code (w : Level) (n : ℕ) : Chart (Fin n) w.ξ ↪ Iio first := by
   have lim : #(Iio w.ξ) ≤ ℵ₁ := by
     rw [cardinalMk_Iio,lift_le_aleph_one,← Order.lt_succ_iff, succ_aleph,
         ← card_omega]
@@ -39,9 +46,9 @@ noncomputable def Stage.code (w : Stage) (n : ℕ) : Chart (Fin n) w.ξ ↪ Iio 
   apply add_le_of_le big _ (one_le_aleph0.trans big)
   exact mul_le_of_le big lim ((lift_le_aleph0.mpr (mk_le_aleph0_iff.mpr inferInstance)).trans big)
 
-variable {w : Stage}
+variable {w : Level}
 
-structure Node (w : Stage) (X : Type*) (K : ℕ∞) where
+structure Node (w : Level) (X : Type*) (K : ℕ∞) where
   n : ℕ
   c : Chart (Fin n) w.ξ
   pt : Fin n ↪ X
@@ -62,7 +69,7 @@ instance : Preorder (Node w X K) where
     obtain ⟨g,hg,eg⟩ := k
     exact ⟨f.trans g,hf.comp hg,fun i => (eg _).trans (ef i)⟩
 
-noncomputable def empty (w : Stage) (X : Type*) (K : ℕ∞) : Node w X K where
+noncomputable def empty (w : Level) (X : Type*) (K : ℕ∞) : Node w X K where
   n := 0
   c := Generic.uniform w.ξ 0
   pt := ⟨Fin.elim0,Function.injective_of_subsingleton _⟩

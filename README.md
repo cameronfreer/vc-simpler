@@ -16,6 +16,9 @@ that a sentence of $L_{\omega_1,\omega}$ has exactly $\aleph_1$ countable
 models up to isomorphism and no perfect family of pairwise
 nonisomorphic countable models.
 
+[Classification by directed forests](VCSimpler/PaperII.lean) and
+[Scott process counts](VCSimpler/ProcessCount.lean).
+
 [First-order construction lemmas](VCSimpler/FO.lean).
 
 ## Lean

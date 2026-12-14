@@ -10,7 +10,7 @@ namespace VCSimpler.UncountableModel
 
 open Chart Ordinal Set
 
-variable {w : Stage} {X : Type*} {K : ℕ∞} {S : Set (Node w X K)}
+variable {w : Level} {X : Type*} {K : ℕ∞} {S : Set (Node w X K)}
 
 def Accepts (A : Node w X K) (D : Chart (Fin (A.n+1)) w.ξ) (B : Node w X K) :=
   ∃ f : Fin (A.n+1) ↪ Fin B.n, D.Embeds B.c f ∧ ∀ i, B.pt (f (Fin.castAdd 1 i)) = A.pt i
@@ -37,15 +37,23 @@ theorem Good.realize (hs : Good S) (e : Iio first ≃ X) {A : Node w X K} (h : A
     exact ⟨by simp,by simp,by simp,fun _ => rfl⟩
   · exact fun i => Fin.append_left A.pt (fun _ : Fin 1 => x) i
 
-theorem Good.cover (hs : Good S) (x : X) :
+/-- The exact side condition for adjoining a point. -/
+theorem small_point (seed : 0 < w.ξ ∨ 1 ≤ K) :
+    ∃ D : Chart (Fin 1) w.ξ, (D.topGrade : ℕ∞) ≤ K := by
+  rcases seed with pos|one
+  · let D := Uniform.departing (Fin 1) 1 pos
+    have grade : D.topGrade = 0 := D.tables.grade_eq_zero_iff.mpr (by ext; simp [D,Uniform.departing,finalTop])
+    exact ⟨D,by simp [grade]⟩
+  · exact ⟨topPoint w.ξ 1,by simpa using one⟩
+
+theorem Good.cover (hs : Good S) (seed : 0 < w.ξ ∨ 1 ≤ K) (x : X) :
     ∃ T, Good T ∧ S ⊆ T ∧ ∃ B ∈ T, x ∈ range B.pt := by
   by_cases old : ∃ B ∈ S, x ∈ range B.pt
   · exact ⟨S,hs,Subset.rfl,old⟩
   push Not at old
-  let D := Uniform.departing (Fin 1) 1 w.pos
-  have grade : D.topGrade = 0 := D.tables.grade_eq_zero_iff.mpr (by ext; simp [D,Uniform.departing,finalTop])
+  obtain ⟨D,grade⟩ := small_point (w := w) seed
   let E : (Node.empty w X K).Extra x :=
-    ⟨D,Generic.empty_embeds D (Fin.castAddEmb 1),show (D.topGrade : ℕ∞) ≤ K by simp [grade],old _ hs.nil⟩
+    ⟨D,Generic.empty_embeds D (Fin.castAddEmb 1),grade,old _ hs.nil⟩
   obtain ⟨T,ht,st,mem⟩ := hs.adjoin hs.nil old E
   exact ⟨T,ht,st,E.node,mem,E.last⟩
 
@@ -76,7 +84,7 @@ def Handles (S T : Set (Node w X K)) (α : Iio first) :=
   ∀ A ∈ S, ∀ D : Chart (Fin (A.n+1)) w.ξ, (w.code _ D).val < α.val →
     A.c.Embeds D (Fin.castAddEmb 1) → D.topGrade ≤ K → ∃ B ∈ T, Accepts A D B
 
-theorem Good.advance (hs : Good S) (e : Iio first ≃ X) (α : Iio first) :
+theorem Good.advance (hs : Good S) (seed : 0 < w.ξ ∨ 1 ≤ K) (e : Iio first ≃ X) (α : Iio first) :
     ∃ T, Good T ∧ S ⊆ T ∧ (∃ B ∈ T, e α ∈ range B.pt) ∧ Handles S T α := by
   let F (A : S) := {D : Chart (Fin (A.val.n+1)) w.ξ // (w.code _ D).val < α.val}
   have := hs.count.to_subtype
@@ -88,7 +96,7 @@ theorem Good.advance (hs : Good S) (e : Iio first ≃ X) (α : Iio first) :
   let Q (i : Σ A, F A) (B : Node w X K) :=
     i.1.val.c.Embeds i.2.val (Fin.castAddEmb 1) →
     i.2.val.topGrade ≤ K → Accepts i.1.val i.2.val B
-  obtain ⟨R,hr,sr,P,hp,x⟩ := hs.cover (e α)
+  obtain ⟨R,hr,sr,P,hp,x⟩ := hs.cover seed (e α)
   suffices dense : ∀ i T, Good T → R ⊆ T → ∃ U, Good U ∧ T ⊆ U ∧ ∃ B ∈ U, Q i B by
     obtain ⟨T,ht,rt,all⟩ := hr.meet Q dense
     refine ⟨T,ht,sr.trans rt,⟨P,rt hp,x⟩,?_⟩

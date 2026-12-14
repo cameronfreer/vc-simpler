@@ -25,7 +25,7 @@ theorem processCode_eq {X : Model.{u}} (h : AtProcess X) {l : X.carrier → Stam
   exact le_antisymm ((levelLE_iff s r).mp (.of_potential same _))
     ((levelLE_iff r s).mp (.of_potential same.symm _))
 
-/-- Each bound, including infinity, has a representative on a copy of ω₁. -/
+/-- A generic representative of a prescribed bound, including infinity. -/
 structure Sample (ξ : Ordinal.{0}) (K : ℕ∞) where
   X : Model.{u}
   label : X.carrier → Stamp
@@ -33,14 +33,8 @@ structure Sample (ξ : Ordinal.{0}) (K : ℕ∞) where
   generic : ExactAbove label ∅ (boundedClass ξ K)
   grade : gradeBound ξ label = K
 
-theorem samples (w : Stage) (K : ℕ∞) : Nonempty (Sample.{u} w.ξ K) := by
-  let X := ULift.{u} first.ToType
-  let e : Set.Iio first ≃ X := (Ordinal.ToType.mk (o := first)).toEquiv.trans Equiv.ulift.symm
-  have : Infinite X := by
-    by_contra! finite
-    have cnt : (Set.Iio first).Countable := Set.countable_coe_iff.mp e.injective.countable
-    exact TauCeti.not_countable_Ico_omega_one (omega_pos 1) (cnt.mono Set.Ico_subset_Iio_self)
-  let U := Tower.complete w e K
+noncomputable def sampleOfComplete {w : Level} {K : ℕ∞} {X : Type u} [Infinite X]
+    {S : Set (Node w X K)} (U : Complete S) : Sample.{u} w.ξ K := by
   let := U.structureOn
   have sat : SentenceInf.Realize sentence X := by
     have base := receiver_project U.receiver (show 0 ≤ w.ξ from bot_le)
@@ -48,7 +42,7 @@ theorem samples (w : Stage) (K : ℕ∞) : Nonempty (Sample.{u} w.ξ K) := by
       funext x
       rcases U.label x with _ | ⟨β,d⟩ <;> simp [Stamp.project]
     exact receiver_zero_iff.mp (zero ▸ base)
-  refine ⟨⟨⟨X,U.structureOn,sat⟩,U.label,U.receiver,U.generic,?_⟩⟩
+  refine ⟨⟨X,U.structureOn,sat⟩,U.label,U.receiver,U.generic,?_⟩
   change gradeBound w.ξ U.label = K
   apply le_antisymm (iSup_le fun C => U.bound C.occurs)
   apply ENat.forall_natCast_le_iff_le.mp
@@ -64,6 +58,15 @@ theorem samples (w : Stage) (K : ℕ∞) : Nonempty (Sample.{u} w.ξ K) := by
   have bound := occ.bound
   rw [topPoint_grade] at bound
   exact bound
+
+theorem samples (w : Stage) (K : ℕ∞) : Nonempty (Sample.{u} w.ξ K) := by
+  let X := ULift.{u} first.ToType
+  let e : Set.Iio first ≃ X := (Ordinal.ToType.mk (o := first)).toEquiv.trans Equiv.ulift.symm
+  have : Infinite X := by
+    by_contra! finite
+    have cnt : (Set.Iio first).Countable := Set.countable_coe_iff.mp e.injective.countable
+    exact TauCeti.not_countable_Ico_omega_one (omega_pos 1) (cnt.mono Set.Ico_subset_Iio_self)
+  exact ⟨sampleOfComplete (Tower.complete w e K)⟩
 
 abbrev Example (K : ℕ∞) := Sample.{u} first K
 
