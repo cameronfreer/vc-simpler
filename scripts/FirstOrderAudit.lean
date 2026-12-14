@@ -1342,7 +1342,28 @@ run_cmd do
     ``Auxiliary.EffectiveLegal.primrec_legalInputs_of_maps,
     ``Auxiliary.EffectiveLegal.queryAll_permitted_iff,
     ``Auxiliary.EffectiveLegal.primrec_checkS3,
-    ``Auxiliary.EffectiveLegal.checkS3_iff]
+    ``Auxiliary.EffectiveLegal.checkS3_iff,
+    ``TriangleGraph.EffectiveTests.primrec_patternCode,
+    ``TriangleGraph.EffectiveTests.codes_pattern,
+    ``TriangleGraph.EffectiveTests.prim_literal,
+    ``TriangleGraph.EffectiveTests.codes_literal,
+    ``TriangleGraph.EffectiveTests.primrec_allowCode,
+    ``TriangleGraph.EffectiveTests.codes_allow,
+    ``TriangleGraph.EffectiveTests.re_exclusiveTheory,
+    ``TriangleGraph.EffectiveTests.model_exclusiveTheory_iff,
+    ``TriangleGraph.EffectiveTests.Translate.prim_output,
+    ``TriangleGraph.EffectiveTests.Translate.output_complete,
+    ``TriangleGraph.EffectiveTests.Translate.output_sound,
+    ``TriangleGraph.EffectiveTests.emits_total,
+    ``TriangleGraph.EffectiveTests.Emits.correct,
+    ``TriangleGraph.EffectiveTests.re_translated,
+    ``TriangleGraph.EffectiveTests.re_t2Theory,
+    ``TriangleGraph.EffectiveTests.model_t2Theory_iff,
+    ``TriangleGraph.EffectiveTests.re_compiledTheory,
+    ``TriangleGraph.EffectiveTests.model_compiledTheory_iff,
+    ``TriangleGraph.EffectiveTests.model_t2_decode_iff,
+    ``TriangleGraph.EffectiveTests.model_graph_iff,
+    ``TriangleGraph.EffectiveTests.re_graph_consequences]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
