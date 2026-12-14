@@ -91,7 +91,9 @@ run_cmd do
     ``Diamond.Diagram.arrows, ``Diamond.Diagram.base_iff, ``Diamond.Diagram.decode,
     ``Diamond.Diagram.liftIso, ``Diamond.Match.embedding, ``Diamond.lift_iso,
     ``Diamond.pattern_allowed, ``Diamond.test_iff, ``Diamond.literal_iff, ``Diamond.rich,
-    ``Diamond.Generic.attach, ``Diamond.exists_generic, ``Diamond.map_tests, ``Diamond.iso_iff]
+    ``Diamond.Generic.attach, ``Diamond.exists_generic, ``Diamond.map_tests, ``Diamond.iso_iff,
+    ``Signed.Block.part_retain, ``Signed.Block.retain_change, ``Signed.Block.retain_trace,
+    ``Signed.Block.retain_lawful, ``Signed.Block.retain_legal]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
