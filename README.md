@@ -208,6 +208,10 @@ classes. Multiplicity counts actual isomorphism types within one such class.
 
 The manifest pins TauCeti and mathlib for Lean 4.37.0-rc2.
 
+For an independent statement of the spectrum theorem, run
+`bash comparator/check.sh`. The [Comparator guide](comparator/README.md)
+describes the Palomar reference, kernel checks and negative tests.
+
 ```sh
 lake build VCSimpler.Spectrum
 lake build
