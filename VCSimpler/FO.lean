@@ -19,3 +19,8 @@ public import VCSimpler.FO.Slices
 public import VCSimpler.FO.Supports
 public import VCSimpler.FO.SystemCompact
 public import VCSimpler.FO.Language
+public import VCSimpler.FO.Weak
+public import VCSimpler.FO.OneSide
+public import VCSimpler.FO.TableCode
+public import VCSimpler.FO.Witness
+public import VCSimpler.FO.Cycle
