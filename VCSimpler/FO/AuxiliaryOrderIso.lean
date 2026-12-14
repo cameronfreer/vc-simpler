@@ -244,7 +244,7 @@ theorem tailCase_noLeast_iff : o.tailCase = .noLeast ↔
 
 /-- Install the semantic order locally, avoiding any order instance on
 the ambient model or any dependence on an order it already carries. -/
-private noncomputable abbrev asLinearOrder : LinearOrder (OrderPoint M) := by
+noncomputable abbrev asLinearOrder : LinearOrder (OrderPoint M) := by
   let r (x y : OrderPoint M) := Below x.val y.val
   have sto : IsStrictTotalOrder (OrderPoint M) r := {
     irrefl := fun x => o.irrefl x
@@ -253,7 +253,7 @@ private noncomputable abbrev asLinearOrder : LinearOrder (OrderPoint M) := by
       ((o.linear _ _ x.property y.property).resolve_right (fun e => e.elim h k)) }
   exact @linearOrderOfSTO (OrderPoint M) r sto (Classical.decRel _)
 
-private theorem orderProperties :
+theorem orderProperties :
     letI := o.asLinearOrder
     DenselyOrdered (OrderPoint M) ∧ NoMinOrder (OrderPoint M) ∧
       NoMaxOrder (OrderPoint M) ∧ StrictMono o.point := by
