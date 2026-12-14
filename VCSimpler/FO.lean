@@ -140,3 +140,14 @@ public import VCSimpler.FO.AuxiliaryStableBlock
 public import VCSimpler.FO.TriangleHom
 public import VCSimpler.FO.TriangleSchemePrenex
 public import VCSimpler.FO.UnsignedBackAndForth
+public import VCSimpler.FO.UnsignedAtlas
+public import VCSimpler.FO.UnsignedReduct
+public import VCSimpler.FO.AuxiliaryNear
+public import VCSimpler.FO.AuxiliaryManyPoints
+public import VCSimpler.FO.AuxiliaryPreimages
+public import VCSimpler.FO.AuxiliaryOverlap
+public import VCSimpler.FO.AuxiliaryTail
+public import VCSimpler.FO.AuxiliaryCharts
+public import VCSimpler.FO.AuxiliarySystem
+public import VCSimpler.FO.TriangleErasure
+public import VCSimpler.FO.TriangleCompanion
