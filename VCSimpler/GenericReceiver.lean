@@ -11,7 +11,7 @@ public import VCSimpler.ModelHeight
 namespace VCSimpler.Generic.Chain
 
 open Coding FirstOrder FirstOrder.Language Reading
-variable {ξ : Ordinal.{0}} (T : Chain ξ)
+variable {ξ : Ordinal.{0}} {onlyMin : Prop} (T : Chain ξ onlyMin)
 
 theorem lawful : @Lawful ℕ T.structureOn ξ T.label := by
   let := T.structureOn
@@ -24,37 +24,27 @@ theorem lawful : @Lawful ℕ T.structureOn ξ T.label := by
   rw [eq,← src.subchart_tables]
   simpa only [Function.comp_apply, ← eq] using src.subchart.blocks β hb
 
-theorem realizes {n : ℕ} (a : BaseChart n) (D : Chart (Fin (n+1)) ξ)
-    (fits : a.Fits D.base (Fin.castAdd 1)) (xs : Fin n → ℕ) (hn : @Names ℕ T.structureOn n a xs)
-    (hr : ∀ i, T.label (xs i) = D.label (Fin.castAdd 1 i)) :
-    ∃ ys : Fin 1 → ℕ, @Names ℕ T.structureOn _ D.base (Fin.append xs ys) ∧
-      ∀ i, T.label (Fin.append xs ys i) = D.label i := by
-  obtain ⟨j,f,hf,he⟩ := hn
-  have src : a.Fits (T.stageChart j).base f := hf
-  let A := src.subchart
-  have eq : A.base = a := Subtype.ext src.subchart_tables
+theorem realizes {n : ℕ} {A : Chart (Fin n) ξ} {D : Chart (Fin (n+1)) ξ}
+    (hd : A.Embeds D (Fin.castAddEmb 1)) {xs : Fin n → ℕ}
+    (o : @Occurs ℕ T.structureOn ξ T.label n A xs)
+    (min : onlyMin → D.Fixed (Fin.castAddEmb 1)) :
+    ∃ ys : Fin 1 → ℕ, @Occurs ℕ T.structureOn ξ T.label _ D (Fin.append xs ys) := by
+  obtain ⟨j,f,hf,he⟩ := o.1
   let q : Request ξ := ⟨n,D,xs⟩
-  have ready : q.Ready (T.node j) := by
-    refine ⟨A,⟨f,hf.1⟩,(T.stageChart j).restrict_embeds ..,?_,he⟩
-    apply BaseChart.Fits.embeds_of_labels (eq ▸ fits)
-    intro i
-    exact (T.label_at j (f i)).symm.trans ((congrArg T.label (he i)).trans (hr i))
-  obtain ⟨z,g,hg,root⟩ := T.receives j q ready
+  have ready : q.Ready (T.node j) :=
+    ⟨A,⟨f,hf.1⟩,hf.embeds_of_labels (fun i => (o.2 i).symm.trans
+      ((congrArg T.label (he i)).symm.trans (T.label_at j (f i)))),hd,he⟩
+  obtain ⟨z,g,hg,root⟩ := T.receives j q ready min
   let ys (i : Fin 1) := (g (Fin.natAdd n i)).val
-  have tuple : Fin.append xs ys = fun i => (g i).val := by
-    funext i
-    induction i using Fin.addCases with
-    | left i => simpa only [Fin.append_left] using (root i).symm
-    | right i => simp [ys]
+  have tuple : Fin.append xs ys = fun i => (g i).val :=
+    (congrArg (Fin.append · ys) (funext root).symm).trans
+      (Fin.append_castAdd_natAdd (m := n) (n := 1) (f := Fin.val ∘ g))
   exact ⟨ys,tuple ▸ (T.names_at z D.base g).mpr hg.fits,fun i => by
     rw [tuple]; exact (T.label_at z (g i)).trans (hg.label i).symm⟩
 
-theorem receiver : @Receiver ℕ T.structureOn ξ T.label :=
-  by
+theorem receiver : @Receiver ℕ T.structureOn ξ T.label := by
   let := T.structureOn
-  refine ⟨T.lawful, receives_of_one T.lawful ?_⟩
-  intro n a D h _ _ xs hx
-  exact T.realizes a.base D h.fits xs hx.1 (fun i => (hx.2 i).trans (h.label i))
+  exact ⟨T.lawful, receives_of_one T.lawful fun _ _ _ h min _ _ o => T.realizes h o (fun _ => min trivial)⟩
 
 end VCSimpler.Generic.Chain
 

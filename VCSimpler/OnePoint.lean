@@ -87,10 +87,8 @@ theorem OnePoint.finite (p : OnePoint ξ l need K) (law : Lawful ξ l)
     (bound : ↑D.topGrade ≤ K) {xs} (occ : Occurs l A xs) :
     ∃ ys : Fin k → M, Occurs l D (Fin.append xs ys) := by
   obtain ⟨zs,o,rfl⟩ := p.extend law h min bound occ
-  refine ⟨zs ∘ Fin.natAdd n,?_⟩
-  convert o using 1
-  funext i
-  induction i using Fin.addCases <;> simp
+  exact ⟨zs ∘ Fin.natAdd n,
+    (congrArg (Occurs l D) (Fin.append_castAdd_natAdd (m := n) (n := k) (f := zs))).mpr o⟩
 
 def Lawful.namedChart {l : M → Stamp} (law : Lawful ξ l) {n} (a : BaseChart n) (xs : Fin n → M)
     (named : Names a xs) : Chart (Fin n) ξ where
