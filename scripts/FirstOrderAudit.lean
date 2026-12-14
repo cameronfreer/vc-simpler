@@ -1081,7 +1081,30 @@ run_cmd do
     ``Auxiliary.PrimeModel.GraphCandidate.noHeight,
     ``Auxiliary.PrimeModel.GraphCandidate.iso,
     ``Auxiliary.graphTheory_diameter,
-    ``VCSimpler.FO.firstOrderCounterexample]
+    ``VCSimpler.FO.firstOrderCounterexample,
+    ``Auxiliary.PrimeEmbedding.Through.patch,
+    ``Auxiliary.PrimeEmbedding.Through.cut,
+    ``Auxiliary.PrimeEmbedding.finite_orbit,
+    ``Auxiliary.PrimeEmbedding.limit,
+    ``Auxiliary.PrimeEmbedding.Approximation.extend,
+    ``Auxiliary.PrimeEmbedding.countable_embedding,
+    ``Auxiliary.PrimeEmbedding.countable_part,
+    ``Auxiliary.PrimeModel.Candidate.elementaryEmbedding,
+    ``Auxiliary.PrimeModel.Candidate.embedding,
+    ``Auxiliary.PrimeModel.GraphCandidate.embedding,
+    ``Auxiliary.PrimeModel.GraphCandidate.prime,
+    ``Auxiliary.PrimeModel.exists_prime,
+    ``Auxiliary.PrimeModel.extend_tips,
+    ``Auxiliary.PrimeModel.initial_tips,
+    ``Auxiliary.PrimeModel.Candidate.certificate,
+    ``Auxiliary.PrimeModel.Candidate.orbit_formula,
+    ``Auxiliary.PrimeModel.GraphCandidate.complete_orbit,
+    ``Auxiliary.PrimeModel.GraphCandidate.orbit_formula,
+    ``Auxiliary.PrimeModel.GraphCandidate.weak_limit,
+    ``Auxiliary.PrimeModel.exists_weak_limit,
+    ``Auxiliary.PrimeModel.GraphCandidate.isolating_diagram,
+    ``TriangleGraph.reports_embedding,
+    ``TriangleGraph.Presents.lift_embedding]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
