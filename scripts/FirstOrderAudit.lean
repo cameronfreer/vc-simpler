@@ -32,7 +32,16 @@ run_cmd do
     ``Intrinsic.System.Receiver.project, ``Intrinsic.System.Receiver.oneMove,
     ``Intrinsic.System.receiver_limit, ``Intrinsic.System.Receiver.unique,
     ``Intrinsic.System.last_stage, ``Intrinsic.Generic.Chain.all_extensions,
-    ``Intrinsic.Generic.exists_receiver, ``Intrinsic.Generic.cofinal_heights, ``countable_slice]
+    ``Intrinsic.Generic.exists_receiver, ``Intrinsic.Generic.cofinal_heights, ``countable_slice,
+    ``Supports.Block.realize, ``Supports.Block.unique, ``Supports.Block.restrict,
+    ``Supports.Block.trace_part, ``Supports.Block.level_least, ``Supports.Block.card_support,
+    ``Supports.Block.support_injective, ``Intrinsic.System.Receiver.advance,
+    ``Intrinsic.System.View.lawful_limit, ``Intrinsic.System.Receiver.terminal_exact,
+    ``Intrinsic.System.Receiver.terminal_alternative, ``Intrinsic.System.iso_of_determining,
+    ``Intrinsic.System.iso_of_bounded, ``Intrinsic.System.Receiver.classify,
+    ``Intrinsic.System.countable_height, ``Intrinsic.System.count_types,
+    ``Intrinsic.System.compact_overlap, ``Intrinsic.System.compact_countable,
+    ``Signature.countable_language, ``Signature.finite_truncation]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do

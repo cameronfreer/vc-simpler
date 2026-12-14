@@ -16,3 +16,6 @@ public import VCSimpler.FO.Levels
 public import VCSimpler.FO.Height
 public import VCSimpler.FO.Generic
 public import VCSimpler.FO.Slices
+public import VCSimpler.FO.Supports
+public import VCSimpler.FO.SystemCompact
+public import VCSimpler.FO.Language
