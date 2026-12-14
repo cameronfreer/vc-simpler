@@ -2,6 +2,8 @@
 
 by Nathanael Ackerman, Cameron Freer, and Robin Knight
 
+[First-order construction lemmas](VCSimpler/FO.lean).
+
 The Lean formalization develops
 the one-point sentence `Coding.sentence`, its hierarchy, and the spectrum.
 Import [`VCSimpler.Spectrum`](VCSimpler/Spectrum.lean) for the main results.
