@@ -1,14 +1,13 @@
 module
 
 public import VCSimpler.FO.AuxiliaryGraphHeight
-public import VCSimpler.FO.UnsignedChain
+public import VCSimpler.FO.UnsignedLabelLift
 public import VCSimpler.FO.TriangleThinness
 
 /-! # From labelled amalgamation and path realization to the lower bound
 
-The two construction hypotheses are kept separate. Amalgamation is
-only used for ordinary labelled blocks. The realization problem for
-the auxiliary theory only involves unlabelled systems.
+The generic labelled system realizes every countable height. Passing to
+the graph theory requires a realization of its unlabelled reduct.
 -/
 
 @[expose] public section
@@ -33,12 +32,12 @@ theorem w_toType (α : Ordinal.{0}) : w α.ToType = α := by
   exact i.ordinalType_congr.trans (type_toType α)
 
 /-- It suffices to amalgamate blocks labelled by countable well-orders. -/
-theorem realizes_ordinal {α : Ordinal.{0}} (h : α < ω₁) (ap : Amalgamation α.ToType) :
+theorem realizes_ordinal {α : Ordinal.{0}} (h : α < ω₁) :
     ∃ s : System ℕ, s.IsHeight α := by
   have := (Cardinal.countable_Iio_of_lt_omega_one h).to_subtype
   let : Countable α.ToType :=
     Function.Injective.countable (Ordinal.ToType.mk (o := α)).symm.injective
-  obtain ⟨s,a,g⟩ := exists_generic ap
+  obtain ⟨s,a,g⟩ := LabelLift.generic α.ToType
   exact ⟨s,w_toType α ▸ g.isHeight⟩
 
 end Unsigned.System.LinearLabels
@@ -73,21 +72,19 @@ theorem RealizesSystems.graph (real : RealizesSystems)
   exact HasHeight.on_nat (M := M) ⟨l,c,p,hp,(i.isHeight_iff _).mp h⟩
 
 theorem graphTheory_realizes
-    (amalgamate : ∀ α : Ordinal.{0}, α < ω₁ → Amalgamation α.ToType)
     (real : RealizesSystems) (α : Ordinal.{0}) (h : α < ω₁) :
     ∃ G : NatModel graphTheory, GraphHeight G.graph α := by
-  obtain ⟨s,hs⟩ := realizes_ordinal h (amalgamate α h)
+  obtain ⟨s,hs⟩ := realizes_ordinal h
   exact real.graph s hs
 
 /-- The height lower bound and the countable fibres suffice for the exact
 spectrum. The agreement clause gives thinness in the graph language. -/
 theorem graphTheory_spectrum
-    (amalgamate : ∀ α : Ordinal.{0}, α < ω₁ → Amalgamation α.ToType)
     (real : RealizesSystems) (matching : CountingAndMatching) :
     #(NatModel.Types graphTheory) = ℵ₁ ∧
       ∀ P : Set (NatModel graphTheory), Perfect P → P.Nonempty →
         ∃ G ∈ P, ∃ H ∈ P, G ≠ H ∧ Nonempty (G.graph ≃g H.graph) :=
-  ⟨(matching.spectrum (graphTheory_realizes amalgamate real)).1,
+  ⟨(matching.spectrum (graphTheory_realizes real)).1,
     fun _ => matching.perfect_pair⟩
 
 end Auxiliary
