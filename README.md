@@ -1,4 +1,4 @@
-# A short disproof of Vaught's Conjecture
+# A Lean formalization of *A short counterexample to the first-order Vaught conjecture*
 
 by Nathanael Ackerman, Cameron Freer, and Robin Knight
 
@@ -20,7 +20,9 @@ nonisomorphic countable models.
 The proof of this infinitary theorem passes [Comparator](comparator/README.md)
 against an independent statement, with both Lean and Nanoda checking the proof.
 
-The Lean formalization of the first-order counterexample is in progress.
+[The first-order theorem](https://github.com/cameronfreer/vc-simpler/pull/35) gives a small complete
+theory of simple graphs with the same spectrum. [Comparator](https://github.com/cameronfreer/vc-simpler/pull/37)
+checked this result with Lean and Nanoda. The computability proofs are in progress.
 
 ## Lean
 
