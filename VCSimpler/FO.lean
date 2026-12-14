@@ -195,3 +195,16 @@ public import VCSimpler.FO.AuxiliaryPasteWeights
 public import VCSimpler.FO.AuxiliaryPasteMaps
 public import VCSimpler.FO.AuxiliaryPasteFinite
 public import VCSimpler.FO.AuxiliaryConsistency
+public import VCSimpler.FO.UnsignedCopy
+public import VCSimpler.FO.UnsignedCopyStep
+public import VCSimpler.FO.UnsignedCopyCap
+public import VCSimpler.FO.UnsignedCopyOrdinal
+public import VCSimpler.FO.UnsignedCopyJoin
+public import VCSimpler.FO.UnsignedCopyMove
+public import VCSimpler.FO.UnsignedTerminal
+public import VCSimpler.FO.UnsignedTerminalJoin
+public import VCSimpler.FO.UnsignedTerminalGraph
+public import VCSimpler.FO.AuxiliaryExceptionLimit
+public import VCSimpler.FO.AuxiliaryExceptionIso
+public import VCSimpler.FO.AuxiliaryExceptionCount
+public import VCSimpler.FO.AuxiliaryExceptionTail
