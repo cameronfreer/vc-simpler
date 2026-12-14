@@ -12,3 +12,4 @@ public import VCSimpler.FO.Similarity
 public import VCSimpler.FO.Fitting
 public import VCSimpler.FO.Budget
 public import VCSimpler.FO.System
+public import VCSimpler.FO.Levels

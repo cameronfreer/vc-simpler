@@ -28,7 +28,9 @@ run_cmd do
     ``Intrinsic.bounded_finite, ``Intrinsic.hereditary, ``Intrinsic.admission_iff, ``Intrinsic.finish,
     ``Intrinsic.amalgamate, ``Intrinsic.fit_admitted, ``Intrinsic.admitted_empty,
     ``Intrinsic.admitted_singleton, ``Intrinsic.System.receives, ``one_move, ``Covers.legal_b, ``Covers.resolved, ``Covers.determines,
-    ``recover, ``stabilize_matches, ``compact_match]
+    ``recover, ``stabilize_matches, ``compact_match, ``Intrinsic.System.receiver_zero,
+    ``Intrinsic.System.Receiver.project, ``Intrinsic.System.Receiver.oneMove,
+    ``Intrinsic.System.receiver_limit]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
