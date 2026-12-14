@@ -6,3 +6,4 @@ public import VCSimpler.FO.Amalgam
 public import VCSimpler.FO.Path
 public import VCSimpler.FO.Observation
 public import VCSimpler.FO.Matches
+public import VCSimpler.FO.Compact
