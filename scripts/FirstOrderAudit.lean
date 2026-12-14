@@ -85,7 +85,12 @@ run_cmd do
     ``MarkerInjection.recover_hubs, ``MarkerInjection.readLength_graph,
     ``MarkerInjection.decode_graph, ``MarkerInjection.embeds_of_markers,
     ``ColourModels.exists_continuous, ``ColourLinks.allowed_length, ``ColourLinks.Family.rich,
-    ``ColourLinks.Family.marked, ``ColourLinks.exists_embedding]
+    ``ColourLinks.Family.marked, ``ColourLinks.exists_embedding,
+    ``Tokens.power, ``Supports.Rule.canonical, ``Supports.Rule.unique,
+    ``Diamond.Named.map, ``Diamond.Diagram.shape_iff, ``Diamond.Diagram.named_iff,
+    ``Diamond.Diagram.arrows, ``Diamond.Diagram.base_iff, ``Diamond.Diagram.decode,
+    ``Diamond.Diagram.liftIso, ``Diamond.Match.embedding, ``Diamond.lift_iso,
+    ``Diamond.pattern_allowed, ``Diamond.test_iff, ``Diamond.literal_iff, ``Diamond.rich]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
