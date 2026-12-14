@@ -24,7 +24,9 @@ run_cmd do
   let targets := [``Tokens.canonical, ``Tokens.unique, ``supported_iff, ``VCSimpler.FO.clone, ``VCSimpler.FO.stabilize,
     ``Similarity.cross_iff, ``Similarity.triangle, ``Similarity.parent,
     ``Requests.complete, ``Admission.finish, ``FO.automatic, ``through_all_cuts, ``FO.product, ``attach, ``forget_exact,
-    ``serve, ``FO.fit, ``one_move, ``Covers.legal_b, ``Covers.resolved, ``Covers.determines,
+    ``serve, ``FO.fit, ``Intrinsic.Offer.lift, ``Intrinsic.extend, ``Intrinsic.Lists.finish,
+    ``Intrinsic.bounded_finite, ``Intrinsic.hereditary, ``Intrinsic.admission_iff, ``Intrinsic.finish,
+    ``Intrinsic.amalgamate, ``Intrinsic.fit_admitted, ``one_move, ``Covers.legal_b, ``Covers.resolved, ``Covers.determines,
     ``recover, ``stabilize_matches, ``compact_match]
   for name in targets do
     let axioms ← collectAxioms name
