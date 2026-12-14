@@ -26,7 +26,8 @@ run_cmd do
     ``Requests.complete, ``Admission.finish, ``FO.automatic, ``through_all_cuts, ``FO.product, ``attach, ``forget_exact,
     ``serve, ``FO.fit, ``Intrinsic.Offer.lift, ``Intrinsic.extend, ``Intrinsic.Lists.finish,
     ``Intrinsic.bounded_finite, ``Intrinsic.hereditary, ``Intrinsic.admission_iff, ``Intrinsic.finish,
-    ``Intrinsic.amalgamate, ``Intrinsic.fit_admitted, ``one_move, ``Covers.legal_b, ``Covers.resolved, ``Covers.determines,
+    ``Intrinsic.amalgamate, ``Intrinsic.fit_admitted, ``Intrinsic.admitted_empty,
+    ``Intrinsic.admitted_singleton, ``Intrinsic.System.receives, ``one_move, ``Covers.legal_b, ``Covers.resolved, ``Covers.determines,
     ``recover, ``stabilize_matches, ``compact_match]
   for name in targets do
     let axioms ← collectAxioms name
