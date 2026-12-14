@@ -410,3 +410,8 @@ public import VCSimpler.FO.AuxiliaryComputability
 public import VCSimpler.FO.TriangleDecidablePrenexScan
 public import VCSimpler.FO.TriangleDecidablePrenex
 public import VCSimpler.FO.DecidableFirstOrderCounterexample
+public import VCSimpler.FO.AuxiliaryFiniteGraphAgeOrder
+public import VCSimpler.FO.AuxiliaryFiniteGraphAgeDiagram
+public import VCSimpler.FO.AuxiliaryFiniteGraphAgeTriangles
+public import VCSimpler.FO.AuxiliaryFiniteGraphAge
+public import VCSimpler.FO.TriangleStabilization
