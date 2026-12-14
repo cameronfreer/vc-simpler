@@ -67,33 +67,48 @@ theorem supporting_cover (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.s
 
 end Context
 
-theorem receive_at_cover (rec : Receiver ξ l) (A C : Context ξ l) (ac : A ≤ C)
+/-- A single strip supplies a copy of the requested point outside the entire cover. -/
+theorem receive_fresh_at_cover (rec : Receiver ξ l) (A C : Context ξ l) (ac : A ≤ C)
     {D : Chart (Fin (A.size+1)) ξ} (hd : A.chart.Embeds D (Fin.castAddEmb 1))
-    (full : D.topGrade ≤ C.topGrade)
-    (nm : ¬ C.chart.tables.MinimalOver (finalTop C.chart.label) (indices C.point (Set.range A.point)))
-    (cap : Accepts D (C.localOffset ∘ A.point)) :
-    ∃ ys : Fin 1 → M, Occurs l D (Fin.append A.point ys) := by
+    (ready : D.Fixed (Fin.castAddEmb 1) ∨
+      D.topGrade ≤ C.topGrade ∧ Accepts D (C.localOffset ∘ A.point) ∧
+      ¬ C.chart.tables.MinimalOver (finalTop C.chart.label) (indices C.point (Set.range A.point))) :
+    ∃ ys : Fin 1 → M, Occurs l D (Fin.append A.point ys) ∧ ys 0 ∉ Set.range C.point := by
   let f : Fin A.size ↪ Fin C.size := ⟨inclusion ac,(chart_fits rec.1 ac).1⟩
   have emb := chart_embeds rec.1 ac
-  have map : indices C.point (Set.range A.point) = carrier f := by
-    rw [indices_inclusion rec.1 ac,carrier,Finset.map_eq_image]; rfl
-  obtain ⟨e,he,agree⟩ := cap
-  have shared : Accepts D (fun i => (C.chart.tables.row (finalTop C.chart.label) (f i) : ℕ∞)) := by
+  have support : ∃ G : Chart (Fin (C.size+1)) ξ, C.chart.Embeds G (Fin.castAddEmb 1) ∧
+      D.Embeds G (donorInclusion f 1) ∧ G.Fixed (Fin.castAddEmb 1) := by
+    rcases ready with fixed | ⟨full,cap,nm⟩
+    · obtain ⟨G,s⟩ := strip emb hd False
+      exact ⟨G,s.left,s.right,s.left_min (.inl fixed)⟩
+    rw [indices_inclusion rec.1 ac] at nm
+    apply fit_with_cap emb hd full (by simpa only [carrier,Finset.map_eq_image] using! nm)
+    obtain ⟨e,he,agree⟩ := cap
     refine ⟨e,he,fun i hi => ?_⟩
     have eq := agree i hi
-    simp only [Function.comp_apply] at eq
-    rw [← point_inclusion ac i,C.local_point rec.1] at eq
+    rw [Function.comp_apply,← point_inclusion ac i,C.local_point rec.1] at eq
     exact eq
-  obtain ⟨G,hC,hD,hm⟩ := fit_with_cap emb hd full (map ▸ nm) shared
+  obtain ⟨G,hC,hD,hm⟩ := support
   obtain ⟨ys,named,lab⟩ := rec.2 _ C.chart.base _ G hC.fits
-    (by simpa only [carrier,Finset.map_eq_image,Fin.coe_castAddEmb] using hm)
+    (by simpa only [Fixed,carrier,Finset.map_eq_image,Fin.coe_castAddEmb] using hm)
     C.point C.occurs.1 (fun i => (C.occurs.2 i).trans (hC.label i))
   have tuple : Fin.append C.point ys ∘ donorInclusion f 1 = Fin.append A.point ys := by
     funext i
     induction i using Fin.addCases with
     | left i => simp only [Function.comp_apply,donor_left,Fin.append_left]; exact point_inclusion ac i
     | right i => simp [donor_right]
-  exact ⟨ys,tuple ▸ (show Occurs l G _ from ⟨named,lab⟩).pull rec.1 hD⟩
+  refine ⟨ys,tuple ▸ (show Occurs l G _ from ⟨named,lab⟩).pull rec.1 hD,?_⟩
+  rintro ⟨i,hi⟩
+  exact (Fin.append_injective_iff.mp (diagram_of_names rec.1 named).1).2.2 i 0 hi
+
+theorem receive_at_cover (rec : Receiver ξ l) (A C : Context ξ l) (ac : A ≤ C)
+    {D : Chart (Fin (A.size+1)) ξ} (hd : A.chart.Embeds D (Fin.castAddEmb 1))
+    (full : D.topGrade ≤ C.topGrade)
+    (nm : ¬ C.chart.tables.MinimalOver (finalTop C.chart.label) (indices C.point (Set.range A.point)))
+    (cap : Accepts D (C.localOffset ∘ A.point)) :
+    ∃ ys : Fin 1 → M, Occurs l D (Fin.append A.point ys) := by
+  obtain ⟨ys,o,_⟩ := receive_fresh_at_cover rec A C ac hd (.inr ⟨full,cap,nm⟩)
+  exact ⟨ys,o⟩
 
 theorem terminal_exact (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.succ ξ))
     (noSeed : ∀ C : Context ξ l, ¬ Determines l (Set.range C.point) ξ) :
@@ -105,7 +120,8 @@ theorem terminal_exact (rec : Receiver ξ l) (terminal : ¬ Reaches M (Order.suc
   intro n a D hd _ allowed xs occ
   let A : Context ξ l := ⟨_,a,xs,occ⟩
   obtain ⟨C,ac,full,nm,high⟩ := supporting_cover rec terminal noSeed A allowed
-  apply receive_at_cover rec A C ac hd full nm
+  suffices cap : Accepts D (C.localOffset ∘ xs) from
+    (receive_fresh_at_cover rec A C ac hd (.inr ⟨full,cap,nm⟩)).imp fun _ h => h.1
   refine ⟨_,.inr (fun _ _ => rfl),fun i hi => (min_eq_right ?_).symm⟩
   exact high i (mem_finalTop.mpr ((hd.label i).trans (mem_finalTop.mp hi)))
 
