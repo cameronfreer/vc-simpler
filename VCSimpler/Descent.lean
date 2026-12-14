@@ -10,7 +10,7 @@ public import VCSimpler.Successor
 
 namespace VCSimpler
 
-variable {splitParts : Prop} [policy : PartPolicy splitParts]
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
 
 namespace Tables
 

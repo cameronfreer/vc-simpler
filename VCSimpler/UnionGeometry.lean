@@ -8,7 +8,7 @@ public import VCSimpler.UnionOrder
 
 namespace VCSimpler
 
-variable {splitParts : Prop} [policy : PartPolicy splitParts]
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
 
 variable {X : Type} [DecidableEq X]
 
@@ -101,11 +101,13 @@ private theorem splits_in (required : splitParts) (C : Piece X)
   have back {V : Finset X} (hv : V ⊆ C.points) : (C.cut V).map e = V :=
     (C.ambient_cut V).trans (Finset.inter_eq_left.mpr hv)
   rw [← back h.1]
-  refine (Tables.splits_map e (P := C.tables.closed) ?_).mp (C.tables.binary required h.2 ?_)
+  have n : 1 < (C.cut U).card := by rw [← back h.1,Finset.card_map] at size; exact size
+  have splitU := C.tables.binary h.2 n
+  rw [ite_eq_left required] at splitU
+  refine (Tables.splits_map e (P := C.tables.closed) ?_).mp splitU
   · intro V _
     have sub : V.map e ⊆ C.points := Piece.ambient_subset _
     rw [same sub,Piece.closed, and_iff_right sub, Finset.map_injective e (back sub)]
-  · rw [← back h.1,Finset.card_map] at size; exact size
 
 theorem distinct (required : splitParts) : J.left.points ≠ J.right.points := by
   intro h

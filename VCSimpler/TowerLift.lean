@@ -8,7 +8,7 @@ public import VCSimpler.DonorLift
 
 namespace VCSimpler.RootLabel
 
-variable {splitParts : Prop} [policy : PartPolicy splitParts]
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
 
 variable {X : Type} [DecidableEq X] [Fintype X] {η ξ : Ordinal.{0}} {V : Finset X}
 

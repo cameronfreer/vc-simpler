@@ -8,7 +8,7 @@ public import VCSimpler.Piece
 
 namespace VCSimpler.Piece
 
-variable {splitParts : Prop} [policy : PartPolicy splitParts]
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
 
 open Tables (threshold)
 

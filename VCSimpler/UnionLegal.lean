@@ -9,7 +9,7 @@ public import VCSimpler.UnionMinimal
 
 namespace VCSimpler.BinaryJoin
 
-variable {splitParts : Prop} [policy : PartPolicy splitParts]
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
 
 variable {X : Type} [DecidableEq X] [Fintype X] {J : BinaryJoin X}
   {m : J.Marks} {rows : J.Rows}

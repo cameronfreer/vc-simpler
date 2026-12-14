@@ -42,7 +42,7 @@ theorem Embeds.factor {C : Chart (Fin (n+1)) ξ} {f : Fin a ↪ Fin (n+1)}
     have := Finset.card_le_card sub; simp [carrier] at this; omega⟩
   obtain ⟨S,cl,sz,sub⟩ : ∃ S, C.tables.closed S ∧ S.card = n ∧ carrier f ⊆ S := by
     by_cases nz : 1 < n + 1
-    · obtain ⟨L,R,_,_,hl,hr,_,sl,sr,co⟩ := C.tables.binary trivial C.tables.univ_closed (by simpa using nz)
+    · obtain ⟨L,R,_,_,hl,hr,_,sl,sr,co⟩ := C.tables.binary C.tables.univ_closed (by simpa using nz)
       simp only [Finset.card_univ,Fintype.card_fin,Nat.succ.injEq] at sl sr
       exact (co _ root proper).elim (fun le => ⟨_,hl,sl,le⟩) (fun le => ⟨_,hr,sr,le⟩)
     · exact ⟨_,root,by simp; omega,Finset.Subset.refl _⟩

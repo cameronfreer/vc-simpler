@@ -8,13 +8,13 @@ public import VCSimpler.ImagePiece
 
 namespace VCSimpler.Chart
 
-variable {splitParts : Prop} [policy : PartPolicy splitParts]
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
 
 variable {A C D X : Type} [DecidableEq A] [Fintype A] [DecidableEq C] [Fintype C]
   [DecidableEq D] [Fintype D] [DecidableEq X] [Fintype X] {ξ : Ordinal.{0}}
 
 /-- A placement of the two children whose intersection is precisely their common root. -/
-structure Placement {splitParts : Prop} [PartPolicy splitParts] (f : A ↪ C) (g : A ↪ D) (X : Type) [DecidableEq X] [Fintype X] where
+structure Placement {splitParts : Bool} [PartPolicy splitParts] (f : A ↪ C) (g : A ↪ D) (X : Type) [DecidableEq X] [Fintype X] where
   left : C ↪ X
   right : D ↪ X
   left_step : splitParts → Fintype.card C + 1 = Fintype.card X

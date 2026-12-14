@@ -9,7 +9,7 @@ public import VCSimpler.JoinInput
 
 namespace VCSimpler.Chart
 
-variable {splitParts : Prop} [policy : PartPolicy splitParts]
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
 
 variable {A X : Type} [DecidableEq A] [Fintype A] [DecidableEq X]
   {ξ : Ordinal.{0}}
