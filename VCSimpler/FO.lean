@@ -208,3 +208,16 @@ public import VCSimpler.FO.AuxiliaryExceptionLimit
 public import VCSimpler.FO.AuxiliaryExceptionIso
 public import VCSimpler.FO.AuxiliaryExceptionCount
 public import VCSimpler.FO.AuxiliaryExceptionTail
+public import VCSimpler.FO.AuxiliaryCofinalMove
+public import VCSimpler.FO.AuxiliaryCofinalLimit
+public import VCSimpler.FO.AuxiliaryCofinal
+public import VCSimpler.FO.AuxiliaryCofinalReduct
+public import VCSimpler.FO.AuxiliaryPathStepBlock
+public import VCSimpler.FO.AuxiliaryPathStepModel
+public import VCSimpler.FO.AuxiliaryPathStep
+public import VCSimpler.FO.AuxiliaryScheduled
+public import VCSimpler.FO.AuxiliaryScheduledBlocks
+public import VCSimpler.FO.AuxiliaryScheduledPath
+public import VCSimpler.FO.AuxiliaryExhaustion
+public import VCSimpler.FO.AuxiliaryScheduledBuild
+public import VCSimpler.FO.AuxiliaryRepaint
