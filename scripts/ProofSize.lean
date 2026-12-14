@@ -125,7 +125,28 @@ run_cmd do
     ("upper bounds on lists", [``VCSimpler.ListDescent.theory_le, ``VCSimpler.ListDescent.upper_or_approx,
       ``VCSimpler.ListDescent.sandwich]),
     ("pointed uniqueness from one side", [``VCSimpler.Delay.extend_at_limit,
-      ``VCSimpler.Delay.pointed_unique])]
+      ``VCSimpler.Delay.pointed_unique]),
+    ("terminal realization", [``VCSimpler.UncountableModel.countable_complete_at,
+      ``VCSimpler.Generic.grow_seed, ``VCSimpler.Generic.seed_copy,
+      ``VCSimpler.Reading.low_pair, ``VCSimpler.Reading.census_iff]),
+    ("exact countable census", [``VCSimpler.Reading.Records.admissible,
+      ``VCSimpler.Reading.Records.terminal, ``VCSimpler.Reading.Records.unique,
+      ``VCSimpler.Reading.terminal_record, ``VCSimpler.Reading.potential_iff_record,
+      ``VCSimpler.Reading.iso_iff_record, ``VCSimpler.Reading.code_iff,
+      ``VCSimpler.Reading.code_bijective, ``VCSimpler.Reading.census_stage]),
+    ("source deletion", [``VCSimpler.Reading.incoming, ``VCSimpler.Reading.rounds_iff,
+      ``VCSimpler.Reading.prune_successor, ``VCSimpler.Reading.survives_top,
+      ``VCSimpler.Reading.survives_round, ``VCSimpler.Reading.read_stamp]),
+    ("stamps from arrows alone", [``VCSimpler.Reading.outgoing,
+      ``VCSimpler.Reading.forward_iff, ``VCSimpler.Reading.pathSize_iff,
+      ``VCSimpler.Reading.forest_stamp]),
+    ("forest classification", [``VCSimpler.Reading.link_iff, ``VCSimpler.Reading.star_iff,
+      ``VCSimpler.Reading.Records.view, ``VCSimpler.Reading.forest_classifies]),
+    ("acyclicity", [``VCSimpler.Tables.leaf, ``VCSimpler.Reading.finite_leaf,
+      ``VCSimpler.Reading.forest_acyclic]),
+    ("rank cut", [``VCSimpler.Reading.survives_rank, ``VCSimpler.Reading.erased_rank,
+      ``VCSimpler.Reading.finite_bound_rank, ``VCSimpler.Reading.unbounded_rank,
+      ``VCSimpler.Reading.rankCut_iff])]
   let main := ("spectrum", [``VCSimpler.finite_profile_spectrum]) :: rest ++ more
   let audited := (main.flatMap Prod.snd).eraseDups
   let standard := [``propext, ``Classical.choice, ``Quot.sound]
