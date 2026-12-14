@@ -1369,7 +1369,24 @@ run_cmd do
     ``Auxiliary.EffectiveDecision.re_of_graph,
     ``Auxiliary.EffectiveDecision.computable_queries,
     ``Auxiliary.EffectiveDecision.prim_sentence,
-    ``Auxiliary.EffectiveDecision.decidable_of_graph]
+    ``Auxiliary.EffectiveDecision.decidable_of_graph,
+    ``TriangleGraph.FiniteMove.sound,
+    ``TriangleGraph.FiniteMove.extension,
+    ``TriangleGraph.FiniteMove.Local.compatible,
+    ``TriangleGraph.FiniteMove.move,
+    ``TriangleGraph.FiniteMove.graph_move,
+    ``Auxiliary.CutLift.Concrete.Cut.exact_forth,
+    ``Auxiliary.CutLift.Concrete.exact_forth,
+    ``Auxiliary.CutLift.Concrete.Cut.map_edge,
+    ``Auxiliary.CutLift.Concrete.lift_over,
+    ``Auxiliary.CutLift.Concrete.lift_prescribed,
+    ``Unsigned.ExactAmalgam.occupied_finite,
+    ``Unsigned.ExactAmalgam.extend,
+    ``Unsigned.ExactAmalgam.finish,
+    ``Unsigned.ExactAmalgam.free,
+    ``Unsigned.ExactAmalgam.case_a,
+    ``Unsigned.ExactAmalgam.case_b,
+    ``Unsigned.ExactAmalgam.Amalgam.left_row]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do

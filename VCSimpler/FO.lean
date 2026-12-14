@@ -350,3 +350,8 @@ public import VCSimpler.FO.TriangleEffectiveTestsTheory
 public import VCSimpler.FO.TriangleEffectiveTestsGraph
 public import VCSimpler.FO.TriangleEffectiveTestsReduction
 public import VCSimpler.FO.AuxiliaryEffectiveDecision
+public import VCSimpler.FO.TriangleFiniteMove
+public import VCSimpler.FO.AuxiliaryExactCut
+public import VCSimpler.FO.AuxiliaryExactCutIso
+public import VCSimpler.FO.UnsignedExactAmalgamSupport
+public import VCSimpler.FO.UnsignedExactAmalgam
