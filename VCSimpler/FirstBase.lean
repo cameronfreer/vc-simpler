@@ -189,7 +189,7 @@ theorem EarlierBase.determines (h : EarlierBase A) :
   simpa only [Fixed,carrier,Finset.map_eq_image,f] using! mb
 
 omit r in
-private theorem delay {n : ℕ} (L : Chart (Fin n) ξ) (V : Finset (Fin n)) :
+theorem delay {n : ℕ} (L : Chart (Fin n) ξ) (V : Finset (Fin n)) :
     ∃ E : Chart (Fin n) (Order.succ ξ), E.tables = L.tables ∧
       (∀ i, (E.label i).project ξ = L.label i) ∧
       (∀ i ∈ V, E.label i = L.label i) ∧ E.tables.MinimalOver (finalTop E.label) V ∧
