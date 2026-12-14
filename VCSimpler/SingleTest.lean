@@ -175,4 +175,41 @@ theorem single_test (hd : A.Embeds D (Fin.castAddEmb k)) (nm : ¬ D.Fixed (Fin.c
   rw [r.occurs_iff hd o,r.occurs_one_iff hp o,t.1,t.accepts hd hp]
   simp [nm,free]
 
+/-- Even a nonminimal donor of arbitrary size can be repeated with
+all new points outside a prescribed finite set. Start with its one-point
+test and keep the subsequent minimal steps fresh. -/
+theorem Receiver.fresh_finite (r : Receiver ξ l) (hd : A.Embeds D (Fin.castAddEmb k))
+    (o : Occurs l A xs) (copy : ∃ ys : Fin k → M, Occurs l D (Fin.append xs ys)) (F : Finset M) :
+    ∃ ys : Fin k → M, Occurs l D (Fin.append xs ys) ∧ ∀ i, ys i ∉ F := by
+  let good (x : M) := x ∈ Set.range xs ∨ x ∉ F
+  have extend {n m} {B : Chart (Fin n) ξ} {U : Chart (Fin m) ξ} {f : Fin n ↪ Fin m}
+      (emb : B.Embeds U f) (fixed : U.Fixed f) {ys} (occ : Occurs l B ys) (ok : ∀ i, good (ys i)) :
+      ∃ zs, Occurs l U zs ∧ zs ∘ f = ys ∧ ∀ i, good (zs i) := by
+    refine extend_inside (need := True) (K := ⊤) r.1 good ?_ emb (fun _ => fixed) le_top occ ok
+    intro n C E step fix le vs ov
+    obtain ⟨ws,ow,out⟩ := r.fresh_one step ov (r.one _ C E step fix le vs ov) F
+    exact ⟨ws,ow,fun i => .inr (Subsingleton.elim 0 i ▸ out)⟩
+  have realize : ∃ ds, Occurs l D ds ∧ ds ∘ Fin.castAdd k = xs ∧ ∀ i, good (ds i) := by
+    by_cases fixed : D.Fixed (Fin.castAddEmb k)
+    · exact extend hd fixed o (fun _ => .inl (Set.mem_range_self _))
+    obtain ⟨P,hp,_,t,G,left,right,fix⟩ := one_point_test hd fixed
+    obtain ⟨g,c,d⟩ := r.tests hd o copy
+    have hit := (r.occurs_one_iff hp o).mpr
+      ⟨t.1 ▸ g,(t.accepts hd hp _).mp c,fun h => (fixed (d h)).elim⟩
+    obtain ⟨ys,op,out⟩ := r.fresh_one hp o hit F
+    have ok (i) : good (Fin.append xs ys i) := by
+      induction i using Fin.addCases with
+      | left j => rw [Fin.append_left]; exact .inl (Set.mem_range_self _)
+      | right j => rw [Fin.append_right]; exact .inr (Subsingleton.elim 0 j ▸ out)
+    obtain ⟨zs,og,eq,keep⟩ := extend right fix op ok
+    refine ⟨_,og.pull r.1 left,funext fun i => ?_,fun _ => keep _⟩
+    simpa only [Function.comp_apply,donor_left,Fin.append_left,Fin.coe_castAddEmb]
+      using congrFun eq (Fin.castAdd 1 i)
+  obtain ⟨ds,occ,rfl,ok⟩ := realize
+  have app : Occurs l D (Fin.append (ds ∘ Fin.castAdd k) (ds ∘ Fin.natAdd a)) := by
+    simpa only [Function.comp_def, Fin.append_castAdd_natAdd] using occ
+  refine ⟨_,app,fun i => (ok _).resolve_left ?_⟩
+  rintro ⟨j,hj⟩
+  exact (Fin.append_injective_iff.mp (diagram_of_names r.1 app.1).1).2.2 j i hj
+
 end VCSimpler.Reading
