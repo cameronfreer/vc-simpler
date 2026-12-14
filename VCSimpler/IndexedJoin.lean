@@ -2,7 +2,6 @@ module
 
 public import VCSimpler.FreeSpan
 public import VCSimpler.Successor
-public import VCSimpler.Cover
 public import TauCeti.SetTheory.Cardinal.AlephOne
 
 /-! # Amalgamating indexed extension requests by appending fresh points -/
@@ -28,7 +27,7 @@ theorem donor_right (f : Fin a ↪ Fin n) (k : ℕ) (i : Fin k) :
     donorInclusion f k (Fin.natAdd a i) = Fin.natAdd n i := by simp [donorInclusion]
 
 /-- The placement works for any two sizes when the geometry has no splitting rule. -/
-def placeOver {splitParts : Prop} [PartPolicy splitParts] (f : Fin a ↪ Fin n) (k : ℕ)
+def placeOver {splitParts : Bool} [PartPolicy splitParts] (f : Fin a ↪ Fin n) (k : ℕ)
     (steps : splitParts → k = 1 ∧ a+1=n) (protect : Prop) :
     Placement f (Fin.castAddEmb k) (Fin (n+k)) where
   left := Fin.castAddEmb k
@@ -61,7 +60,7 @@ def placeOver {splitParts : Prop} [PartPolicy splitParts] (f : Fin a ↪ Fin n) 
         Finset.mem_map.mpr ⟨Fin.castAdd k i,Finset.mem_univ _,donor_left ..⟩⟩
 
 abbrev indexedPlacement (f : Fin a ↪ Fin n) (k : ℕ) (left : k = 1) (right : a+1=n) (protect : Prop) :=
-  placeOver (splitParts := True) f k (fun _ => ⟨left,right⟩) protect
+  placeOver (splitParts := true) f k (fun _ => ⟨left,right⟩) protect
 
 noncomputable def encodeChart (ξ : Ordinal.{0}) (n : ℕ) :
     Chart (Fin n) ξ ↪ Tables (Fin n) × (Fin n → Option (Set.Iio ξ × ℕ+)) := by

@@ -8,7 +8,7 @@ public import VCSimpler.UnionGeometry
 
 namespace VCSimpler
 
-variable {splitParts : Prop} [policy : PartPolicy splitParts]
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
 
 variable {X : Type} [DecidableEq X]
 

@@ -16,7 +16,7 @@ open Chart
 
 attribute [-instance] VCSimpler.binaryParts
 
-local instance arbitraryParts : PartPolicy False := ⟨⟩
+local instance arbitraryParts : PartPolicy false := ⟨⟩
 
 variable {A C D X : Type} [DecidableEq A] [Fintype A] [DecidableEq C] [Fintype C]
   [DecidableEq D] [Fintype D] [DecidableEq X] [Fintype X] {ξ : Ordinal.{0}}
@@ -85,7 +85,7 @@ theorem product {f : A ↪ C} {g : A ↪ D} (p : Placement f g X)
 /-- On an arbitrary-size indexed span there always is such a placement. -/
 def placement {a n : ℕ} (f : Fin a ↪ Fin n) (k : ℕ) (protect : Prop) :
     Placement f (Fin.castAddEmb k) (Fin (n+k)) :=
-  placeOver (splitParts := False) f k (fun h => h.elim) protect
+  placeOver (splitParts := false) f k (fun h => by contradiction) protect
 
 /-- All the numerical data needed by later attachments survive. -/
 theorem preserves {c : Chart C ξ} {G : Chart X ξ} {l : C ↪ X} (hl : c.Embeds G l)
@@ -135,7 +135,7 @@ def forget (c : Chart X ξ) (U : Finset X) (big : 1 < U.card) (proper : U ≠ Fi
       have we := (maximal W w (eq ▸ Finset.inter_subset_right)).resolve_left nw
       apply proper
       rw [← eq,ve,we,Finset.inter_self]
-    binary := fun h => h.elim }
+    binary := fun _ _ => trivial }
   legal := {
     trace := fun h => c.legal.trace h.1
     lift := fun h => c.legal.lift h.1

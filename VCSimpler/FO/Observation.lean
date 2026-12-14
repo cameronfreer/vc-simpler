@@ -9,7 +9,7 @@ public import VCSimpler.LimitingOffset
 
 namespace VCSimpler.FO
 
-variable {splitParts : Prop} [PartPolicy splitParts]
+variable {splitParts : Bool} [PartPolicy splitParts]
   {X I : Type} [DecidableEq X] [Preorder I]
 
 /-- Index by all actual covers, ordered by inclusion. Only their top masks

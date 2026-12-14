@@ -8,7 +8,7 @@ public import VCSimpler.InstalledRows
 
 namespace VCSimpler.BinaryJoin.LabelData
 
-variable {splitParts : Prop} [policy : PartPolicy splitParts]
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
 
 variable {X : Type} [DecidableEq X] [Fintype X] {J : BinaryJoin X} {ξ : Ordinal.{0}}
   (d : J.LabelData ξ)

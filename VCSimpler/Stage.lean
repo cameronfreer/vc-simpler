@@ -67,7 +67,7 @@ theorem offset_project {β η : Ordinal.{0}} (h : β < η) (s : Stamp) :
 
 end Stamp
 
-variable {splitParts : Prop} [policy : PartPolicy splitParts]
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
 
 variable {α : Type} [DecidableEq α] [Fintype α]
 

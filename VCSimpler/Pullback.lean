@@ -8,7 +8,7 @@ public import VCSimpler.Block
 
 namespace VCSimpler.Tables
 
-variable {splitParts : Prop} [policy : PartPolicy splitParts]
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
 
 variable {α β : Type} [DecidableEq α] [Fintype α] [DecidableEq β] [Fintype β]
     (p : Tables α) (e : β ↪ α) (hc : p.closed (Finset.univ.map e))
@@ -52,8 +52,13 @@ def pullback : Tables β where
   inter_closed := by
     intro B V hB hV
     simpa only [Finset.map_inter] using p.inter_closed hB hV
-  binary required {U} hu size := (splits_map e (fun _ _ => Iff.rfl)).mpr
-    (p.binary required hu (by simpa using size))
+  binary {U} hu size := by
+    split
+    · rename_i required
+      apply (splits_map e (fun _ _ => Iff.rfl)).mpr
+      have h := p.binary hu (by simpa using size)
+      rwa [ite_eq_left required] at h
+    · trivial
   order := by
     let _ := p.order
     exact PartialOrder.lift (Finset.map e) (Finset.map_injective e)

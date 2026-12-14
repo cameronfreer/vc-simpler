@@ -8,7 +8,7 @@ public import VCSimpler.UnionLegal
 
 namespace VCSimpler.BinaryJoin
 
-variable {splitParts : Prop} [policy : PartPolicy splitParts]
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
 
 open Piece
 

@@ -8,7 +8,7 @@ public import VCSimpler.Block
 
 namespace VCSimpler.Tables
 
-variable {splitParts : Prop} [policy : PartPolicy splitParts]
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
 
 variable {α : Type} [DecidableEq α] [Fintype α] {p : Tables α}
 

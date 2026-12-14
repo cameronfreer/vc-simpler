@@ -20,7 +20,7 @@ def tables (α : Type) [Fintype α] [DecidableEq α] [Subsingleton α] (d : ℕ+
   univ_closed := trivial
   singleton_closed _ := trivial
   inter_closed _ _ := trivial
-  binary _ {U} _ size := False.elim ((not_lt_of_ge (Finset.card_le_one.mpr
+  binary {U} _ size := False.elim ((not_lt_of_ge (Finset.card_le_one.mpr
     (fun _ _ _ _ => Subsingleton.elim ..))) size)
   order := inferInstance
   row B x := if x ∈ B then d.val else 0

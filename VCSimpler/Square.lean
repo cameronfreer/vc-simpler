@@ -48,6 +48,6 @@ theorem Placement.square {f : A ↪ C} {g : A ↪ D} (p : Placement f g X)
     have mark := ((J.minimal_left u.labelData.protection T).mp m).resolve_left (mt mr.mp nm)
     rcases mark.2.2 with ⟨x,hx,_,low⟩ | h
     · exact low.ne (u.labelData.uniform_inactive u.labelData.inactive_top mark.1.1 mark.1.2 x hx)
-    · exact J.distinct trivial (h.2.2.2.resolve_left off)
+    · exact J.distinct rfl (h.2.2.2.resolve_left off)
 
 end VCSimpler.Chart

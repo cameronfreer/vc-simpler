@@ -8,7 +8,7 @@ public import VCSimpler.Ambient
 
 namespace VCSimpler
 
-variable {splitParts : Prop} [policy : PartPolicy splitParts]
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
 
 structure BinaryJoin (X : Type) [DecidableEq X] [Fintype X] where
   left : Piece X

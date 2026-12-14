@@ -41,7 +41,7 @@ theorem depart_none_iff (β : Ordinal.{0}) {v : ℕ∞} (hv : 0 < v) :
 
 end Stamp
 
-variable {splitParts : Prop} [policy : PartPolicy splitParts]
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
 
 theorem Tables.Lawful.pos {p : Tables X} {B r} (hr : p.Lawful B r) {x} (hx : x ∈ B) : 0 < r x :=
   (ENat.natCast_lt_natCast.mpr (p.row_pos hx)).trans_le (hr.row_le hx)

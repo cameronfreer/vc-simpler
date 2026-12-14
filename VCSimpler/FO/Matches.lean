@@ -11,7 +11,7 @@ namespace VCSimpler.FO
 
 open Chart
 
-variable {splitParts : Prop} [PartPolicy splitParts]
+variable {splitParts : Bool} [PartPolicy splitParts]
   {A C D X : Type} [DecidableEq A] [Fintype A] [DecidableEq C] [Fintype C]
   [DecidableEq D] [Fintype D] [DecidableEq X] [Fintype X] {ξ : Ordinal.{0}}
 
