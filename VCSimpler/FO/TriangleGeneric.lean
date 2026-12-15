@@ -54,17 +54,14 @@ private theorem perform {D A B : Set (Vertex X)} {n : ℕ}
   refine ⟨hs, sound_attach rich h.1 hs hl h.2 put_out ?_ put_row early closed sa sb ok⟩
   exact fun a b ha hb => (put_out a b ha.ne hb.ne).trans (eq a b ha hb)
 
-/-- The test table on lists of centers is arbitrary. Values on other lists
-are never consulted. The set of centers is exactly the left summand. -/
-theorem realize [Countable X] [Nonempty X] (P : Tests (Vertex X)) :
-    ∃ G : SimpleGraph (Vertex X), Laws G ∧ (∀ v, Owner G v ↔ ∃ x, v = .inl x) ∧
-      Sound G P ∧ Complete G P ∧ T3 G P := by
+/-- A request for finitely many tips can be scheduled after they all appear. -/
+theorem extension_of_stages (rich : Rich o) (r : ℕ → Row)
+    (book : ∀ x s m, ∃ n, m ≤ n ∧ o n = x ∧ r n = s)
+    (valid : Valid o P L)
+    (stage : ∀ n, ∃ R, Valid o P R ∧ Agree R L n ∧
+      ((∃ S, Valid o P S ∧ Agree S R n ∧ Lists S n (r n)) → Lists L n (r n))) :
+    T3 (graph o L) P := by
   classical
-  obtain ⟨o,r,rich,book⟩ := schedule (X := X)
-  obtain ⟨L,valid,stage⟩ := build (P := P) rich r ⟨blank,initial rich⟩
-  have laws := valid.1.laws rich
-  suffices ext : T3 (graph o L) P from
-    ⟨_, laws, valid.1.owner rich, valid.2, ext.complete laws, ext⟩
   intro x hx D A B small closed sa sb ia ib dis foreign ok
   obtain ⟨x,rfl⟩ := (valid.1.owner rich _).mp hx
   have fin : (tips D).Finite := small.preimage Sum.inr_injective.injOn
@@ -92,5 +89,17 @@ theorem realize [Countable X] [Nonempty X] (P : Tests (Vertex X)) :
   rw [listed] at result
   simp only [Set.Finite.mem_toFinset] at result
   exact result
+
+/-- The test table on lists of centers is arbitrary. Values on other lists
+are never consulted. The set of centers is exactly the left summand. -/
+theorem realize [Countable X] [Nonempty X] (P : Tests (Vertex X)) :
+    ∃ G : SimpleGraph (Vertex X), Laws G ∧ (∀ v, Owner G v ↔ ∃ x, v = .inl x) ∧
+      Sound G P ∧ Complete G P ∧ T3 G P := by
+  classical
+  obtain ⟨o,r,rich,book⟩ := schedule (X := X)
+  obtain ⟨L,valid,stage⟩ := build (P := P) rich r ⟨blank,initial rich⟩
+  have laws := valid.1.laws rich
+  have ext := extension_of_stages rich r book valid stage
+  exact ⟨_, laws, valid.1.owner rich, valid.2, ext.complete laws, ext⟩
 
 end VCSimpler.FO.TriangleGraph.Frame
