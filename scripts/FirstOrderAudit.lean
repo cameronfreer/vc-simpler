@@ -1528,6 +1528,8 @@ run_cmd do
     ``EffectivePrenex.computable_fragment,
     ``Auxiliary.graphTheory_decidable_fragment,
     ``VCSimpler.FO.decidableFirstOrderCounterexample,
+    ``Auxiliary.graphTheory_presentation_count,
+    ``VCSimpler.FO.not_firstOrderVaughtConjecture,
     ``TriangleGraph.Laws.finite_completion,
     ``Auxiliary.FiniteGraphAge.Chart.realize,
     ``Auxiliary.FiniteGraphAge.Chart.reads_iff,
