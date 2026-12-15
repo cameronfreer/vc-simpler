@@ -123,8 +123,8 @@ private theorem prim_limit : Primrec limit :=
   prim_bound.comp (Primrec₂.natPair.comp (.const 4) (Primrec₂.natPair.comp .id
     (Primrec₂.natPair.comp (Primrec₂.natPair.comp .id .id) (prim_bound.comp .id .id)))) .id
 
-private theorem bounded (φ : lang.Sentence) :
-    ∃ p, encode p ≤ limit (size φ.code) ∧ (output p).1 = 0 ∧ (output p).2.1 = φ.code := by
+private theorem bounded {n : ℕ} (φ : EffectiveDiagram.Form n) :
+    ∃ p, encode p ≤ limit (size φ.code) ∧ (output p).1 = n ∧ (output p).2.1 = φ.code := by
   have eq : size φ.code = cost φ := by simp [size,cost]
   obtain ⟨p,c,h,l,k⟩ := compile_bounded φ _ eq.ge
   refine ⟨p,list_bound (l.trans ?_) ?_,by simp [output,h,peek]⟩
@@ -133,31 +133,76 @@ private theorem bounded (φ : lang.Sentence) :
     obtain ⟨a,b,d,e,f,g⟩ := k o ho
     exact pair_mono a (pair_mono b (pair_mono (pair_mono d e) (list_bound f g)))
 
+private def programOutput (m : ℕ) := output (ofNat Program m)
+
+/-- Select the graph output of the least program code matching both the
+arity and the source code. Invalid inputs have no matching program. -/
+private def translate? (n x : ℕ) : Option ℕ :=
+  ((List.range (limit (size x) + 1)).find? fun m =>
+    (programOutput m).1 == n && (programOutput m).2.1 == x).map fun m => (programOutput m).2.2
+
+private theorem prim_translate? : Primrec₂ translate? := by
+  have hf : Primrec programOutput := prim_output.comp (Primrec.ofNat Program)
+  have hr : Primrec fun p : ℕ × ℕ => List.range (limit (size p.2) + 1) :=
+    Primrec.list_range.comp (Primrec.succ.comp (prim_limit.comp (prim_size.comp .snd)))
+  have hp : Primrec₂ fun (p : ℕ × ℕ) (m : ℕ) =>
+      (programOutput m).1 == p.1 && (programOutput m).2.1 == p.2 :=
+    (Primrec.and.comp
+      (Primrec.beq.comp ((Primrec.fst.comp hf).comp .snd) (Primrec.fst.comp .fst))
+      (Primrec.beq.comp ((Primrec.fst.comp (Primrec.snd.comp hf)).comp .snd)
+        (Primrec.snd.comp .fst))).to₂
+  simp only [Primrec₂, translate?, List.find?_eq_getElem?_findIdx]
+  exact Primrec.option_map (Primrec.list_getElem?.comp hr (Primrec.list_findIdx hr hp))
+    ((Primrec.snd.comp (Primrec.snd.comp hf)).comp .snd).to₂
+
+private theorem translate?_complete {n : ℕ} (φ : EffectiveDiagram.Form n) :
+    (translate? n φ.code).isSome := by
+  obtain ⟨p,b,h⟩ := bounded φ
+  simp only [translate?, Option.isSome_map, List.find?_isSome, List.mem_range,
+    Bool.and_eq_true, beq_iff_eq]
+  exact ⟨encode p, Nat.lt_succ_of_le b, by simpa only [programOutput, ofNat_encode] using h⟩
+
+/-- Translate an auxiliary formula with `n` parameter slots into a graph
+formula, returning zero if the input is not a formula of this arity. -/
+@[no_expose] def translateCode (n x : ℕ) : ℕ := (translate? n x).getD 0
+
+theorem prim_translateCode : Primrec₂ translateCode :=
+  (Primrec.option_getD.comp (prim_translate?.comp .fst .snd) (.const 0)).to₂
+
+private theorem translateCode_sound {n x : ℕ} (h : (translate? n x).isSome) :
+    Good (n,x,translateCode n x) := by
+  rw [translate?, Option.isSome_map, Option.isSome_iff_exists] at h
+  obtain ⟨m,hm⟩ := h
+  have matchCode := List.find?_some hm
+  simp only [Bool.and_eq_true, beq_iff_eq] at matchCode
+  let p := ofNat Program m
+  have e : output p = (n,x,translateCode n x) := by
+    rw [translateCode, translate?, hm]
+    exact Prod.ext matchCode.1 (Prod.ext matchCode.2 rfl)
+  rw [← e]
+  exact output_sound p
+
+theorem translateCode_correct {n : ℕ} (φ : EffectiveDiagram.Form n) :
+    Good (n,φ.code,translateCode n φ.code) :=
+  translateCode_sound (translate?_complete φ)
+
 /-- The syntactic test rejects malformed inputs even for the auxiliary
 signature with symbols of unbounded arity. -/
-theorem prim_sentence : PrimrecPred fun x => ∃ φ : lang.Sentence, φ.code = x := by
-  let f (m : ℕ) := output (ofNat Program m)
-  have hf : Primrec f := prim_output.comp (Primrec.ofNat Program)
-  have scan : Primrec fun x : ℕ => (List.range (limit (size x) + 1)).any fun m =>
-      ((f m).1 == 0 && (f m).2.1 == x) :=
-    Primrec.list_any (Primrec.list_range.comp (Primrec.succ.comp (prim_limit.comp prim_size)))
-      (Primrec.and.comp
-        (Primrec.beq.comp ((Primrec.fst.comp hf).comp .snd) (.const 0))
-        (Primrec.beq.comp ((Primrec.fst.comp (Primrec.snd.comp hf)).comp .snd) .fst)).to₂
-  apply (Primrec.eq.comp scan (Primrec.const true)).of_eq
-  intro x
-  simp only [List.any_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq, f]
+theorem prim_form : PrimrecPred fun p : ℕ × ℕ =>
+    ∃ φ : EffectiveDiagram.Form p.1, φ.code = p.2 := by
+  apply (Primrec.eq.comp (Primrec.option_isSome.comp (prim_translate?.comp .fst .snd))
+    (.const true)).of_eq
+  rintro ⟨n,x⟩
+  dsimp only
   constructor
-  · rintro ⟨m,_,a,b⟩
-    let p := ofNat Program m
-    have e : output p = (0,x,(output p).2.2) := Prod.ext a (Prod.ext b rfl)
-    have h := output_sound p
-    rw [e] at h
-    obtain ⟨φ,_,c,_⟩ := h
+  · intro h
+    obtain ⟨φ,_,c,_⟩ := translateCode_sound (n := n) (x := x) h
     exact ⟨φ,c⟩
   · rintro ⟨φ,rfl⟩
-    obtain ⟨p,b,h⟩ := bounded φ
-    exact ⟨encode p,Nat.lt_succ_of_le b, by rw [ofNat_encode]; exact h⟩
+    exact translate?_complete φ
+
+theorem prim_sentence : PrimrecPred fun x => ∃ φ : lang.Sentence, φ.code = x :=
+  prim_form.comp ((Primrec.const 0).pair .id)
 
 theorem decidable_of_graph (h : REPred (consequences graphTheory)) :
     ComputablePred (consequences theory) :=
