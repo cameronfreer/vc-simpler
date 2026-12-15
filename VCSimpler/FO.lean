@@ -446,3 +446,5 @@ public import VCSimpler.FO.TriangleComputeUniform
 public import VCSimpler.FO.TriangleComputeReports
 public import VCSimpler.FO.TriangleComputeNumbering
 public import VCSimpler.FO.AuxiliaryComputablePresentation
+public import VCSimpler.FO.AuxiliaryUnmarkedNodes
+public import VCSimpler.FO.AuxiliaryGenericNonprime

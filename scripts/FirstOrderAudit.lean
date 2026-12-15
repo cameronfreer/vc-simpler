@@ -3,7 +3,8 @@ import Lean
 
 /-! Run with `lake env lean scripts/FirstOrderAudit.lean`.
 Check the axiom dependencies of the direct construction, including
-`firstOrderCounterexample` and the individual results listed below. -/
+`firstOrderCounterexample` and the individual results listed below.
+For the correspondence with the paper, run `lake env lean scripts/FirstOrderGuide.lean`. -/
 
 open Lean VCSimpler VCSimpler.FO
 
@@ -1619,7 +1620,11 @@ run_cmd do
     ``Auxiliary.graphOfDiagram_uniform,
     ``Auxiliary.graphOfDiagram_computable,
     ``Auxiliary.graphOfDiagram_presents,
-    ``Auxiliary.computable_graph_presentation]
+    ``Auxiliary.computable_graph_presentation,
+    ``Auxiliary.Construction.reductLaws_of_unmarked,
+    ``Auxiliary.MarkedPath.map,
+    ``Auxiliary.GraphHeight.no_embedding_into_prime,
+    ``Auxiliary.GenericGraphs.not_prime]
   for name in targets do
     let axioms ← collectAxioms name
     unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
