@@ -269,6 +269,7 @@ public import VCSimpler.FO.AuxiliaryAgeAtomic
 public import VCSimpler.FO.AuxiliaryPrimeModel
 public import VCSimpler.FO.AuxiliaryPrimeModelGraph
 public import VCSimpler.FO.FirstOrderCounterexample
+public import VCSimpler.FO.FirstOrderVaught
 public import VCSimpler.FO.AuxiliaryPrimeEmbeddingOrbit
 public import VCSimpler.FO.AuxiliaryPrimeEmbedding
 public import VCSimpler.FO.AuxiliaryPrimeEmbeddingGraph
