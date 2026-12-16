@@ -9,7 +9,7 @@ At its last stage a model either has a finite determining chart, or
 satisfies the full extension property up to a grade bound. We build the
 same kind of model in each case, prescribing the attachment of fresh
 neighbors at cofinally many stages. Those choices distinguish subsets of
-ω₁, without changing any back-and-forth types.
+ω₁, without changing the sets of realized back-and-forth types.
 -/
 
 @[expose] public section
