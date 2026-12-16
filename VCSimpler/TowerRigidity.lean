@@ -10,11 +10,11 @@ namespace VCSimpler.UncountableModel.Tower.History
 
 open Chart Coding Reading Set FirstOrder
 
-variable {w : Stage} {X : Type} [Infinite X] {K : ℕ∞} {e : Index ≃ X} {H : History w e K}
+variable {need : Prop} {w : Height} {X : Type} [Infinite X] {K : ℕ∞} {e : Index ≃ X} {H : History w e K}
 
 /-- A stamp missing from the initial segment forces the other endpoint of
 a named pair to occur strictly later. -/
-private theorem late_pair (U : Complete H.family) (big : first ≤ w.ξ) (x : X) (b : Index) :
+private theorem late_pair (U : Complete H.family need) (big : first ≤ w.ξ) (x : X) (b : Index) :
     ∃ j : Index, b < j ∧ ∃ P : BaseChart 2, @Names X U.structureOn 2 P ![x, e j] := by
   let stamp (i : Index) : Stamp := some (i.val, 1)
   have inj : Function.Injective stamp := fun _ _ h =>
@@ -34,7 +34,8 @@ private theorem late_pair (U : Complete H.family) (big : first ≤ w.ξ) (x : X)
   have grade : P.topGrade = A.topGrade := by
     simpa only [atGrade_self, zero, Nat.max_zero] using s.grade w.ξ
   have bound : P.topGrade ≤ K := by rw [grade]; exact U.bound occ
-  obtain ⟨ys, named, labels⟩ := U.one _ _ P s.left False.elim bound _ occ
+  obtain ⟨ys, named, labels⟩ := U.one _ _ P s.left
+    (fun _ => s.left_min (.inl ((fixed_empty_iff D _).mpr zero))) bound _ occ
   have lab : U.label (ys 0) = stamp β := (labels 1).trans (s.right.label 0).symm
   obtain ⟨j, hj⟩ := e.surjective (ys 0)
   have late : b < j := lt_of_not_ge fun h => missing ⟨j, h, (congrArg U.label hj).trans lab⟩
@@ -47,7 +48,7 @@ private theorem late_pair (U : Complete H.family) (big : first ≤ w.ξ) (x : X)
 
 /-- At the step adding the common endpoint, the traces of both pairs are
 closed through a removable point, hence comparable. -/
-private theorem pair_unique (U : Complete H.family) {j : Index} {x y : X}
+theorem pair_unique (U : Complete H.family need) {j : Index} {x y : X}
     (hx : e.symm x < j) (hy : e.symm y < j) {P Q : BaseChart 2}
     (p : @Names X U.structureOn 2 P ![x, e j])
     (q : @Names X U.structureOn 2 Q ![y, e j]) : x = y := by
@@ -72,7 +73,7 @@ private theorem pair_unique (U : Complete H.family) {j : Index} {x y : X}
     (eq hx (Node.range_le rb rx)) (fun h => (eq hy (Node.range_le tb ty) h).symm)
 
 /-- Every automorphism of a complete tower at an uncountable stage fixes every point. -/
-theorem rigid (U : Complete H.family) (big : first ≤ w.ξ)
+theorem rigid (U : Complete H.family need) (big : first ≤ w.ξ)
     (f : @FirstOrder.Language.Equiv chartLanguage X X U.structureOn U.structureOn)
     (x : X) : f x = x := by
   obtain ⟨a, fixed⟩ := tail_fixed U U f

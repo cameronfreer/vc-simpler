@@ -13,7 +13,7 @@ open Set Coding FirstOrder
 variable {w : Stage} {X : Type} {K : ℕ∞} {e : Index ≃ X}
 
 /-- The color can be read in the original language without any labels. -/
-theorem same_marker {S T : Set (Node w X K)} (U : Complete S) (V : Complete T)
+theorem same_marker {need : Prop} {S T : Set (Node w X K)} (U : Complete S need) (V : Complete T need)
     (f : @Language.Equiv chartLanguage X X U.structureOn V.structureOn)
     {x : X} {a b : ℕ+} (ha : marker w K x a ∈ S) (hb : marker w K x b ∈ T)
     (fix : f x = x) : a = b := by

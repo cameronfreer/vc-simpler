@@ -12,7 +12,7 @@ open Cardinal Ordinal Set
 
 /-- The first two entries code the charts. The remaining entries record
 the node's points in order, so their number also determines the arity. -/
-private theorem extension_count (w : Stage) {X : Type} (e : Index ≃ X) (K : ℕ∞) :
+private theorem extension_count (w : Height) {X : Type} (e : Index ≃ X) (K : ℕ∞) :
     #(Σ A : Node w X K, Chart (Fin (A.n + 1)) w.ξ) ≤ #(List Index) := by
   let code (r : Σ A : Node w X K, Chart (Fin (A.n + 1)) w.ξ) : List Index :=
     w.code _ r.1.c :: w.code _ r.2 :: List.ofFn (fun i => e.symm (r.1.pt i))
@@ -30,7 +30,7 @@ private theorem extension_count (w : Stage) {X : Type} (e : Index ≃ X) (K : �
   rfl
 
 /-- Each request occurs strictly after every given tower index. -/
-theorem schedule_exists (w : Stage) {X : Type} (e : Index ≃ X) (K : ℕ∞) :
+theorem schedule_exists (w : Height) {X : Type} (e : Index ≃ X) (K : ℕ∞) :
     ∃ f : Index → (Index ⊕ (Σ A : Node w X K, Chart (Fin (A.n + 1)) w.ξ)),
       ∀ r (i : Index), ∃ j, i < j ∧ f j = r := by
   let R := Index ⊕ (Σ A : Node w X K, Chart (Fin (A.n + 1)) w.ξ)
