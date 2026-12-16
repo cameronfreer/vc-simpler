@@ -450,3 +450,5 @@ public import VCSimpler.FO.AuxiliaryUnmarkedNodes
 public import VCSimpler.FO.AuxiliaryGenericNonprime
 public import VCSimpler.FO.MaximalSpectrum
 public import VCSimpler.FO.RigidSpectrum
+public import VCSimpler.FO.GraphProcesses
+public import VCSimpler.FO.OmegaProcesses
