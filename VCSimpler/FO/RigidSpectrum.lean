@@ -7,7 +7,8 @@ public import VCSimpler.FO.MaximalSpectrum
 /-! # Rigid realizations in every represented uncountable graph Scott class
 
 The seed supplies two families of fixed vertices. Every new tip has a
-unique highest marker in its neighborhood. The extension axioms then
+neighboring marker above which all adjacent markers identify that tip.
+The extension axioms then
 distinguish even those seed vertices which initially had twins.
 -/
 
