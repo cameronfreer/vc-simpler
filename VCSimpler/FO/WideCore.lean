@@ -67,7 +67,8 @@ private theorem mem_range_of_biclique (s : SparseExpansion G B ι) {S T : Set V}
   intro a ha
   exact seed (tipsS a ha) hm tipsT (edges a ha) (hm0.le.trans (Nat.zero_le _))
 
-private theorem map_mem_range (s : SparseExpansion G B ι) (t : SparseExpansion H C κ)
+/-- A graph isomorphism sends each seed to a seed. -/
+theorem map_mem_range (s : SparseExpansion G B ι) (t : SparseExpansion H C κ)
     (f : G ≃g H) (a : Y) : f (ι a) ∈ Set.range κ := by
   obtain ⟨S, T, ha, hS, hT, edges⟩ := s.dense a
   let g := f ∘ ι
@@ -82,9 +83,9 @@ private theorem map_mem_range (s : SparseExpansion G B ι) (t : SparseExpansion 
   rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
   exact f.map_rel_iff.mpr ((s.ind x y).mpr (edges x hx y hy))
 
-/-- An isomorphism of sparse expansions restricts to an isomorphism of the seed graphs. -/
-theorem recover (s : SparseExpansion G B ι) (t : SparseExpansion H C κ)
-    (f : G ≃g H) : Nonempty (B ≃g C) := by
+/-- The recovered isomorphism agrees with the given map at every seed. -/
+theorem recover_with_map (s : SparseExpansion G B ι) (t : SparseExpansion H C κ)
+    (f : G ≃g H) : ∃ e : B ≃g C, ∀ y, f (ι y) = κ (e y) := by
   choose g hg using s.map_mem_range t f
   have inj : Function.Injective g := by
     intro x y h
@@ -93,10 +94,17 @@ theorem recover (s : SparseExpansion G B ι) (t : SparseExpansion H C κ)
     intro z
     obtain ⟨x, hx⟩ := t.map_mem_range s f.symm z
     exact ⟨x, t.inj ((hg x).trans ((congrArg f hx).trans (f.apply_symm_apply _)))⟩
-  refine ⟨{ toEquiv := Equiv.ofBijective g ⟨inj, sur⟩, map_rel_iff' := ?_ }⟩
+  refine ⟨{ toEquiv := Equiv.ofBijective g ⟨inj, sur⟩, map_rel_iff' := ?_ },
+    fun y => (hg y).symm⟩
   intro x y
   change C.Adj (g x) (g y) ↔ B.Adj x y
   rw [← t.ind, hg, hg, f.map_rel_iff, s.ind]
+
+/-- An isomorphism of sparse expansions restricts to an isomorphism of the seed graphs. -/
+theorem recover (s : SparseExpansion G B ι) (t : SparseExpansion H C κ)
+    (f : G ≃g H) : Nonempty (B ≃g C) := by
+  obtain ⟨e, _⟩ := s.recover_with_map t f
+  exact ⟨e⟩
 
 end SparseExpansion
 

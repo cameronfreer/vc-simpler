@@ -28,7 +28,7 @@ variable {L : Language.{0,0}} [∀ n, Encodable (L.Relations n)] [L.IsRelational
   {V : Type} {Y : Type} [Uncountable Y]
 
 /-- The lower bound only needs room for the centers of the representative.
-It works for the triangle theory of any relational theory with infinite models only. -/
+It works for the triangle theory of any countable relational theory with infinite models only. -/
 theorem maximal_over_centers (S : L.Theory)
     (large : ∀ (X : Type) [L.Structure X], X ⊨ S → Infinite X)
     (G : SimpleGraph V) (sat : letI := HubFormulas.model G; V ⊨ theory S)
