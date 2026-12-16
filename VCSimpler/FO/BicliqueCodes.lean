@@ -68,8 +68,12 @@ private def graph (s : Set Y) : SimpleGraph (Vertex s) where
   symm := ⟨by rintro (x | x) (y | y) h <;> exact h⟩
   loopless := ⟨by rintro (x | x) <;> exact id⟩
 
-private theorem bipartite {v w : Vertex s} (h : (graph s).Adj v w) :
-    v.isLeft ≠ w.isLeft := by
+private def side (color : Y → Bool) : Vertex s → Option Bool
+  | .inl l => some (l.elim (fun a => color (idx a)) (fun _ => false))
+  | .inr _ => none
+
+private theorem bipartite (color : Y → Bool) {v w : Vertex s} (h : (graph s).Adj v w) :
+    (side color v).isSome ≠ (side color w).isSome := by
   rcases v with v | v <;> rcases w with w | w
   · exact False.elim h
   · exact Bool.false_ne_true.symm
@@ -191,18 +195,72 @@ private theorem map_idx (e : graph s ≃g graph t) {a : Row s} {b : Row t}
   apply le_map_idx e.symm
   rw [← hab, RelIso.symm_apply_apply]
 
+/-- All rows at a given index map to its unique copy if the target has only one. -/
+private theorem map_singleton (e : graph s ≃g graph t) (a : Row s) (h : idx a ∉ t) :
+    e (row a) = row (.inl (idx a)) := by
+  obtain ⟨b, hb⟩ := map_row e a
+  have he := map_idx e hb
+  rw [hb]
+  rcases b with j | j
+  · exact congrArg (fun i => row (.inl i)) he.symm
+  · exact (h (he.symm ▸ j.property)).elim
+
 private theorem subset_of_iso (e : graph s ≃g graph t) : s ⊆ t := by
   intro i hi
-  obtain ⟨a, ha⟩ := map_row e (.inl i)
-  obtain ⟨b, hb⟩ := map_row e (.inr ⟨i, hi⟩)
   by_contra hn
-  have unique (c : Row t) (hc : i = idx c) : c = .inl i := by
-    rcases c with j | j
-    · exact congrArg Sum.inl hc.symm
-    · exact (hn (hc.symm ▸ j.property)).elim
-  have he : e (row (.inl i)) = e (row (.inr ⟨i, hi⟩)) := by
-    rw [ha, hb, unique a (map_idx e ha), unique b (map_idx e hb)]
+  have he := (map_singleton e (.inl i) hn).trans (map_singleton e (.inr ⟨i, hi⟩) hn).symm
   cases e.injective he
+
+private def rank (height : Y → ℕ) : Vertex s → ℕ
+  | .inl (.inl a) => height (idx a)
+  | .inr (some j, _) => height j
+  | _ => 0
+
+/-- Realize the codes on any equipotent carrier, retaining one row per index.
+Rows outside the coded set are fixed by every automorphism. A monotone height
+on the indices gives a lower bound on the ranks of each row's neighbors. -/
+theorem with_rows {X : Type} (d : X ≃ Y) (color : Y → Bool)
+    (height : Y → ℕ) (mono : Monotone height) :
+    ∃ (G : Set Y → SimpleGraph X) (label : Set Y → X → Option Bool)
+      (point : Set Y → Y ↪ X) (level : Set Y → X → ℕ),
+      (∀ s a b, (G s).Adj a b → (label s a).isSome ≠ (label s b).isSome) ∧
+      (∀ s (a : X), ∃ A B : Set X, a ∈ A ∧ ¬ A.Countable ∧ ¬ B.Countable ∧
+        ∀ x ∈ A, ∀ y ∈ B, (G s).Adj x y) ∧
+      (∀ s t, Nonempty (G s ≃g G t) → s = t) ∧
+      (∀ s i, label s (point s i) = some (color i)) ∧
+      (∀ s i, level s (point s i) = height i) ∧
+      (∀ s (h : G s ≃g G s) i, i ∉ s → h (point s i) = point s i) ∧
+      ∀ s x i, (G s).Adj x (point s i) → height i ≤ level s x := by
+  let f (s : Set Y) := d.trans (size s).some
+  let G (s : Set Y) := (graph s).comap (f s)
+  let e (s : Set Y) : G s ≃g graph s := SimpleGraph.Iso.comap (f s) _
+  let point (s : Set Y) : Y ↪ X :=
+    ⟨fun i => (e s).symm (row (.inl i)), fun _ _ h =>
+      Sum.inl.inj (Sum.inl.inj (Sum.inl.inj ((e s).symm.injective h)))⟩
+  have at_point (s : Set Y) (i : Y) : e s (point s i) = row (.inl i) :=
+    RelIso.apply_symm_apply _ _
+  refine ⟨G, fun s a => side color (e s a), point, fun s a => rank height (e s a),
+    fun _ _ _ h => bipartite color h, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro s a
+    simpa only [RelIso.symm_apply_apply] using biclique (e s).symm (e s a)
+  · rintro s t ⟨h⟩
+    have iso : graph s ≃g graph t := ((e s).symm.trans h).trans (e t)
+    exact Set.Subset.antisymm (subset_of_iso iso) (subset_of_iso iso.symm)
+  · exact fun s i => congrArg (side color) (at_point s i)
+  · exact fun s i => congrArg (rank height) (at_point s i)
+  · intro s h i hi
+    apply (e s).injective
+    rw [at_point]
+    exact map_singleton (((e s).symm.trans h).trans (e s)) (.inl i) hi
+  · intro s x i h
+    have edge := (e s).map_adj_iff.mpr h
+    rw [at_point] at edge
+    change height i ≤ rank height (e s x)
+    generalize e s x = v at edge ⊢
+    rcases v with l | ⟨_ | j, y⟩
+    · exact False.elim edge
+    · exact False.elim edge
+    · exact mono (show i ≤ j from edge)
 
 end BicliqueCodes
 
@@ -216,15 +274,8 @@ theorem biclique_codes (Y : Type) [Uncountable Y] :
         ∀ x ∈ A, ∀ y ∈ B, (G s).Adj x y) ∧
       ∀ s t, Nonempty (G s ≃g G t) → s = t := by
   obtain ⟨order, wf⟩ := exists_wellFoundedLT Y
-  let f (s : Set Y) : Y ≃ Vertex s := (size s).some
-  let G (s : Set Y) := (graph s).comap (f s)
-  let e (s : Set Y) : G s ≃g graph s := SimpleGraph.Iso.comap (f s) _
-  refine ⟨G, fun s a => (f s a).isLeft, ?_, ?_, ?_⟩
-  · exact fun _ _ _ h => bipartite h
-  · intro s a
-    simpa only [RelIso.symm_apply_apply] using biclique (e s).symm (e s a)
-  · rintro s t ⟨h⟩
-    have iso : graph s ≃g graph t := ((e s).symm.trans h).trans (e t)
-    exact Set.Subset.antisymm (subset_of_iso iso) (subset_of_iso iso.symm)
+  obtain ⟨G, label, _, _, diff, dense, sep, _⟩ :=
+    with_rows (Equiv.refl Y) (fun _ => false) (fun _ => 0) monotone_const
+  exact ⟨G, fun s a => (label s a).isSome, diff, dense, sep⟩
 
 end VCSimpler.FO.TriangleGraph

@@ -22,7 +22,11 @@ example (f : Fin 1 ↪ Fin 4) :
   ⟨FO.placement f 2 True⟩
 
 run_cmd do
-  let targets := [``Tokens.canonical, ``Tokens.unique, ``supported_iff, ``VCSimpler.FO.clone, ``VCSimpler.FO.stabilize,
+  let targets := [``Auxiliary.maximal_scott_class, ``Auxiliary.scott_class_dichotomy,
+    ``Auxiliary.maximal_uncountable, ``Auxiliary.countableRepresentativeClasses_card,
+    ``Auxiliary.maximal_rigid_of_represented, ``Auxiliary.maximal_rigid_scott_class,
+    ``Auxiliary.rigid_scott_spectrum,
+    ``Tokens.canonical, ``Tokens.unique, ``supported_iff, ``VCSimpler.FO.clone, ``VCSimpler.FO.stabilize,
     ``Similarity.cross_iff, ``Similarity.triangle, ``Similarity.parent,
     ``Requests.complete, ``Admission.finish, ``FO.automatic, ``through_all_cuts, ``FO.product, ``attach, ``forget_exact,
     ``serve, ``FO.fit, ``Intrinsic.Offer.lift, ``Intrinsic.extend, ``Intrinsic.Lists.finish,
