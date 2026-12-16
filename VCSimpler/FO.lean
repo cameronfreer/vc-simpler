@@ -448,3 +448,4 @@ public import VCSimpler.FO.TriangleComputeNumbering
 public import VCSimpler.FO.AuxiliaryComputablePresentation
 public import VCSimpler.FO.AuxiliaryUnmarkedNodes
 public import VCSimpler.FO.AuxiliaryGenericNonprime
+public import VCSimpler.FO.MaximalSpectrum
