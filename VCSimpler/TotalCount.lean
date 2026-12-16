@@ -33,25 +33,37 @@ theorem Sample.distinct {ξ η K L} (s : Sample.{u} ξ K) (t : Sample.{u} η L)
   rw [successor_unbounded v (fun _ => rfl),s.grade] at le
   exact small (top_unique le)
 
-/-- The empty-top generics at distinct successor stages already give the lower bound. -/
-theorem all_processes_count : #AllProcesses.{u} = ℵ_ 2 := by
-  apply le_antisymm all_processes_le
+/-- Even restricting to the empty-top generics at uncountable stages gives
+the full number of processes. -/
+theorem count_including_generics (P : AllProcesses.{u} → Prop)
+    (inc : ∀ w : Stage, first ≤ w.ξ → ∀ s : Sample w.ξ 0,
+      P ⟦⟨s.X,trivial⟩⟧) : #(Subtype P) = ℵ_ 2 := by
+  apply le_antisymm ((mk_subtype_le _).trans all_processes_le)
   let I := Set.Iio (ω_ (2 : Ordinal.{0}))
-  let s (i : I) := Classical.choice (samples.{u}
-    ⟨Order.succ i.val,bot_lt_of_lt (Order.lt_succ _),(isSuccLimit_omega 2).succ_lt i.property⟩ 0)
-  let q (i : I) : AllProcesses.{u} := ⟦⟨(s i).X,trivial⟩⟧
+  let w (i : I) : Stage := ⟨first + i.val, (omega_pos 1).trans_le le_self_add,
+    isPrincipal_add_omega 2 (omega_lt_omega.mpr one_lt_two) i.property⟩
+  let s (i : I) := Classical.choice (samples.{u} (w i) 0)
+  let q (i : I) : Subtype P := ⟨_,inc (w i) le_self_add (s i)⟩
+  have mono : StrictMono (fun i => (w i).ξ) :=
+    fun _ _ h => add_lt_add_of_le_of_lt le_rfl h
   have inj : Function.Injective q := by
     intro i j eq
-    have p : PotentialIso (L := chartLanguage) (s i).X.carrier (s j).X.carrier := Quotient.exact eq
+    have p : PotentialIso (L := chartLanguage) (s i).X.carrier (s j).X.carrier :=
+      Quotient.exact (congrArg Subtype.val eq)
     rcases lt_trichotomy i j with h|h|h
-    · exact ((s i).distinct (s j) (Order.succ_lt_succ h) ENat.zero_ne_top p).elim
+    · exact ((s i).distinct (s j) (mono h) ENat.zero_ne_top p).elim
     · exact h
-    · exact ((s j).distinct (s i) (Order.succ_lt_succ h) ENat.zero_ne_top p.symm).elim
+    · exact ((s j).distinct (s i) (mono h) ENat.zero_ne_top p.symm).elim
   have h := Cardinal.lift_mk_le_lift_mk_of_injective inj
   unfold I at h
   rw [cardinalMk_Iio,card_omega] at h
   apply Cardinal.lift_le.{1,_}.mp
   simpa only [Cardinal.lift_aleph,Ordinal.lift_ofNat] using h
+
+theorem all_processes_count : #AllProcesses.{u} = ℵ_ 2 := by
+  apply le_antisymm all_processes_le
+  exact (count_including_generics (fun _ : AllProcesses.{u} => True)
+    (fun _ _ _ => trivial)).ge.trans (mk_subtype_le _)
 
 def AtRank (ξ : Ordinal.{0}) (X : Model.{u}) := processRank X.carrier = Ordinal.lift.{u} ξ
 

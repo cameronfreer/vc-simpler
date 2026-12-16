@@ -58,19 +58,19 @@ theorem mono : Monotone (stage w e K) := by
   · exact Subset.rfl
   · exact (stage_before w e lt).trans (before_le w e β)
 
-theorem good_before (α : Index) : Good (before w e (K := K) α) := by
+/-- Countable limit step shared by the ordinary and the one-point towers. -/
+theorem good_prior {w : Stage} {F : Index → Set (Node w X K)} (monotone : Monotone F)
+    (step : ∀ i, Good (prior i (fun j _ => F j)) → Good (F i))
+    (α : Index) : Good (prior α (fun i _ => F i)) := by
   induction α using (show WellFounded ((· < ·) : Index → Index → Prop) from wellFounded_lt).induction with
   | h α ih =>
-    let p := fun β : Iio α => stage w e K β.val
-    have small : Countable (Iio α) := by
-      let f : Iio α → Iio α.val := fun i => ⟨i.val.val,i.property⟩
-      have := (Cardinal.countable_Iio_of_lt_omega_one α.property).to_subtype
-      exact Function.Injective.countable (f := f) fun _ _ h => Subtype.ext (Subtype.ext (congrArg (fun j : Iio α.val => j.val) h))
+    let p := fun β : Iio α => F β.val
+    have small : (Iio α).Countable :=
+      (Cardinal.countable_Iio_of_lt_omega_one α.property).preimage Subtype.val_injective
+    have := small.to_subtype
     have ok (i : Iio α) : Good (p i) := by
-      have prev := ih i.val (show i.val < α from i.property)
-      unfold p; rw [stage_eq,advance,dite_eq_left prev]
-      exact (prev.advance e _).choose_spec.1
-    have mon : Monotone p := fun _ _ h => mono w e (show _ ≤ _ from h)
+      exact step _ (ih i.val i.property)
+    have mon : Monotone p := fun _ _ h => monotone (show _ ≤ _ from h)
     have dir := directedOn_iUnion mon.directed_le (fun i => (ok i).dir)
     refine ⟨(countable_iUnion (fun i => (ok i).count)).insert _,?_,mem_insert ..⟩
     rintro B (rfl | hb) C (rfl | hc)
@@ -83,6 +83,11 @@ theorem good_before (α : Index) : Good (before w e (K := K) α) := by
       exact ⟨D,.inr (mem_iUnion.mpr ⟨i,hd⟩),l,r⟩
     · obtain ⟨D,hd,l,r⟩ := dir _ hb _ hc
       exact ⟨D,.inr hd,l,r⟩
+
+theorem good_before (α : Index) : Good (before w e (K := K) α) := by
+  refine good_prior (mono w e) (fun i h => ?_) α
+  rw [stage_eq, before, advance, dite_eq_left h]
+  exact (h.advance e i).choose_spec.1
 
 theorem spec (α : Index) : Good (stage w e K α) ∧ before w e α ⊆ stage w e K α ∧
     (∃ B ∈ stage w e K α, e α ∈ range B.pt) ∧ Handles (before w e α) (stage w e K α) α := by
