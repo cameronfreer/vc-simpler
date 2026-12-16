@@ -73,16 +73,16 @@ private theorem add_summand :
   exact ⟨⟨f,fun n _ s hs a =>
     ⟨same n _ _ (Nat.le_succ n) le_rfl s hs a,same n _ _ le_rfl (Nat.le_succ n) s hs a⟩⟩,fix⟩
 
-/-- Keep a countable named cofinal model on the first summand and
-make exactly the elements of the second summand unused. -/
-theorem with_unused (co : L.order.Cofinal) (named : ∀ x : M, ∃ s, InSort s x) :
+/-- The first summand embeds by inclusion, and the second is exactly the unused set. -/
+theorem with_unused_embedding (co : L.order.Cofinal) (named : ∀ x : M, ∃ s, InSort s x) :
     ∃ _ : lang.Structure (M ⊕ Y), ∃ R : Laws (M ⊕ Y), R.order.Cofinal ∧
-      Exceptional.unused (M ⊕ Y) = Set.range (Sum.inr : Y → M ⊕ Y) := by
+      Exceptional.unused (M ⊕ Y) = Set.range (Sum.inr : Y → M ⊕ Y) ∧
+      ∃ e : M ↪[lang] (M ⊕ Y), ∀ x, e x = Sum.inl x := by
   obtain ⟨D,fix⟩ := add_summand L Y
   let _ := D.model
   have left (n) (x : M ⊕ Y) (h : Retained (n+1) (D.f n x)) :
       Sum.inl (D.f n x) = x := (D.f n).injective (fix n _ h)
-  refine ⟨D.model,D.laws L,?_,?_⟩
+  refine ⟨D.model,D.laws L,?_,?_,?_⟩
   · intro x hx
     have old := (D.order 0 _).mpr hx
     obtain ⟨i,hi⟩ := co _ old
@@ -108,6 +108,30 @@ theorem with_unused (co : L.order.Cofinal) (named : ∀ x : M, ∃ s, InSort s x
       have rel := (D.unary n s.symbol (Nat.le_succ n) (.inr y)).mpr hs
       have bound := FiniteIso.retained_of_rel L s.symbol (Nat.le_succ n) _ rel 0
       cases left n (.inr y) bound
+  · refine ⟨{ toEmbedding := Function.Embedding.inl
+              map_fun' := fun {_} f => nomatch f
+              map_rel' := ?_ }, fun _ => rfl⟩
+    intro k s a
+    let n := s.val.1
+    refine (D.rel_iff n s (Nat.le_succ n) (Sum.inl ∘ a)).symm.trans ?_
+    -- A true relation on either side forces every coordinate into the retained sorts.
+    constructor
+    · intro rel
+      have eq : D.f n ∘ (Sum.inl ∘ a) = a := funext fun i =>
+        Sum.inl.inj (left n _ (FiniteIso.retained_of_rel L s (Nat.le_succ n) _ rel i))
+      rwa [eq] at rel
+    · intro rel
+      have eq : D.f n ∘ (Sum.inl ∘ a) = a := funext fun i =>
+        fix n _ (FiniteIso.retained_of_rel L s (Nat.le_succ n) a rel i)
+      rwa [eq]
+
+/-- Keep a countable named cofinal model on the first summand and
+make exactly the elements of the second summand unused. -/
+theorem with_unused (co : L.order.Cofinal) (named : ∀ x : M, ∃ s, InSort s x) :
+    ∃ _ : lang.Structure (M ⊕ Y), ∃ R : Laws (M ⊕ Y), R.order.Cofinal ∧
+      Exceptional.unused (M ⊕ Y) = Set.range (Sum.inr : Y → M ⊕ Y) := by
+  obtain ⟨J,R,c,eq,_⟩ := with_unused_embedding L Y co named
+  exact ⟨J,R,c,eq⟩
 
 end Cofinal
 

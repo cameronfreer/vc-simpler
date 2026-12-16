@@ -21,11 +21,15 @@ variable {V : Type} {G : SimpleGraph V} {ι κ : Type}
 
 open AgeProof
 
-private noncomputable def onOwners (j : κ → ι) (φ : lang.Formula κ) :
+/-- Translate an auxiliary formula to graph coordinates naming the owners.
+This also lets the rank argument compare every formula on the completed tuples. -/
+noncomputable def onOwners (j : κ → ι) (φ : lang.Formula κ) :
     HubFormulas.lang.Formula ι :=
   Formula.relabel (Sum.elim j Fin.elim0) (T2.translate φ)
 
-private theorem readOwners (G : SimpleGraph V) (j : κ → ι) (φ : lang.Formula κ)
+/-- Reading the owner coordinates works for any tuple of centers, independently
+of the orbit certificates used for the prime candidate. -/
+theorem readOwners (G : SimpleGraph V) (j : κ → ι) (φ : lang.Formula κ)
     (x : ι → V) (h : ∀ i, Owner G (x (j i))) :
     letI := HubFormulas.model G
     letI := T2.decode lang G
@@ -59,7 +63,9 @@ private theorem readData [Finite ι] (G : SimpleGraph V) (x y : ι → V) :
     HubFormulas.realize_eq,HubFormulas.realize_edge,SameGraph]
   exact forall_congr' fun _ => forall_congr' fun _ => and_congr iff_comm iff_comm
 
-private theorem respects (G : SimpleGraph V) [lang.Structure (Center G)]
+/-- Preservation of the graph tests lets both the orbit and rank arguments
+extend a center automorphism over a prescribed match of tips. -/
+theorem respects (G : SimpleGraph V) [lang.Structure (Center G)]
     (a : Center G ≃[lang] Center G) :
     Respects (onCenters Subtype.val (reports lang (Center G)))
       (onCenters Subtype.val (reports lang (Center G))) a.toEquiv := by
