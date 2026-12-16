@@ -452,3 +452,6 @@ public import VCSimpler.FO.MaximalSpectrum
 public import VCSimpler.FO.RigidSpectrum
 public import VCSimpler.FO.GraphProcesses
 public import VCSimpler.FO.OmegaProcesses
+public import VCSimpler.FO.InternalProcessCount
+public import VCSimpler.FO.UncountableAgreement
+public import VCSimpler.FO.SmallSpectrum

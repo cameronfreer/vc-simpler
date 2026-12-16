@@ -18,21 +18,22 @@ open FirstOrder FirstOrder.Language HubFormulas Ordinal TauCeti
 
 variable {V : Type} {G : SimpleGraph V}
 
-/-- Match the whole witness for the range of the tuple. Atomic equalities
-identify the named entries even when the tuple has repetitions. -/
-theorem automorphism_of_bfEquiv_omega (weak : GraphAge.WeaklyHomogeneous G)
-    {n : ℕ} {a b : Fin n → V}
-    (h : letI := model G; BFEquiv (L := lang) (ω : Ordinal.{0}) n a b) :
+/-- At any depth at least the size of the witness, match all its vertices.
+The atomic type of the extended tuple gives an induced embedding and identifies
+the original entries, including repetitions. -/
+theorem automorphism_of_finite_witness {n : ℕ} {a b : Fin n → V}
+    {B : Set V} (fin : B.Finite) (sub : Set.range a ⊆ B)
+    (extend : ∀ f : G.induce B ↪g G, ∃ σ : G ≃g G,
+      ∀ z : Set.range a, σ z.val = f ⟨z.val, sub z.property⟩)
+    {δ : Ordinal.{0}} (le : Nat.card B ≤ δ)
+    (h : letI := model G; BFEquiv (L := lang) δ n a b) :
     ∃ σ : G ≃g G, ∀ i, σ (a i) = b i := by
   let := model G
-  obtain ⟨B, fin, sub, extend⟩ := weak (Set.range a) (Set.finite_range a)
-  let _ := fin.fintype
-  let t := Fintype.equivFin B
+  let _ := fin.to_subtype
+  let t := Finite.equivFin B
   let x := Subtype.val ∘ t.symm
-  have le : (0 : Ordinal.{0}) + Fintype.card B ≤ ω := by
-    rw [zero_add]
-    exact (natCast_lt_omega0 _).le
-  obtain ⟨y, hy⟩ := (h.mono le).exists_bfEquiv_append _ x
+  have depth : (0 : Ordinal.{0}) + Nat.card B ≤ δ := (zero_add _).trans_le le
+  obtain ⟨y, hy⟩ := (h.mono depth).exists_bfEquiv_append _ x
   have atom := BFEquiv.zero.mp hy
   let j (z : B) := Fin.natAdd n (t z)
   have atIndex (z : B) : Fin.append a x (j z) = z.val :=
@@ -51,9 +52,34 @@ theorem automorphism_of_bfEquiv_omega (weak : GraphAge.WeaklyHomogeneous G)
   obtain ⟨σ, agree⟩ := extend ⟨⟨f, inj⟩, fun {z w} => edges z w⟩
   refine ⟨σ, fun i => (agree ⟨a i, Set.mem_range_self i⟩).trans ?_⟩
   let z : B := ⟨a i, sub (Set.mem_range_self i)⟩
-  have same := atom.eq_iff (j z) (Fin.castAdd (Fintype.card B) i)
+  have same := atom.eq_iff (j z) (Fin.castAdd (Nat.card B) i)
   rw [atIndex, Fin.append_left, Fin.append_left] at same
   exact same.mp rfl
+
+/-- Match the whole witness for the range of the tuple. Atomic equalities
+identify the named entries even when the tuple has repetitions. -/
+theorem automorphism_of_bfEquiv_omega (weak : GraphAge.WeaklyHomogeneous G)
+    {n : ℕ} {a b : Fin n → V}
+    (h : letI := model G; BFEquiv (L := lang) (ω : Ordinal.{0}) n a b) :
+    ∃ σ : G ≃g G, ∀ i, σ (a i) = b i := by
+  obtain ⟨B, fin, sub, extend⟩ := weak (Set.range a) (Set.finite_range a)
+  exact automorphism_of_finite_witness fin sub extend (natCast_lt_omega0 _).le h
+
+/-- An automorphism of the graph witnesses back-and-forth agreement at every depth. -/
+theorem bfEquiv_of_automorphism {n : ℕ} {a b : Fin n → V} (σ : G ≃g G)
+    (agree : ∀ i, σ (a i) = b i) (β : Ordinal.{0}) :
+    letI := model G
+    BFEquiv (L := lang) β n a b := by
+  let := model G
+  let e : V ≃[lang] V := {
+    toEquiv := σ.toEquiv
+    map_fun' := fun {_} f => nomatch f
+    map_rel' := by
+      intro k R v
+      cases R
+      exact σ.map_rel_iff }
+  rw [← show e ∘ a = b from funext agree]
+  exact e.bfEquiv β a
 
 /-- Weak homogeneity bounds simultaneous stabilization at every tuple length. -/
 theorem processRank_le_omega_of_weaklyHomogeneous (weak : GraphAge.WeaklyHomogeneous G) :
@@ -64,15 +90,7 @@ theorem processRank_le_omega_of_weaklyHomogeneous (weak : GraphAge.WeaklyHomogen
   intro n a b
   refine ⟨fun h => ?_, fun h => h.mono le_self_add⟩
   obtain ⟨σ, agree⟩ := automorphism_of_bfEquiv_omega weak h
-  let e : V ≃[lang] V := {
-    toEquiv := σ.toEquiv
-    map_fun' := fun {_} f => nomatch f
-    map_rel' := by
-      intro k R v
-      cases R
-      exact σ.map_rel_iff }
-  rw [← show e ∘ a = b from funext agree]
-  exact e.bfEquiv _ a
+  exact bfEquiv_of_automorphism σ agree _
 
 /-- Every countable presentation of the prime candidate has process rank ω. -/
 theorem prime_processRank_eq_omega [Countable V] (prime : Auxiliary.PrimeModel.GraphCandidate G)
