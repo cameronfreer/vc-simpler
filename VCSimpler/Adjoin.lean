@@ -130,9 +130,10 @@ variable {S : Set (Node w X K)}
 
 /-- A countable directed family has an increasing cofinal sequence above A.
 Rebuild the chosen extension along that sequence, keeping its new point fixed. -/
-theorem Good.adjoin (hs : Good S) {A : Node w X K} (ha : A ∈ S) {x : X}
+theorem Good.adjoin_controlled (hs : Good S) {A : Node w X K} (ha : A ∈ S) {x : X}
     (fresh : ∀ B ∈ S, x ∉ range B.pt) (E : A.Extra x) :
-    ∃ T, Good T ∧ S ⊆ T ∧ E.node ∈ T := by
+    ∃ T, Good T ∧ S ⊆ T ∧ E.node ∈ T ∧
+      ∀ B ∈ T, B ∈ S ∨ ∃ C ∈ S, ∃ F : C.Extra x, B = F.node := by
   classical
   let : Countable S := hs.count
   let : Nonempty S := ⟨⟨A,ha⟩⟩
@@ -154,10 +155,19 @@ theorem Good.adjoin (hs : Good S) {A : Node w X K} (ha : A ∈ S) {x : X}
       exact ⟨n+1,le.trans (p (n+1)).2.contains⟩
     · exact ⟨i,le_rfl⟩
   refine ⟨S ∪ range b,⟨hs.count.union (countable_range b),?_,.inl hs.nil⟩,subset_union_left,
-    .inr ⟨0,rfl⟩⟩
+    .inr ⟨0,rfl⟩,?_⟩
   intro B hB C hC
   obtain ⟨i,hi⟩ := cofinal B hB
   obtain ⟨j,hj⟩ := cofinal C hC
   exact ⟨_,.inr (mem_range_self (max i j)),hi.trans (mono (le_max_left ..)),hj.trans (mono (le_max_right ..))⟩
+  rintro D (old | ⟨i,rfl⟩)
+  · exact .inl old
+  exact .inr ⟨_,(p i).1.property,(p i).2,rfl⟩
+
+theorem Good.adjoin (hs : Good S) {A : Node w X K} (ha : A ∈ S) {x : X}
+    (fresh : ∀ B ∈ S, x ∉ range B.pt) (E : A.Extra x) :
+    ∃ T, Good T ∧ S ⊆ T ∧ E.node ∈ T := by
+  obtain ⟨T,ht,st,mem,_⟩ := hs.adjoin_controlled ha fresh E
+  exact ⟨T,ht,st,mem⟩
 
 end VCSimpler.UncountableModel
