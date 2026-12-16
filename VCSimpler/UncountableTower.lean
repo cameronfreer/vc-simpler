@@ -10,14 +10,20 @@ namespace VCSimpler.UncountableModel
 
 open Chart Ordinal Set
 
-variable {w : Stage} {X : Type*} {K : ℕ∞} {S : Set (Node w X K)}
+variable {w : Height} {X : Type*} {K : ℕ∞} {S : Set (Node w X K)}
 
-structure Complete (S : Set (Node w X K)) : Prop where
+/-- With `need = True` only minimal one-point requests are compulsory. -/
+structure Complete (S : Set (Node w X K)) (need : Prop := False) : Prop where
   dir : DirectedOn (· ≤ ·) S
   nil : Node.empty w X K ∈ S
   cover (x : X) : ∃ B ∈ S, x ∈ range B.pt
-  realize (A) : A ∈ S → ∀ D : Chart (Fin (A.n+1)) w.ξ,
-    A.c.Embeds D (Fin.castAddEmb 1) → D.topGrade ≤ K → ∃ B ∈ S, Accepts A D B
+  supply (A) : A ∈ S → ∀ D : Chart (Fin (A.n+1)) w.ξ,
+    A.c.Embeds D (Fin.castAddEmb 1) → (need → D.Fixed (Fin.castAddEmb 1)) →
+    D.topGrade ≤ K → ∃ B ∈ S, Accepts A D B
+
+theorem Complete.realize (u : Complete S) (A) (ha : A ∈ S) (D : Chart (Fin (A.n+1)) w.ξ)
+    (e : A.c.Embeds D (Fin.castAddEmb 1)) (le : D.topGrade ≤ K) :
+    ∃ B ∈ S, Accepts A D B := u.supply A ha D e False.elim le
 
 namespace Tower
 
@@ -59,7 +65,7 @@ theorem mono : Monotone (stage w e K) := by
   · exact (stage_before w e lt).trans (before_le w e β)
 
 /-- Countable limit step shared by the ordinary and the one-point towers. -/
-theorem good_prior {w : Stage} {F : Index → Set (Node w X K)} (monotone : Monotone F)
+theorem good_prior {w : Height} {F : Index → Set (Node w X K)} (monotone : Monotone F)
     (step : ∀ i, Good (prior i (fun j _ => F j)) → Good (F i))
     (α : Index) : Good (prior α (fun i _ => F i)) := by
   induction α using (show WellFounded ((· < ·) : Index → Index → Prop) from wellFounded_lt).induction with
@@ -102,7 +108,7 @@ theorem complete (K : ℕ∞) : Complete (⋃ i, stage w e K i) := by
     obtain ⟨i,rfl⟩ := e.surjective x
     obtain ⟨B,hb,hx⟩ := (spec (K := K) w e i).2.2.1
     exact ⟨B,mem_iUnion.mpr ⟨i,hb⟩,hx⟩
-  · intro A ha D emb le
+  · intro A ha D emb _ le
     obtain ⟨β,hβ⟩ := mem_iUnion.mp ha
     let η := w.code _ D
     let α : Index := ⟨Order.succ (max β.val η.val),

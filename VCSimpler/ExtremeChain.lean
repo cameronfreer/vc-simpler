@@ -54,7 +54,7 @@ theorem extreme_chain {n} (p : Tables (Fin n)) (i : Fin n)
     exact (cover _ closed (Finset.erase_ssubset iu)).elim
       (step C D nc nd du hd ca cb) (step D C nd nc cu hc ca.symm cb.symm)
 
-variable {w : Stage} {X : Type} {K : ℕ∞} {S : Set (Node w X K)}
+variable {w : Height} {X : Type} {K : ℕ∞} {S : Set (Node w X K)}
 
 namespace Node.Extra
 
@@ -88,7 +88,7 @@ end Node.Extra
 
 namespace Complete
 
-variable (u : Complete S)
+variable {need : Prop} (u : Complete S need)
 
 theorem names_node {A : Node w X K} (ha : A ∈ S) :
     @Names X u.structureOn A.n A.c.base A.pt := by

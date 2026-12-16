@@ -10,15 +10,15 @@ namespace VCSimpler.UncountableModel
 
 open Chart Ordinal Set
 
-variable {w : Stage} {X : Type*} {K : ℕ∞} {S : Set (Node w X K)}
+variable {w : Height} {X : Type*} {K : ℕ∞} {S : Set (Node w X K)}
 
 open Coding Reading FirstOrder.Language
 
 namespace Complete
 
-variable (u : Complete S)
+variable {need : Prop} (u : Complete S need)
 
-@[instance_reducible] def structureOn (_ : Complete S) : chartLanguage.Structure X where
+@[instance_reducible] def structureOn (_ : Complete S need) : chartLanguage.Structure X where
   funMap f := isEmptyElim f
   RelMap {n} a xs := ∃ A ∈ S, ∃ f : Fin n → Fin A.n, BaseChart.Fits a A.c.base f ∧ A.pt ∘ f = xs
 
@@ -100,9 +100,9 @@ theorem bound {n} {A : Chart (Fin n) w.ξ} {xs} (h : @Occurs X u.structureOn w.�
   rw [atGrade_self,atGrade_self] at le
   exact (ENat.natCast_le_natCast.mpr le).trans B.bound
 
-theorem one : @OnePoint X u.structureOn w.ξ u.label False K := by
+theorem one : @OnePoint X u.structureOn w.ξ u.label need K := by
   let := u.structureOn
-  intro n A D hd _ le xs occ
+  intro n A D hd fixed le xs occ
   obtain ⟨B,hb,f,hf,rfl⟩ := u.inside occ
   obtain ⟨E,s⟩ := strip hf hd False
   have grade := s.grade w.ξ
@@ -110,7 +110,8 @@ theorem one : @OnePoint X u.structureOn w.ξ u.label False K := by
   have small : E.topGrade ≤ K := by
     rw [grade]
     exact bounded_max B.bound le
-  obtain ⟨G,hg,g,he,root⟩ := u.realize B hb E s.left small
+  obtain ⟨G,hg,g,he,root⟩ := u.supply B hb E s.left
+    (fun h => s.left_min (.inl (fixed h))) small
   let t := (donorInclusion f 1).trans g
   let ys (i : Fin 1) := G.pt (t (Fin.natAdd n i))
   have tuple : Fin.append (B.pt ∘ f) ys = G.pt ∘ t := by
@@ -130,9 +131,9 @@ theorem receiver [Infinite X] : @Receiver X u.structureOn w.ξ u.label := by
   intro n A D hd fixed _ xs occ
   have le := u.bound occ
   rw [hd.fixed_grade (fixed trivial)] at le
-  exact u.one n A D hd False.elim le xs occ
+  exact u.one n A D hd (fun _ => fixed trivial) le xs occ
 
-theorem generic [Infinite X] : @ExactAbove X u.structureOn w.ξ u.label ∅ (boundedClass w.ξ K) := by
+theorem generic (u : Complete S) [Infinite X] : @ExactAbove X u.structureOn w.ξ u.label ∅ (boundedClass w.ξ K) := by
   let := u.structureOn
   intro n A xs o _ k D fit labels
   exact ⟨fun ⟨_,h⟩ => u.bound h,

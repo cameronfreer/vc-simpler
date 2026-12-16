@@ -16,10 +16,32 @@ namespace VCSimpler.UncountableModel.Tower
 
 open Chart Set Coding
 
-variable {w : Stage} {X : Type} {K : ℕ∞}
-
-abbrev Task (w : Stage) (X : Type) (K : ℕ∞) :=
+abbrev Task (w : Height) (X : Type) (K : ℕ∞) :=
   Index ⊕ (Σ A : Node w X K, Chart (Fin (A.n + 1)) w.ξ)
+
+section
+
+variable {w : Height} {X : Type} {K : ℕ∞}
+
+/-- All newly inserted charts are one-point extensions of old charts. -/
+structure Step (x : X) (S T : Set (Node w X K)) : Prop where
+  good : Good T
+  inc : S ⊆ T
+  cover : ∃ B ∈ T, x ∈ range B.pt
+  form : ∀ B ∈ T, B ∈ S ∨ ∃ A ∈ S, ∃ E : A.Extra x, B = E.node
+
+variable {x : X} {S : Set (Node w X K)}
+
+theorem add (hs : Good S) (fresh : ∀ B ∈ S, x ∉ range B.pt)
+    {A} (ha : A ∈ S) (E : A.Extra x) : ∃ T, Step x S T ∧ E.node ∈ T := by
+  obtain ⟨T,ht,inc,he,form⟩ := hs.adjoin_controlled ha fresh E
+  exact ⟨T,⟨ht,inc,⟨_,he,E.last⟩,form⟩,he⟩
+
+end
+
+section
+
+variable {w : Stage} {X : Type} {K : ℕ∞}
 
 noncomputable def marker (w : Stage) (K : ℕ∞) (x : X) (d : ℕ+) : Node w X K where
   n := 1
@@ -36,21 +58,9 @@ def Answer (color : Index → ℕ+) (x : X) (S T : Set (Node w X K)) : Task w X 
   | .inr ⟨A,D⟩ => A ∈ S → A.c.Embeds D (Fin.castAddEmb 1) → D.topGrade ≤ K →
       ∃ B ∈ T, Accepts A D B
 
-/-- All newly inserted charts are one-point extensions of old charts. -/
-structure Step (x : X) (S T : Set (Node w X K)) : Prop where
-  good : Good T
-  inc : S ⊆ T
-  cover : ∃ B ∈ T, x ∈ range B.pt
-  form : ∀ B ∈ T, B ∈ S ∨ ∃ A ∈ S, ∃ E : A.Extra x, B = E.node
+variable {x : X} {S : Set (Node w X K)}
 
-variable {x : X} {S T : Set (Node w X K)}
-
-private theorem add (hs : Good S) (fresh : ∀ B ∈ S, x ∉ range B.pt)
-    {A} (ha : A ∈ S) (E : A.Extra x) : ∃ T, Step x S T ∧ E.node ∈ T := by
-  obtain ⟨T,ht,inc,he,form⟩ := hs.adjoin_controlled ha fresh E
-  exact ⟨T,⟨ht,inc,⟨_,he,E.last⟩,form⟩,he⟩
-
-private theorem add_marker (hs : Good S) (fresh : ∀ B ∈ S, x ∉ range B.pt) (d : ℕ+) :
+theorem add_marker (hs : Good S) (fresh : ∀ B ∈ S, x ∉ range B.pt) (d : ℕ+) :
     ∃ T, Step x S T ∧ marker w K x d ∈ T := by
   let E : (Node.empty w X K).Extra x :=
     ⟨Uniform.departing (Fin 1) d w.pos, Generic.empty_embeds _ _,
@@ -81,9 +91,15 @@ private theorem run_task (hs : Good S) (fresh : ∀ B ∈ S, x ∉ range B.pt)
   obtain ⟨T,step,_⟩ := add_marker hs fresh 1
   exact ⟨T,step,fun a b c => (ok ⟨a,b,c⟩).elim⟩
 
+end
+
+section
+
+variable {w : Height} {X : Type} {K : ℕ∞}
+
 /-- The history records how points were inserted. It is not a predicate
 of the resulting structure. -/
-structure History (w : Stage) (e : Index ≃ X) (K : ℕ∞) where
+structure History (w : Height) (e : Index ≃ X) (K : ℕ∞) where
   stage : Index → Set (Node w X K)
   mono : Monotone stage
   step (i) : Step (e i) (prior i (fun j _ => stage j)) (stage i)
@@ -91,17 +107,19 @@ structure History (w : Stage) (e : Index ≃ X) (K : ℕ∞) where
 
 variable {e : Index ≃ X}
 
-/-- Meet the prescribed tasks without adding any points out of order. -/
-theorem build (e : Index ≃ X) (color : Index → ℕ+) (task : Index → Task w X K) :
-    ∃ H : History w e K, ∀ i,
-      Answer color (e i) (prior i (fun j _ => H.stage j)) (H.stage i) (task i) := by
+/-- Any condition on a single step that can be met over every countable
+prior family can be enforced throughout a history. -/
+theorem build_steps (e : Index ≃ X)
+    (rule : Index → Set (Node w X K) → Set (Node w X K) → Prop)
+    (run : ∀ i S, Good S → (∀ B ∈ S, e i ∉ range B.pt) → ∃ T, Step (e i) S T ∧ rule i S T) :
+    ∃ H : History w e K, ∀ i, rule i (prior i (fun j _ => H.stage j)) (H.stage i) := by
   classical
   have next (i : Index) (S : Set (Node w X K)) :
       ∃ T, S ⊆ T ∧ (Good S → Good T) ∧
         (Good S → (∀ B ∈ S, e i ∉ range B.pt) →
-          Step (e i) S T ∧ Answer color (e i) S T (task i)) := by
+          Step (e i) S T ∧ rule i S T) := by
     by_cases ok : Good S ∧ ∀ B ∈ S, e i ∉ range B.pt
-    · obtain ⟨T,s,a⟩ := run_task ok.1 ok.2 color (task i)
+    · obtain ⟨T,s,a⟩ := run i S ok.1 ok.2
       exact ⟨T,s.inc,fun _ => s.good,fun _ _ => ⟨s,a⟩⟩
     exact ⟨S,Subset.rfl,id,fun h f => (ok ⟨h,f⟩).elim⟩
   let F : Index → Set (Node w X K) :=
@@ -120,7 +138,7 @@ theorem build (e : Index ≃ X) (color : Index → ℕ+) (task : Index → Task 
     rw [eq j]
     exact (next j (P j)).choose_spec.2.1 h
   have run (i) : (∀ B ∈ F i, ∀ j, e j ∈ range B.pt → j ≤ i) ∧
-      Step (e i) (P i) (F i) ∧ Answer color (e i) (P i) (F i) (task i) := by
+      Step (e i) (P i) (F i) ∧ rule i (P i) (F i) := by
     induction i using (wellFounded_lt (α := Index)).induction with
     | h i ih =>
       have old : ∀ B ∈ P i, ∀ j, e j ∈ range B.pt → j < i := by
@@ -140,11 +158,22 @@ theorem build (e : Index ≃ X) (color : Index → ℕ+) (task : Index → Task 
       exact (E.old_or_last m).elim (fun n => (old A ha j n).le) (fun n => (e.injective n).le)
   exact ⟨⟨F,mono,fun i => (run i).2.1,fun i => (run i).1⟩,fun i => (run i).2.2⟩
 
+def History.family (H : History w e K) := ⋃ i, H.stage i
+
+end
+
+variable {w : Stage} {X : Type} {K : ℕ∞} {e : Index ≃ X}
+
+/-- Meet the prescribed tasks without adding any points out of order. -/
+theorem build (e : Index ≃ X) (color : Index → ℕ+) (task : Index → Task w X K) :
+    ∃ H : History w e K, ∀ i,
+      Answer color (e i) (prior i (fun j _ => H.stage j)) (H.stage i) (task i) := by
+  exact build_steps e (fun i S T => Answer color (e i) S T (task i))
+    fun i _ g fresh => run_task g fresh color (task i)
+
 namespace History
 
 variable (H : History w e K)
-
-def family := ⋃ i, H.stage i
 
 theorem complete {task : Index → Task w X K}
     (often : ∀ r (i : Index), ∃ j, i < j ∧ task j = r)
@@ -156,7 +185,7 @@ theorem complete {task : Index → Task w X K}
     obtain ⟨i,rfl⟩ := e.surjective x
     obtain ⟨B,hb,hx⟩ := (H.step i).cover
     exact ⟨B,mem_iUnion.mpr ⟨i,hb⟩,hx⟩
-  · intro A ha D emb le
+  · intro A ha D emb _ le
     obtain ⟨i,hi⟩ := mem_iUnion.mp ha
     obtain ⟨j,lt,hj⟩ := often (.inr ⟨A,D⟩) i
     have a := ans j

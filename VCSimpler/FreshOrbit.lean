@@ -3,11 +3,11 @@ module
 public import VCSimpler.NeighborCopy
 public import VCSimpler.PairEscape
 
-/-! # Finding fresh neighbors in the same singleton orbit
+/-! # Finding fresh neighbors with the same singleton back-and-forth type
 
 At a flat determining chart the model has a determining singleton.
 At a nonflat one we move an entire determining chart. In a generic
-model the one-point diagram already determines the orbit.
+model the one-point diagram already determines the back-and-forth type.
 -/
 
 @[expose] public section

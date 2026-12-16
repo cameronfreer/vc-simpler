@@ -11,7 +11,7 @@ namespace VCSimpler.UncountableModel.Tower.History
 
 open Set Coding FirstOrder
 
-variable {w : Stage} {X : Type} {K : ℕ∞} {e : Index ≃ X}
+variable {w : Height} {X : Type} {K : ℕ∞} {e : Index ≃ X}
 
 theorem pair (H : History w e K) {i j : Index} (le : i ≤ j) :
     ∃ R ∈ H.stage j, e i ∈ range R.pt ∧ e j ∈ range R.pt := by
@@ -28,11 +28,11 @@ theorem fresh (H : History w e K) (j : Index) :
   obtain ⟨i,h⟩ := mem_iUnion.mp h
   exact (show i.val < j from i.property).not_ge (H.bound _ R h j m)
 
-variable [Infinite X] {H J : History w e K}
+variable {need : Prop} [Infinite X] {H J : History w e K}
 
 /-- If i precedes j, then outside a finite set of exceptions, every older
 point together with j forces i into any closed chart containing them. -/
-theorem earlier (U : Complete H.family) {i j : Index} (lt : i < j) :
+theorem earlier (U : Complete H.family need) {i j : Index} (lt : i < j) :
     ∃ s : Set X, s.Finite ∧ ∀ k, k < j → e k ∉ s →
       ∀ {n} {a : BaseChart n} {xs}, @Names X U.structureOn n a xs →
       e j ∈ range xs → e k ∈ range xs → e i ∈ range xs := by
@@ -48,7 +48,7 @@ theorem earlier (U : Complete H.family) {i j : Index} (lt : i < j) :
 
 /-- An isomorphism must eventually preserve order. Use a countable infinite
 set of points lying below the compared positions in both enumerations. -/
-theorem tail_mono (U : Complete H.family) (V : Complete J.family)
+theorem tail_mono (U : Complete H.family need) (V : Complete J.family need)
     (f : @Language.Equiv chartLanguage X X U.structureOn V.structureOn) :
     ∃ a : Index, StrictMonoOn (fun i => e.symm (f (e i))) (Ici a) := by
   let g := @Language.Equiv.toEquiv chartLanguage X X U.structureOn V.structureOn f
@@ -84,7 +84,7 @@ theorem tail_mono (U : Complete H.family) (V : Complete J.family)
   exact ⟨q,by rw [eq, ← hq]; simp⟩
 
 /-- The underlying permutation fixes a final segment pointwise. -/
-theorem tail_fixed (U : Complete H.family) (V : Complete J.family)
+theorem tail_fixed (U : Complete H.family need) (V : Complete J.family need)
     (f : @Language.Equiv chartLanguage X X U.structureOn V.structureOn) :
     ∃ a : Index, ∀ i, a ≤ i → f (e i) = e i := by
   let g := @Language.Equiv.toEquiv chartLanguage X X U.structureOn V.structureOn f
