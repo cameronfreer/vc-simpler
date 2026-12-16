@@ -7,7 +7,8 @@ import TauCeti.ModelTheory.BackAndForth.Karp
 
 /-! # Rigid spectra through the first uncountable internal rank
 
-Every tuple orbit is determined at some countable depth. A set closed
+Each back-and-forth class of tuples is determined at some countable
+depth. A set closed
 under representatives of the one-point extensions at depth ω₁ therefore
 induces a potentially isomorphic subgraph. Size ℵ₁ suffices for closure.
 -/
