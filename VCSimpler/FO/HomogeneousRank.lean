@@ -2,7 +2,7 @@ module
 
 public import VCSimpler.FO.PrimeRank
 public import VCSimpler.FO.CenterHomogeneous
-import TauCeti.ModelTheory.BackAndForth.Karp
+import VCSimpler.FO.GraphElementaryRank
 
 /-! # Process rank from homogeneity on the centers
 
@@ -121,20 +121,7 @@ theorem rank_of_homogeneous {V : Type} [Countable V] (G : SimpleGraph V)
   rw [selfStabilizesCompletely_def]
   intro n a b
   refine ⟨fun m => ?_, fun m => m.mono le_self_add⟩
-  have agree (φ : HubFormulas.lang.Formula (Fin n)) : φ.Realize a ↔ φ.Realize b := by
-    let ψ : HubFormulas.lang.BoundedFormula Empty n := BoundedFormula.relabel Sum.inr φ
-    have low := BoundedFormulaInf.qrank_toInf_lt_omega0 (ι := ℕ) ψ
-    have eq := m.realize_iff_of_qrank_le ψ.toInf (Ordinal.lift_le.mpr low.le) default default
-    simpa only [ψ, BoundedFormula.realize_toInf, Formula.realize_relabel_sumInr] using eq
-  obtain ⟨σ, hs⟩ := orbit_of_homogeneous (G := G) sat h a b agree
-  let e : V ≃[HubFormulas.lang] V := {
-    toEquiv := σ.toEquiv
-    map_fun' := fun {_} f => nomatch f
-    map_rel' := by
-      intro k R v
-      cases R
-      exact σ.map_rel_iff }
-  rw [← show e ∘ a = b from funext hs]
-  exact e.bfEquiv _ a
+  obtain ⟨σ, hs⟩ := orbit_of_homogeneous (G := G) sat h a b (Wide.graph_bf_omega_iff.mp m)
+  exact Wide.bfEquiv_of_automorphism σ hs _
 
 end VCSimpler.FO.Auxiliary.PrimeModel
