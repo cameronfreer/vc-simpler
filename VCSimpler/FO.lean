@@ -455,3 +455,17 @@ public import VCSimpler.FO.OmegaProcesses
 public import VCSimpler.FO.InternalProcessCount
 public import VCSimpler.FO.UncountableAgreement
 public import VCSimpler.FO.SmallSpectrum
+public import VCSimpler.FO.FullLabels
+public import VCSimpler.FO.FullHeight
+public import VCSimpler.FO.TerminalConstruction
+public import VCSimpler.FO.ZeroTerminal
+public import VCSimpler.FO.TerminalWitness
+public import VCSimpler.FO.HighWitness
+public import VCSimpler.FO.HeightProcesses
+public import VCSimpler.FO.DecodeRank
+public import VCSimpler.FO.EncodeRank
+public import VCSimpler.FO.RankComparison
+public import VCSimpler.FO.EncodeBound
+public import VCSimpler.FO.ExactRank
+public import VCSimpler.FO.ClubAgreement
+public import VCSimpler.FO.ClubProcesses
