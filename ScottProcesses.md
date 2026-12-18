@@ -95,10 +95,10 @@ only parts of these calculations.
   graph processes for either convention. In particular the two constructions
   give different answers at internal rank $\omega_1$.
 * Every ordinal satisfying the deletion height bound occurs. For an
-  uncountable initial ordinal $\theta$, either rank can equal $\theta$
-  precisely when $\lvert\theta\rvert\le\mathfrak c$. In particular
-  height $\omega_2$ and rank $\omega_2$ would each occur precisely
-  when the continuum hypothesis fails.
+  uncountable initial ordinal $\theta$, the proposed count for each
+  rank convention is $\aleph_0$ if $\lvert\theta\rvert\le\mathfrak c$
+  and zero otherwise. In particular height $\omega_2$ and rank
+  $\omega_2$ would each occur precisely when the continuum hypothesis fails.
 * For each infinite $\kappa$, the proposed number of processes realized
   on a carrier of size $\kappa$ is $\min(\kappa,\mathfrak c)^+$.
   This gives $\aleph_2$ on a carrier of size $\aleph_1$ and
