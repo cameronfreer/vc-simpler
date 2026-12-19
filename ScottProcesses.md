@@ -56,23 +56,45 @@ nonisomorphic rigid realizations of size ℵ₁.
 
 ## First-order graph theory
 
-The following results are proved in Lean.
+On an infinite vertex set of size κ, put μ = min(κ, 𝔠), where
+𝔠 = 2<sup>ℵ₀</sup>. For counts across all carriers take μ = 𝔠.
+Under either convention the [exact counts by rank](VCSimpler/FO/FaceTailMarginal.lean)
+are as follows.
+
+| Rank ξ | r = ξ | s = ξ |
+| --- | ---: | ---: |
+| Finite | 0 | 0 |
+| ω | ℵ₀ | 1 |
+| Above ω and of cardinality at most μ | ℵ₀ | ℵ₀ |
+| Of cardinality greater than μ | 0 | 0 |
+
+Lean also computes the [joint counts](VCSimpler/FO/FaceTailSpectrum.lean).
+Use `joint_counts_on` for a fixed infinite vertex set and
+`joint_counts` for the total across carriers.
+
+| Pair (r, s) | Number of processes |
+| --- | ---: |
+| (ω, ω) | [1, the process of the prime model](VCSimpler/FO/InternalProcessCount.lean) |
+| (r, r) for a limit r above ω of cardinality at most μ | ℵ₀ |
+| (r, r + 1) for infinite r of cardinality at most μ | ℵ₀ |
+| All other pairs | 0 |
+
+For example, on a vertex set of size ℵ₁ there are ℵ₀ processes with
+ranks (ω₁, ω₁) and another ℵ₀ with ranks (ω₁, ω₁ + 1).
+
+### Counts of processes and models
 
 | Question | Answer |
 | --- | --- |
-| Which small ranks occur? | [No finite rank](VCSimpler/FO/GraphRank.lean). There are [exactly ℵ₀ processes at r = ω](VCSimpler/FO/OmegaProcesses.lean), [one at s = ω and ℵ₀ at s = ω + 1](VCSimpler/FO/InternalProcessCount.lean). |
-| How many occur at each ω < ξ < ω₁? | [Exactly ℵ₀ for each rank convention](VCSimpler/FO/OrbitCounts.lean), counting processes across all carriers. |
 | How many have countable rank? | [Exactly ℵ₁](VCSimpler/FO/GraphProcesses.lean). Only countably many lie below any fixed countable bound. |
-| How many processes have r = s = ω₁? | [Exactly ℵ₀](VCSimpler/FO/FaceStageSpectrum.lean), already on any carrier of size ℵ₁. They differ in the [number of centers outside the named sorts](VCSimpler/FO/UncountableAgreement.lean), counting all infinite sizes alike. |
-| How many processes occur altogether? | [Exactly min(κ, 𝔠)⁺ on any infinite carrier of size κ, and 𝔠⁺ across all carriers](VCSimpler/FO/FaceStageCountExact.lean). Here 𝔠 = 2<sup>ℵ₀</sup>. |
+| How many processes have r = s = ω₁? | [Exactly ℵ₀](VCSimpler/FO/FaceStageSpectrum.lean), already on any carrier of size ℵ₁. The construction varies the [number of centers outside the named sorts](VCSimpler/FO/UncountableAgreement.lean), counting all infinite sizes alike. |
+| How many processes occur altogether? | [Exactly min(κ, 𝔠)⁺ on any infinite carrier of size κ, and 𝔠⁺ across all carriers](VCSimpler/FO/FaceStageCountExact.lean). |
 | Does passing from the auxiliary structure to the graph change high ranks? | [Both ranks are preserved from ω² onward](VCSimpler/FO/ExactRank.lean). |
 | How many models realize one process? | On every uncountable carrier of size κ where it occurs, [exactly 2<sup>κ</sup> up to isomorphism, even requiring rigidity](VCSimpler/FO/RigidSpectrum.lean). |
 
 [Every infinite carrier](VCSimpler/FO/FaceCarrier.lean) realizes all the
-countable-rank processes. At **every realized rank** the multiplicity is
-[exactly ℵ₀](VCSimpler/FO/FaceMultiplicity.lean), even on the
-particular carrier where it occurs, with the unique exception of internal
-rank ω.
+countable-rank processes. The [finite-rank exclusion](VCSimpler/FO/GraphRank.lean)
+follows from the lower bound ω on process rank.
 
 ### Deletion height
 
@@ -163,6 +185,18 @@ that size and height.
 gives both ranks equal to α at every uncountable limit in this range.
 In particular, at internal rank ω₁ the graph theory has ℵ₀ processes
 where the infinitary sentence has one.
+
+For the other rank pair, append the reverse of the natural numbers to α.
+The [well-founded initial segment](VCSimpler/FO/FaceTailGenerators.lean)
+still has order type α. Points labelled in the appended part survive.
+Given such a point, [choose a round](VCSimpler/FO/FaceTailTrace.lean)
+in the tail earlier than all tail rounds in its finite support. Add
+arbitrarily many generators departing at time one in that earlier round.
+They [raise the grade](VCSimpler/FO/FaceTailGrade.lean), and their early
+departure forces the chosen point’s entry to attain that grade.
+Thus [all remaining entries are unbounded](VCSimpler/FO/FaceTailHeight.lean).
+Deletion stops at α with points left. The [resulting graph](VCSimpler/FO/FaceTailModel.lean)
+has ranks (α, α + 1) for every uncountable α in range.
 
 The [finite gluing argument](VCSimpler/FO/SupportRow.lean) starts with a
 family of pieces with compatible overlaps and previously completed roots.

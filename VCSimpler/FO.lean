@@ -748,3 +748,16 @@ public import VCSimpler.FO.FaceStageReserve
 public import VCSimpler.FO.FaceStageSlot
 public import VCSimpler.FO.FaceStageSpectrum
 public import VCSimpler.FO.FaceStageUnion
+public import VCSimpler.FO.FaceTailBounds
+public import VCSimpler.FO.FaceTailCountable
+public import VCSimpler.FO.FaceTailEntry
+public import VCSimpler.FO.FaceTailGenerators
+public import VCSimpler.FO.FaceTailGrade
+public import VCSimpler.FO.FaceTailHeight
+public import VCSimpler.FO.FaceTailMarginal
+public import VCSimpler.FO.FaceTailModel
+public import VCSimpler.FO.FaceTailOmega
+public import VCSimpler.FO.FaceTailPatches
+public import VCSimpler.FO.FaceTailRank
+public import VCSimpler.FO.FaceTailSpectrum
+public import VCSimpler.FO.FaceTailTrace
