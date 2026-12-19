@@ -69,8 +69,9 @@ The following results are proved in Lean.
 
 ### Deletion height
 
-In a path model, follow the hyperedges carried forever by the marked path,
-identifying two when their images coincide. These **survivors** form a
+A **path model** has cofinal thresholds and an infinite path of marked
+nodes. Follow the hyperedges carried forever along this path and
+identify two when their images coincide. These **survivors** form a
 [system of finite blocks](VCSimpler/FO/AuxiliarySystem.lean). The
 [deletion height](VCSimpler/FO/UnsignedSystems.lean) counts the rounds
 before the deletion process stops. It is a separate invariant from either
@@ -78,15 +79,15 @@ tuple rank. Among countable path models with infinite systems there are
 [exactly $\aleph_0$ processes at each countable height](VCSimpler/FO/HeightProcesses.lean),
 even after fixing the number of centers outside the named sorts.
 
-For countable path models with infinitely many survivors,
-[four invariants classify the graphs](VCSimpler/FO/EqualTerminalGraphCountable.lean).
+For path models with infinitely many survivors, on carriers of any size,
+[four invariants classify the processes](VCSimpler/FO/WideClassification.lean).
 They are the height $\alpha$, the number of centers outside the named
 sorts, the supremum $K$ of the terminal grades, and whether a remaining
 point has limiting entry strictly below $K$. Call such an entry **low**.
 Count all infinite numbers of unused centers alike.
 
 Put $\rho=\omega+1+\alpha$, using ordinal addition in this order. The
-[exact rank formulas](VCSimpler/FO/CountableRankFormula.lean) are
+[exact rank formulas](VCSimpler/FO/WideRankFormula.lean) are
 
 | Terminal data | $r$ | $s$ |
 | --- | --- | --- |
@@ -95,16 +96,18 @@ Put $\rho=\omega+1+\alpha$, using ordinal addition in this order. The
 | A low entry | $\rho+1$ | $\rho+2$ |
 
 The proof compares [level-one representatives](VCSimpler/FO/SurvivorRank.lean)
-that depart in the same round at different times. Conversely, a graph
-comparison through depth $\omega+1+\beta$ [recovers the labels](VCSimpler/FO/ReadStage.lean)
+that depart in the same round at different times. Level $n$ in the paper
+has Lean index $n-1$. Conversely, for $\beta\le\alpha$, a graph comparison through depth $\omega+1+\beta$ [recovers the labels](VCSimpler/FO/ReadStage.lean)
 before round $\beta$. One more move reads the row at that round.
 If deletion exhausts the system at a limit, the finitely many points
 needed for any one tuple [disappear earlier](VCSimpler/FO/ReadBound.lean).
 
-The [lower bound](VCSimpler/FO/WideRank.lean) $r\ge\omega+1+\alpha$ holds
-at every positive height on arbitrary carriers. A low entry makes the
-inequality strict, and a positive terminal grade forces $s>\omega+1+\alpha$
-at positive height.
+For the [upper bound](VCSimpler/FO/ReadBound.lean), a finite match that
+respects the final data extends to every back-and-forth depth. The
+[order correspondence](VCSimpler/FO/WideOrder.lean) grows with the match.
+The two dense orders can even have different cardinalities.
+
+### Bounds on uncountable ranks
 
 Write $\mathfrak c=2^{\aleph_0}$. On a carrier of size $\kappa$,
 [Lean proves](VCSimpler/FO/SurvivorBound.lean) that the survivor system has
@@ -115,33 +118,30 @@ together. A monochromatic set of color $n$ has at most $n$ elements.
 The Erdős–Rado theorem bounds the number of survivors by the continuum.
 Every continuing round removes a different point.
 
-## Further graph calculations under review
+[At most $\aleph_0$ processes](VCSimpler/FO/WideMultiplicity.lean)
+occur at any fixed ordinal rank, for either convention. Indeed, the
+rank formulas allow only finitely many heights at a given rank.
+At each height the four invariants have only countably many values.
+[All the exceptional processes](VCSimpler/FO/WideCountExceptional.lean),
+including those with finite survivor systems, have countable representatives
+and together form a countable set.
 
-The following are **hand-proof claims**. The Lean results above cover
-only parts of these calculations.
+[Both ranks](VCSimpler/FO/WideMultiplicityBounds.lean) are strictly below
+the initial ordinal of $\min(\kappa,\mathfrak c)^+$. Thus the
+[number of processes](VCSimpler/FO/WideCount.lean) is at most
+$\min(\kappa,\mathfrak c)^+$ on carriers of size $\kappa$, and at most
+$\mathfrak c^+$ across all carriers.
 
-* At each rank $\omega_1\le\xi<\omega_2$ there are exactly $\aleph_0$
-  graph processes for either convention. In particular the two constructions
-  give different answers at internal rank $\omega_1$.
-* Every ordinal satisfying the deletion height bound occurs. For an
-  uncountable initial ordinal $\theta$, the proposed count for each
-  rank convention is $\aleph_0$ if $\lvert\theta\rvert\le\mathfrak c$
-  and zero otherwise. In particular height $\omega_2$ and rank
-  $\omega_2$ would each occur precisely when the continuum hypothesis fails.
-* For each infinite $\kappa$, the proposed number of processes realized
-  on a carrier of size $\kappa$ is $\min(\kappa,\mathfrak c)^+$.
-  This gives $\aleph_2$ on a carrier of size $\aleph_1$ and
-  $\mathfrak c^+$ across all carriers.
+## Lower bounds still to formalize
 
-The proposed construction assigns distinct binary sequences to the
-generators. At each level a finite prefix separates some of them.
-A compatible representation of the blocks on every choice of one
-generator per prefix lets each finite set of generators appear at a
-sufficiently late level.
+The proposed construction uses distinct binary sequences as generators.
+At each level, a finite prefix separates some of them. The aim is to
+represent the blocks compatibly on every choice of one generator per
+prefix, so each finite set of generators appears at a sufficiently late level.
 
-The last count uses deletion heights directly. A realization at each
-height gives the lower bound. For the upper bound, at a fixed height
-one can record a terminal grade and, for finite grade, a finite labelled
-block attaining that grade. The labels use only earlier rounds. Comparing
-two such records after making the two models countable by forcing
-reduces the comparison to the countable classification.
+Realizing every permitted uncountable deletion height this way would
+make both process counts sharp. The proposed lower bound at each
+uncountable initial ordinal $\theta$ with $|\theta|\le\mathfrak c$ is
+$\aleph_0$ processes for each rank convention. In particular it would
+give exactly $\aleph_0$ at internal rank $\omega_1$, where the infinitary
+sentence has just one.
