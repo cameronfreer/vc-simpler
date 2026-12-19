@@ -63,7 +63,8 @@ The following results are proved in Lean.
 | Which small ranks occur? | [No finite rank](VCSimpler/FO/GraphRank.lean). There are [exactly ℵ₀ processes at r = ω](VCSimpler/FO/OmegaProcesses.lean), [one at s = ω and ℵ₀ at s = ω + 1](VCSimpler/FO/InternalProcessCount.lean). |
 | How many occur at each ω < ξ < ω₁? | [Exactly ℵ₀ for each rank convention](VCSimpler/FO/OrbitCounts.lean), counting processes across all carriers. |
 | How many have countable rank? | [Exactly ℵ₁](VCSimpler/FO/GraphProcesses.lean). Only countably many lie below any fixed countable bound. |
-| What distinguishes processes at s = ω₁? | [The number of centers outside the named sorts](VCSimpler/FO/UncountableAgreement.lean), counting all infinite sizes alike. This gives an upper bound of ℵ₀. |
+| How many processes have r = s = ω₁? | [Exactly ℵ₀](VCSimpler/FO/FaceStageSpectrum.lean), already on any carrier of size ℵ₁. They differ in the [number of centers outside the named sorts](VCSimpler/FO/UncountableAgreement.lean), counting all infinite sizes alike. |
+| How many processes occur altogether? | [Exactly min(κ, 𝔠)⁺ on any infinite carrier of size κ, and 𝔠⁺ across all carriers](VCSimpler/FO/FaceStageCountExact.lean). Here 𝔠 = 2<sup>ℵ₀</sup>. |
 | Does passing from the auxiliary structure to the graph change high ranks? | [Both ranks are preserved from ω² onward](VCSimpler/FO/ExactRank.lean). |
 | How many models realize one process? | On every uncountable carrier of size κ where it occurs, [exactly 2<sup>κ</sup> up to isomorphism, even requiring rigidity](VCSimpler/FO/RigidSpectrum.lean). |
 
@@ -71,8 +72,7 @@ The following results are proved in Lean.
 countable-rank processes. At **every realized rank** the multiplicity is
 [exactly ℵ₀](VCSimpler/FO/FaceMultiplicity.lean), even on the
 particular carrier where it occurs, with the unique exception of internal
-rank ω. This determines multiplicity without deciding which
-uncountable ranks occur.
+rank ω.
 
 ### Deletion height
 
@@ -121,9 +121,9 @@ respects the final data extends to every back-and-forth depth. The
 [order correspondence](VCSimpler/FO/WideOrder.lean) grows with the match.
 The two dense orders can even have different cardinalities.
 
-### Bounds on uncountable ranks
+### Counting processes on infinite carriers
 
-Write 𝔠 = 2<sup>ℵ₀</sup>. On a carrier of size κ,
+On a carrier of size κ,
 [Lean proves](VCSimpler/FO/SurvivorBound.lean) that the survivor system has
 size at most min(κ, 𝔠) and a unique stopping ordinal
 α with |α| ≤ min(κ, 𝔠).
@@ -146,6 +146,12 @@ the initial ordinal of min(κ, 𝔠)⁺. Thus the
 min(κ, 𝔠)⁺ on carriers of size κ, and at most
 𝔠⁺ across all carriers.
 
+For the reverse inequality, [every height α with |α| ≤ min(κ, 𝔠)](VCSimpler/FO/FaceStageCountExact.lean)
+occurs on the given carrier with infinitely many survivors.
+Each such height contributes exactly ℵ₀ processes. Distinct heights
+give disjoint sets of processes, and there are min(κ, 𝔠)⁺ such ordinals.
+A carrier of size 𝔠 therefore suffices for the global lower bound.
+
 ### Systems of prescribed deletion height
 
 For **every infinite ordinal α**, [Lean constructs a system](VCSimpler/FO/FaceUnionHeight.lean)
@@ -153,8 +159,10 @@ of size |α| in which deletion stops at α with no points left. If |α| ≤ 𝔠
 [Lean also constructs a path of hypergraphs](VCSimpler/FO/FacePathHeight.lean)
 whose surviving edges and finite tables recover a unique system of
 that size and height.
-This includes α = ω₁ in ZFC. Realizing the path in a first-order
-model is a separate step.
+[Realizing that path in a graph](VCSimpler/FO/FaceStageSpectrum.lean)
+gives both ranks equal to α at every uncountable limit in this range.
+In particular, at internal rank ω₁ the graph theory has ℵ₀ processes
+where the infinitary sentence has one.
 
 The [finite gluing argument](VCSimpler/FO/SupportRow.lean) starts with a
 family of pieces with compatible overlaps and previously completed roots.
@@ -272,17 +280,14 @@ S5, every prescribed point has a level-one representative and the
 [entire survivor system](VCSimpler/FO/FaceRouteSystem.lean) is the
 one we started with.
 
-## Lower bounds still to formalize
-
-It remains to meet all S5 requests simultaneously, keeping the
-order fixed and the size within the desired bound. Under these hypotheses
-Lean [constructs the graph and counts processes at the resulting pair of
-ranks](VCSimpler/FO/FaceRouteHeight.lean).
-To attain the upper bound at every infinite size κ, it suffices
-to realize each allowed uncountable height on a carrier of size at most
-κ. [Changing the carrier](VCSimpler/FO/FaceCarrier.lean) then
-gives a realization on the prescribed set. Exhaustion at any uncountable
-initial ordinal θ with |θ| ≤ 𝔠 would give both
-ranks equal to θ. In particular an exhausted realization at
-ω₁ would give exactly ℵ₀ processes of internal rank
-ω₁, where the infinitary sentence has just one.
+To meet all the requests at once, [reserve one address](VCSimpler/FO/FaceStageSlot.lean)
+for each finite formula and parameter tuple. There are enough addresses
+in a second copy of the initial carrier, even for tuples that include
+new elements. An occupied address must witness its own request.
+[Unions of chains](VCSimpler/FO/FaceStageUnion.lean) preserve this
+condition and the finite laws. At a maximal stage, any unmet request
+would have a free address, so [one more point could be added](VCSimpler/FO/FaceStageExtend.lean).
+Thus all the extension axioms hold. [Marking the balls about the original
+path](VCSimpler/FO/FaceStageEnd.lean) completes the auxiliary model.
+[Passing to the graph](VCSimpler/FO/FaceStageModel.lean) preserves
+the survivor system and allows any desired number of unused centers.
