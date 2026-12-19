@@ -92,18 +92,9 @@ theorem Common.legal (h : Common p q C) (b : B ⊆ C)
 
 theorem Common.next (h : Common p q C) (b : B ⊆ C) (A V F : Finset X) :
     chooseNext p A B V F = chooseNext q A B V F := by
-  have same : (fun W => Change p.part p.grade B W ∧ W ∩ A = V) =
-      (fun W => Change q.part q.grade B W ∧ W ∩ A = V) := by
-    funext W
-    exact propext (and_congr ⟨h.move b,h.symm.move b⟩ Iff.rfl)
-  unfold chooseNext
-  dsimp only
-  have iff := Iff.of_eq (congrFun same F)
-  split
-  next e => exact (ite_eq_left (iff.mp e)).symm
-  next e =>
-    rw [ite_eq_right (mt iff.mpr e)]
-    rw [congrArg Classical.epsilon same]
+  have move (W) : Change p.part p.grade B W ↔ Change q.part q.grade B W :=
+    ⟨h.move b,h.symm.move b⟩
+  simp only [chooseNext,FaceTransport.nextMask,FaceTransport.least,move]
 
 /-- To compare the policies we only need the lifted sets up to the
 ambient cutoff to lie in the cell. This holds for every candidate row
@@ -111,15 +102,19 @@ satisfying the policy on the first diagram. -/
 theorem Common.lift (h : Common p q C) (b : B ⊆ C)
     (sub : ∀ t ≤ k, lift p B A u r t ⊆ C) :
     Same k (lift p B A u r) (lift q B A u r) := by
-  have init : initial p B A r = initial q B A r := by
-    unfold initial
-    rw [h.same.grade _ b,h.cuts b]
   intro t ht
   induction t with
-  | zero => rw [SupportRow.lift,SupportRow.lift,init]
+  | zero =>
+    rw [lift_low (Nat.zero_le _),lift_low (Nat.zero_le _),initial,initial,
+      h.same.grade _ b,h.cuts b]
   | succ t ih =>
-    have le := Nat.le_of_succ_le ht
-    rw [SupportRow.lift,SupportRow.lift,init,h.same.grade _ b,h.next (sub _ le),ih le]
+    by_cases le : t+1 ≤ p.grade B
+    · rw [lift_low le,lift_low (le.trans (h.same.grade _ b).le),initial,initial,
+        h.same.grade _ b,h.cuts b]
+    have step := h.next (sub t (Nat.le_of_succ_le ht)) A (r (t+1)) (u (t+1))
+    unfold chooseNext SupportRow.lift FaceTransport.cellRun at *
+    rw [FaceTransport.run,FaceTransport.run,← h.same.grade _ b,ite_eq_right le,
+      ite_eq_right le,step,ih (Nat.le_of_succ_le ht)]
 
 end
 end VCSimpler.FO.Unsigned.SupportRow

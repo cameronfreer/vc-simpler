@@ -161,16 +161,27 @@ well-order and each round has arbitrarily many such generators on a
 single face. Then the deletion height is the order type of the labels
 and no points remain at the end.
 
-The [prefix construction](VCSimpler/FO/FacePrefix.lean) separates every
+[Completion](VCSimpler/FO/FaceCompletion.lean) adds the required copies
+over a [provisional boundary](VCSimpler/FO/FaceBoundary.lean) and pads
+finitely many cases to a common size. Each new proper subblock
+[meets the boundary in an old subblock](VCSimpler/FO/FaceCompletionParent.lean).
+[Reindexing the pieces](VCSimpler/FO/FaceTransportCompare.lean) preserves
+the grades and rows when it preserves the finite diagram and the relative
+order of the rounds. Given [a coherent family indexed by finite sets of
+generators](VCSimpler/FO/FaceFamilyAtlas.lean), the union forms a system.
+The [height computation](VCSimpler/FO/FaceFamily.lean) applies directly
+to such a family with the indicated labels and singleton pieces.
+
+For at most $\mathfrak c$ generators the [prefix construction](VCSimpler/FO/FacePrefix.lean) separates every
 finite set of generators by sufficiently long binary prefixes, allowing
 an arbitrary finite cost at each depth. A choice of one generator per
 occupied prefix [extends to later levels](VCSimpler/FO/FaceTransversal.lean).
 For a fixed finite scheme of subblocks, [one set of positions](VCSimpler/FO/FacePool.lean)
-represents all compatible choices simultaneously.
+represents all compatible choices simultaneously at every sufficiently large level.
 
 For a [one-vertex extension](VCSimpler/FO/FaceWeightRequest.lean) along
 the path, under the placement, birth and tag hypotheses, we can choose
-weights separately for the new pairs. This preserves both old diagrams
+weights separately for the new pairs. This preserves the old diagram and the requested diagram
 and the inequalities on images without a common bound on all old weights.
 
 ## Lower bounds still to formalize

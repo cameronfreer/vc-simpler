@@ -1,6 +1,6 @@
 module
 
-public import VCSimpler.FO.SupportRowInactive
+public import VCSimpler.FO.FaceTransportCore
 
 /-! # One simultaneous choice of rows on all finite ideals
 -/
@@ -8,7 +8,7 @@ public import VCSimpler.FO.SupportRowInactive
 @[expose] public section
 
 namespace VCSimpler.FO.Unsigned.SupportRow
-open Finset UnsignedCode SupportGrade
+open Finset UnsignedCode SupportGrade FaceTransport
 open scoped Classical
 noncomputable section
 
@@ -20,31 +20,11 @@ variable {ι X : Type} [DecidableEq ι] [DecidableEq X]
 variable {J : Type} {L : Records X J} {R : Family ι X}
 
 
-theorem inactive_max (h : D.Coherent) (hi : D.Ideal I) (ne : D.core I B ≠ I) :
-    ∃ j, MaximalIn D I j ∧ D.d B j = D.a B j := by
-  suffices alt : D.core I B = I ∨ ∃ j, MaximalIn D I j ∧ D.d B j = D.a B j from
-    alt.resolve_left ne
-  refine D.ideal_induction (motive := fun P =>
-    D.core I B = P ∨ ∃ j, MaximalIn D P j ∧ D.d B j = D.a B j)
-    (D.ideal_core I B) hi (D.core_sub hi B) (.inl rfl) ?_
-  intro P j hp cp out _ pi _
-  refine .inr ⟨j,⟨mem_insert_self _ _,by rwa [erase_insert out]⟩,?_⟩
-  exact ((h.a_le_d B j).eq_or_lt.resolve_right fun lt => out (cp (D.active_sub_core I B
-    (D.mem_active.mpr ⟨pi (mem_insert_self _ _),lt⟩)))).symm
-
 theorem exists_good (h : D.Ready) (l : L.OnCells D) (hi : D.Ideal I)
     (pr : Prior D L R I) (roots : ∀ j ∈ I, RootRows D R j) (b : B ⊆ D.carrier I) :
     ∃ r, Good D L R I B r := by
-  by_cases full : D.core I B = I
-  · by_cases early : ∃ z, Early D L I B z
-    · exact core_early h.coherent hi full l pr early.choose_spec
-    rcases h.coherent.core_cases hi full with ⟨j,hj,eq,tie⟩ | small
-    · exact core_principal h hi pr b full early (roots j hj) eq tie
-    exact core_constant hi full early small
-  obtain ⟨j,mx,e⟩ := inactive_max h.coherent hi full
-  have step := inactive (R := R) (B := B) h l mx.2 (notMem_erase _ _) (erase_pre hi mx.1)
-  rw [insert_erase mx.1] at step
-  exact step pr (roots j mx.1) b e
+  obtain ⟨r,g,_⟩ := base_exists h l hi pr roots b
+  exact ⟨r,g⟩
 
 theorem Good.transfer {S : Family ι X} (g : Good D L R I B r)
     (same : ∀ Q, D.Ideal Q → Q ⊂ I → R Q = S Q) : Good D L S I B r := by
@@ -53,20 +33,26 @@ theorem Good.transfer {S : Family ι X} (g : Good D L R I B r)
   rw [← same Q hq lt]
   exact g.prior Q hq lt
 
-/-- A fixed choice on each mask depending on the previously computed
-rows of proper subideals. No validity proofs are inputs to the choice. -/
+/-- Choose a witness to both the block laws and the canonical rules on
+the active core. Only strict subideals are consulted. Uniqueness on the
+carrier is proved in FaceTransportCompare. -/
 def plan (D : Diagram ι X) (L : Records X J) (I : Finset ι) (B : Finset X) : Seq X :=
-  Classical.epsilon (Good D L
-    (fun Q => if _lt : Q.card < I.card then plan D L Q else fun _ _ => ∅) I B)
+  let R := fun Q : Finset ι =>
+    if _lt : Q.card < I.card then plan D L Q else fun _ _ => ∅
+  Classical.epsilon fun r => Good D L R I B r ∧ Base D L R I B r
 termination_by I.card
 
-theorem plan_eq (D : Diagram ι X) (L : Records X J) (I : Finset ι) (B : Finset X) :
-    plan D L I B = Classical.epsilon (Good D L (plan D L) I B) := by
+theorem plan_eq (D : Diagram ι X) (L : Records X J) (I : Finset ι) (B : Finset X)
+    (hi : D.Ideal I) :
+    plan D L I B = Classical.epsilon fun r =>
+      Good D L (plan D L) I B r ∧ Base D L (plan D L) I B r := by
   conv_lhs => rw [plan]
-  congr 1
+  apply congrArg (@Classical.epsilon (Seq X) _)
   funext r
   apply propext
-  constructor <;> intro g <;> apply g.transfer <;> intro Q _ lt <;> rw [dite_eq_left (card_lt_card lt)]
+  constructor <;> rintro ⟨g,c⟩ <;>
+    refine ⟨g.transfer ?_,c.transfer hi ?_⟩ <;>
+    intro Q _ lt <;> rw [dite_eq_left (card_lt_card lt)]
 
 /-- Each completed root is checked only against an earlier ideal, strictly
 smaller than any ideal on which this theorem is used. -/
@@ -76,15 +62,19 @@ def Roots (D : Diagram ι X) (L : Records X J) (I : Finset ι) : Prop :=
 theorem Roots.sub (roots : Roots D L I) (qi : Q ⊆ I) : Roots D L Q :=
   fun j jq => roots j (qi jq)
 
-theorem valid_plan (h : D.Ready) (l : L.OnCells D) (hi : D.Ideal I) (roots : Roots D L I) :
-    Valid D L (plan D L) I := by
-  induction I using Finset.strongInductionOn with
+theorem plan_spec (h : D.Ready) (l : L.OnCells D) (hi : D.Ideal I)
+    (roots : Roots D L I) (b : B ⊆ D.carrier I) :
+    Good D L (plan D L) I B (plan D L I B) ∧ Base D L (plan D L) I B (plan D L I B) := by
+  induction I using Finset.strongInductionOn generalizing B with
   | _ I ih =>
-    have pr : Prior D L (plan D L) I :=
-      fun Q hq lt => ih Q lt hq (roots.sub lt.1)
-    intro B b
-    rw [plan_eq]
-    exact Classical.epsilon_spec (exists_good h l hi pr roots b)
+    have pr : Prior D L (plan D L) I := fun Q hq lt _ b =>
+      (ih Q lt hq (roots.sub lt.1) b).1
+    rw [plan_eq D L I B hi]
+    exact Classical.epsilon_spec (base_exists h l hi pr roots b)
+
+theorem valid_plan (h : D.Ready) (l : L.OnCells D) (hi : D.Ideal I) (roots : Roots D L I) :
+    Valid D L (plan D L) I :=
+  fun _ b => (plan_spec h l hi roots b).1
 
 theorem prior_plan (h : D.Ready) (l : L.OnCells D) (roots : Roots D L I) :
     Prior D L (plan D L) I :=
