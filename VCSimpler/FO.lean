@@ -778,3 +778,8 @@ public import VCSimpler.FO.FaceTailPatches
 public import VCSimpler.FO.FaceTailRank
 public import VCSimpler.FO.FaceTailSpectrum
 public import VCSimpler.FO.FaceTailTrace
+public import VCSimpler.FO.GraphSegments
+public import VCSimpler.FO.GraphHighSegments
+public import VCSimpler.FO.GraphSegmentCount
+public import VCSimpler.FO.GraphSegmentFibres
+public import VCSimpler.FO.GraphSegmentMinimum

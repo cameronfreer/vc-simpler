@@ -35,6 +35,7 @@ or use Go to Definition in a Lean editor to open the proofs.
 ```sh
 lake build
 lake env lean scripts/FirstOrderGuide.lean
+lake env lean scripts/ScottGuide.lean
 lake env lean scripts/ProofSize.lean
 lake env lean scripts/FirstOrderAudit.lean
 ```
