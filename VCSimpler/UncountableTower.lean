@@ -10,14 +10,20 @@ namespace VCSimpler.UncountableModel
 
 open Chart Ordinal Set
 
-variable {w : Stage} {X : Type*} {K : ℕ∞} {S : Set (Node w X K)}
+variable {w : Height} {X : Type*} {K : ℕ∞} {S : Set (Node w X K)}
 
-structure Complete (S : Set (Node w X K)) : Prop where
+/-- With `need = True` only minimal one-point requests are compulsory. -/
+structure Complete (S : Set (Node w X K)) (need : Prop := False) : Prop where
   dir : DirectedOn (· ≤ ·) S
   nil : Node.empty w X K ∈ S
   cover (x : X) : ∃ B ∈ S, x ∈ range B.pt
-  realize (A) : A ∈ S → ∀ D : Chart (Fin (A.n+1)) w.ξ,
-    A.c.Embeds D (Fin.castAddEmb 1) → D.topGrade ≤ K → ∃ B ∈ S, Accepts A D B
+  supply (A) : A ∈ S → ∀ D : Chart (Fin (A.n+1)) w.ξ,
+    A.c.Embeds D (Fin.castAddEmb 1) → (need → D.Fixed (Fin.castAddEmb 1)) →
+    D.topGrade ≤ K → ∃ B ∈ S, Accepts A D B
+
+theorem Complete.realize (u : Complete S) (A) (ha : A ∈ S) (D : Chart (Fin (A.n+1)) w.ξ)
+    (e : A.c.Embeds D (Fin.castAddEmb 1)) (le : D.topGrade ≤ K) :
+    ∃ B ∈ S, Accepts A D B := u.supply A ha D e False.elim le
 
 namespace Tower
 
@@ -58,19 +64,19 @@ theorem mono : Monotone (stage w e K) := by
   · exact Subset.rfl
   · exact (stage_before w e lt).trans (before_le w e β)
 
-theorem good_before (α : Index) : Good (before w e (K := K) α) := by
+/-- Countable limit step shared by the ordinary and the one-point towers. -/
+theorem good_prior {w : Height} {F : Index → Set (Node w X K)} (monotone : Monotone F)
+    (step : ∀ i, Good (prior i (fun j _ => F j)) → Good (F i))
+    (α : Index) : Good (prior α (fun i _ => F i)) := by
   induction α using (show WellFounded ((· < ·) : Index → Index → Prop) from wellFounded_lt).induction with
   | h α ih =>
-    let p := fun β : Iio α => stage w e K β.val
-    have small : Countable (Iio α) := by
-      let f : Iio α → Iio α.val := fun i => ⟨i.val.val,i.property⟩
-      have := (Cardinal.countable_Iio_of_lt_omega_one α.property).to_subtype
-      exact Function.Injective.countable (f := f) fun _ _ h => Subtype.ext (Subtype.ext (congrArg (fun j : Iio α.val => j.val) h))
+    let p := fun β : Iio α => F β.val
+    have small : (Iio α).Countable :=
+      (Cardinal.countable_Iio_of_lt_omega_one α.property).preimage Subtype.val_injective
+    have := small.to_subtype
     have ok (i : Iio α) : Good (p i) := by
-      have prev := ih i.val (show i.val < α from i.property)
-      unfold p; rw [stage_eq,advance,dite_eq_left prev]
-      exact (prev.advance e _).choose_spec.1
-    have mon : Monotone p := fun _ _ h => mono w e (show _ ≤ _ from h)
+      exact step _ (ih i.val i.property)
+    have mon : Monotone p := fun _ _ h => monotone (show _ ≤ _ from h)
     have dir := directedOn_iUnion mon.directed_le (fun i => (ok i).dir)
     refine ⟨(countable_iUnion (fun i => (ok i).count)).insert _,?_,mem_insert ..⟩
     rintro B (rfl | hb) C (rfl | hc)
@@ -83,6 +89,11 @@ theorem good_before (α : Index) : Good (before w e (K := K) α) := by
       exact ⟨D,.inr (mem_iUnion.mpr ⟨i,hd⟩),l,r⟩
     · obtain ⟨D,hd,l,r⟩ := dir _ hb _ hc
       exact ⟨D,.inr hd,l,r⟩
+
+theorem good_before (α : Index) : Good (before w e (K := K) α) := by
+  refine good_prior (mono w e) (fun i h => ?_) α
+  rw [stage_eq, before, advance, dite_eq_left h]
+  exact (h.advance e i).choose_spec.1
 
 theorem spec (α : Index) : Good (stage w e K α) ∧ before w e α ⊆ stage w e K α ∧
     (∃ B ∈ stage w e K α, e α ∈ range B.pt) ∧ Handles (before w e α) (stage w e K α) α := by
@@ -97,7 +108,7 @@ theorem complete (K : ℕ∞) : Complete (⋃ i, stage w e K i) := by
     obtain ⟨i,rfl⟩ := e.surjective x
     obtain ⟨B,hb,hx⟩ := (spec (K := K) w e i).2.2.1
     exact ⟨B,mem_iUnion.mpr ⟨i,hb⟩,hx⟩
-  · intro A ha D emb le
+  · intro A ha D emb _ le
     obtain ⟨β,hβ⟩ := mem_iUnion.mp ha
     let η := w.code _ D
     let α : Index := ⟨Order.succ (max β.val η.val),

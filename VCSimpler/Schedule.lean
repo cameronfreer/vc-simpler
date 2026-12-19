@@ -10,7 +10,9 @@ namespace VCSimpler.UncountableModel
 
 open Chart Ordinal Set
 
-variable {w : Stage} {X : Type*} {K : ℕ∞} {S : Set (Node w X K)}
+section
+
+variable {w : Height} {X : Type*} {K : ℕ∞} {S : Set (Node w X K)}
 
 def Accepts (A : Node w X K) (D : Chart (Fin (A.n+1)) w.ξ) (B : Node w X K) :=
   ∃ f : Fin (A.n+1) ↪ Fin B.n, D.Embeds B.c f ∧ ∀ i, B.pt (f (Fin.castAdd 1 i)) = A.pt i
@@ -36,18 +38,6 @@ theorem Good.realize (hs : Good S) (e : Iio first ≃ X) {A : Node w X K} (h : A
   · change D.Embeds D (Function.Embedding.refl _)
     exact ⟨by simp,by simp,by simp,fun _ => rfl⟩
   · exact fun i => Fin.append_left A.pt (fun _ : Fin 1 => x) i
-
-theorem Good.cover (hs : Good S) (x : X) :
-    ∃ T, Good T ∧ S ⊆ T ∧ ∃ B ∈ T, x ∈ range B.pt := by
-  by_cases old : ∃ B ∈ S, x ∈ range B.pt
-  · exact ⟨S,hs,Subset.rfl,old⟩
-  push Not at old
-  let D := Uniform.departing (Fin 1) 1 w.pos
-  have grade : D.topGrade = 0 := D.tables.grade_eq_zero_iff.mpr (by ext; simp [D,Uniform.departing,finalTop])
-  let E : (Node.empty w X K).Extra x :=
-    ⟨D,Generic.empty_embeds D (Fin.castAddEmb 1),show (D.topGrade : ℕ∞) ≤ K by simp [grade],old _ hs.nil⟩
-  obtain ⟨T,ht,st,mem⟩ := hs.adjoin hs.nil old E
-  exact ⟨T,ht,st,E.node,mem,E.last⟩
 
 theorem Good.meet {I : Type*} [Countable I] (hs : Good S) (Q : I → Node w X K → Prop)
     (dense : ∀ i T, Good T → S ⊆ T → ∃ U, Good U ∧ T ⊆ U ∧ ∃ B ∈ U, Q i B) :
@@ -75,6 +65,22 @@ theorem Good.meet {I : Type*} [Countable I] (hs : Good S) (Q : I → Node w X K 
 def Handles (S T : Set (Node w X K)) (α : Iio first) :=
   ∀ A ∈ S, ∀ D : Chart (Fin (A.n+1)) w.ξ, (w.code _ D).val < α.val →
     A.c.Embeds D (Fin.castAddEmb 1) → D.topGrade ≤ K → ∃ B ∈ T, Accepts A D B
+
+end
+
+variable {w : Stage} {X : Type*} {K : ℕ∞} {S : Set (Node w X K)}
+
+theorem Good.cover (hs : Good S) (x : X) :
+    ∃ T, Good T ∧ S ⊆ T ∧ ∃ B ∈ T, x ∈ range B.pt := by
+  by_cases old : ∃ B ∈ S, x ∈ range B.pt
+  · exact ⟨S,hs,Subset.rfl,old⟩
+  push Not at old
+  let D := Uniform.departing (Fin 1) 1 w.pos
+  have grade : D.topGrade = 0 := D.tables.grade_eq_zero_iff.mpr (by ext; simp [D,Uniform.departing,finalTop])
+  let E : (Node.empty w X K).Extra x :=
+    ⟨D,Generic.empty_embeds D (Fin.castAddEmb 1),show (D.topGrade : ℕ∞) ≤ K by simp [grade],old _ hs.nil⟩
+  obtain ⟨T,ht,st,mem⟩ := hs.adjoin hs.nil old E
+  exact ⟨T,ht,st,E.node,mem,E.last⟩
 
 theorem Good.advance (hs : Good S) (e : Iio first ≃ X) (α : Iio first) :
     ∃ T, Good T ∧ S ⊆ T ∧ (∃ B ∈ T, e α ∈ range B.pt) ∧ Handles S T α := by

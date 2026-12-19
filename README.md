@@ -2,7 +2,7 @@
 
 by Nathanael L. Ackerman, Cameron E. Freer, and Robin W. Knight
 
-**[Paper on Hexagon](https://hexagonmath.org/2612.02175v1)** · **[Index of the paper’s results in Lean](scripts/FirstOrderGuide.lean)**
+**[Paper on Hexagon](https://hexagonmath.org/2612.02175v1)** · **[Index of the paper’s results in Lean](scripts/FirstOrderGuide.lean)** · **[Scott processes and ranks](ScottProcesses.md)**
 
 The [main theorem](VCSimpler/FO/DecidableFirstOrderCounterexample.lean) gives a small
 decidable complete first-order theory of simple graphs with exactly $\aleph_1$ many

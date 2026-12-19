@@ -16,7 +16,7 @@ open Survival.StableMatch CutLift CutLift.Concrete Unsigned.System
 variable {M : Type} [lang.Structure M] [DecidableEq M] {A : Laws M}
   {p : ℕ → M} {U V : ℕ → Finset M} {i : ℕ} {x y : M}
 
-private def fixed (A : Laws M) : ThresholdIso A.order A.order :=
+def fixed (A : Laws M) : ThresholdIso A.order A.order :=
   ⟨Equiv.refl _,fun _ _ => Iff.rfl,fun _ => rfl⟩
 
 omit [lang.Structure M] [DecidableEq M] in
@@ -28,18 +28,17 @@ private theorem reindex {W Z : Finset M} (f : ∀ i, ↥(U i) ≃ ↥(V i))
 
 variable [Countable M] [DecidableEq (Point A p)] {c : A.order.Cofinal} {hp : MarkedPath p}
 
+omit [Countable M] in
 /-- The old part of the cut includes the actual level-one vertices.
 The stable block at its top controls the induced map on the survivor system. -/
-theorem lift (a : Track A p U) (b : Track A p V) (hx : U 0 = {x}) (hy : V 0 = {y})
+theorem matching_cut (a : Track A p U) (b : Track A p V) (hx : U 0 = {x}) (hy : V 0 = {y})
     (f : ∀ i, ↥(U i) ≃ ↥(V i))
-    (φ : Iso (system (l := A) c hp) (system (l := A) c hp))
-    (m : BlockMatch (system (l := A) c hp) (system (l := A) c hp)) (along : Along φ m)
+    (m : BlockMatch (system (l := A) c hp) (system (l := A) c hp))
     (r t : Fin m.size → Run p) (hr : ∀ j, point A (r j) = m.left j)
     (ht : ∀ j, point A (t j) = m.right j)
     (tail : ∃ k, ∀ i ≥ k, supportAt (univ.image r) i = U i ∧
       supportAt (univ.image t) i = V i ∧ ∀ j, edges r i j = U i ∧ edges t i j = V i) :
-    ∃ e : M ≃[lang] M, e x = y ∧ ∀ r t : Run p, φ (point A r) = point A t ↔
-      ∃ i, Transport.mapSet e (r.edge i) = t.edge i := by
+    ∃ C : Cut A A c c hp hp (fixed A), C.view.block = m ∧ C.view.rel x y := by
   obtain ⟨k,tail⟩ := tail
   obtain ⟨j,st⟩ := onMatch c c hp hp m r t hr ht
   let i := max j k
@@ -89,11 +88,25 @@ theorem lift (a : Track A p U) (b : Track A p V) (hx : U 0 = {x}) (hy : V 0 = {y
       intro l hl
       rw [(tail l (by omega)).2.1,(tail (l+1) (by omega)).2.1]
       exact b.step l,e,carries,agrees⟩
-  obtain ⟨E,ext,_,_,_,act⟩ := lift_over (e := fixed A) φ C.view ⟨C,rfl⟩ along (Equiv.refl _)
   have h : x ∈ U 0 := by rw [hx]; exact mem_singleton_self _
   have eq : (f 0 ⟨x,h⟩).val = y := mem_singleton.mp (hy ▸ (f 0 ⟨x,h⟩).property)
   let z : domain A p U i := ⟨x,Track.mem_dom h (Nat.zero_le _)⟩
-  exact ⟨E,ext x y ((C.view_rel x y).mpr ⟨z.property,
-    (old z).trans ((send 0 z h).trans eq)⟩),act⟩
+  exact ⟨C,rfl,(C.view_rel x y).mpr ⟨z.property,(old z).trans ((send 0 z h).trans eq)⟩⟩
+
+/-- A cut along a survivor automorphism lifts to an automorphism of the model. -/
+theorem lift (a : Track A p U) (b : Track A p V) (hx : U 0 = {x}) (hy : V 0 = {y})
+    (f : ∀ i, ↥(U i) ≃ ↥(V i))
+    (φ : Iso (system (l := A) c hp) (system (l := A) c hp))
+    (m : BlockMatch (system (l := A) c hp) (system (l := A) c hp)) (along : Along φ m)
+    (r t : Fin m.size → Run p) (hr : ∀ j, point A (r j) = m.left j)
+    (ht : ∀ j, point A (t j) = m.right j)
+    (tail : ∃ k, ∀ i ≥ k, supportAt (univ.image r) i = U i ∧
+      supportAt (univ.image t) i = V i ∧ ∀ j, edges r i j = U i ∧ edges t i j = V i) :
+    ∃ e : M ≃[lang] M, e x = y ∧ ∀ r t : Run p, φ (point A r) = point A t ↔
+      ∃ i, Transport.mapSet e (r.edge i) = t.edge i := by
+  obtain ⟨C,eq,hit⟩ := matching_cut a b hx hy f m r t hr ht tail
+  obtain ⟨E,ext,_,_,_,act⟩ := lift_over (e := fixed A) φ C.view ⟨C,rfl⟩
+    (eq.symm ▸ along) (Equiv.refl _)
+  exact ⟨E,ext x y hit,act⟩
 
 end VCSimpler.FO.Auxiliary.LevelOneOrbit

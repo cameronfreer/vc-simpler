@@ -12,13 +12,22 @@ open Chart Ordinal Set
 
 noncomputable abbrev first := (ω₁ : Ordinal.{0})
 
+/-- A chart height below ω₂, including zero. -/
+structure Height where
+  ξ : Ordinal.{0}
+  lt : ξ < ω_ 2
+
 structure Stage where
   ξ : Ordinal.{0}
   pos : 0 < ξ
   lt : ξ < ω_ 2
 
+@[reducible] def Stage.toHeight (w : Stage) : Height := ⟨w.ξ,w.lt⟩
+
+instance : Coe Stage Height := ⟨Stage.toHeight⟩
+
 open Cardinal in
-noncomputable def Stage.code (w : Stage) (n : ℕ) : Chart (Fin n) w.ξ ↪ Iio first := by
+noncomputable def Height.code (w : Height) (n : ℕ) : Chart (Fin n) w.ξ ↪ Iio first := by
   have lim : #(Iio w.ξ) ≤ ℵ₁ := by
     rw [cardinalMk_Iio,lift_le_aleph_one,← Order.lt_succ_iff, succ_aleph,
         ← card_omega]
@@ -39,9 +48,12 @@ noncomputable def Stage.code (w : Stage) (n : ℕ) : Chart (Fin n) w.ξ ↪ Iio 
   apply add_le_of_le big _ (one_le_aleph0.trans big)
   exact mul_le_of_le big lim ((lift_le_aleph0.mpr (mk_le_aleph0_iff.mpr inferInstance)).trans big)
 
-variable {w : Stage}
+noncomputable abbrev Stage.code (w : Stage) (n : ℕ) : Chart (Fin n) w.ξ ↪ Iio first :=
+  w.toHeight.code n
 
-structure Node (w : Stage) (X : Type*) (K : ℕ∞) where
+variable {w : Height}
+
+structure Node (w : Height) (X : Type*) (K : ℕ∞) where
   n : ℕ
   c : Chart (Fin n) w.ξ
   pt : Fin n ↪ X
@@ -62,7 +74,7 @@ instance : Preorder (Node w X K) where
     obtain ⟨g,hg,eg⟩ := k
     exact ⟨f.trans g,hf.comp hg,fun i => (eg _).trans (ef i)⟩
 
-noncomputable def empty (w : Stage) (X : Type*) (K : ℕ∞) : Node w X K where
+noncomputable def empty (w : Height) (X : Type*) (K : ℕ∞) : Node w X K where
   n := 0
   c := Generic.uniform w.ξ 0
   pt := ⟨Fin.elim0,Function.injective_of_subsingleton _⟩
@@ -130,9 +142,10 @@ variable {S : Set (Node w X K)}
 
 /-- A countable directed family has an increasing cofinal sequence above A.
 Rebuild the chosen extension along that sequence, keeping its new point fixed. -/
-theorem Good.adjoin (hs : Good S) {A : Node w X K} (ha : A ∈ S) {x : X}
+theorem Good.adjoin_controlled (hs : Good S) {A : Node w X K} (ha : A ∈ S) {x : X}
     (fresh : ∀ B ∈ S, x ∉ range B.pt) (E : A.Extra x) :
-    ∃ T, Good T ∧ S ⊆ T ∧ E.node ∈ T := by
+    ∃ T, Good T ∧ S ⊆ T ∧ E.node ∈ T ∧
+      ∀ B ∈ T, B ∈ S ∨ ∃ C ∈ S, ∃ F : C.Extra x, B = F.node := by
   classical
   let : Countable S := hs.count
   let : Nonempty S := ⟨⟨A,ha⟩⟩
@@ -154,10 +167,19 @@ theorem Good.adjoin (hs : Good S) {A : Node w X K} (ha : A ∈ S) {x : X}
       exact ⟨n+1,le.trans (p (n+1)).2.contains⟩
     · exact ⟨i,le_rfl⟩
   refine ⟨S ∪ range b,⟨hs.count.union (countable_range b),?_,.inl hs.nil⟩,subset_union_left,
-    .inr ⟨0,rfl⟩⟩
+    .inr ⟨0,rfl⟩,?_⟩
   intro B hB C hC
   obtain ⟨i,hi⟩ := cofinal B hB
   obtain ⟨j,hj⟩ := cofinal C hC
   exact ⟨_,.inr (mem_range_self (max i j)),hi.trans (mono (le_max_left ..)),hj.trans (mono (le_max_right ..))⟩
+  rintro D (old | ⟨i,rfl⟩)
+  · exact .inl old
+  exact .inr ⟨_,(p i).1.property,(p i).2,rfl⟩
+
+theorem Good.adjoin (hs : Good S) {A : Node w X K} (ha : A ∈ S) {x : X}
+    (fresh : ∀ B ∈ S, x ∉ range B.pt) (E : A.Extra x) :
+    ∃ T, Good T ∧ S ⊆ T ∧ E.node ∈ T := by
+  obtain ⟨T,ht,st,mem,_⟩ := hs.adjoin_controlled ha fresh E
+  exact ⟨T,ht,st,mem⟩
 
 end VCSimpler.UncountableModel
