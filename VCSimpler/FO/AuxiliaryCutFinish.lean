@@ -79,7 +79,7 @@ theorem Cut.finish {k i : ℕ} (r : Fin k → Run p) (t : Fin k → Run q)
   exact aux _ _ (w i).equiv l.cover b.cover top agree
 
 theorem continuation_exists : Continuation := by
-  intro M N _ _ _ _ _ _ A B c d p q _ _ hp hq e C m le r t hr ht k
+  intro M N _ _ _ _ A B c d p q _ _ hp hq e C m le r t hr ht k
   obtain ⟨a,ha⟩ := C.advance_vertices_realized m le r t hr ht
   obtain ⟨u,start,mid⟩ := C.intermediate
   let i := max (C.height+1) (max a k)

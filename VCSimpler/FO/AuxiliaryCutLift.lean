@@ -1,7 +1,7 @@
 module
 
 public import VCSimpler.FO.UnsignedTerminalGraph
-public import VCSimpler.FO.UnsignedCopyMove
+public import VCSimpler.FO.ArbitraryCopyMove
 public import VCSimpler.FO.AuxiliaryExceptionLimit
 
 /-! # A common cut extension property for isomorphism and ordinal matching -/
@@ -283,20 +283,22 @@ theorem Strategy.initial (h : Strategy M N s t) (ξ : Ordinal.{0}) : ∃ p, Read
   obtain ⟨p,hp,zero⟩ := h.start
   exact ⟨p,hp,fun i => (Nat.not_lt_zero _ (show i.val < 0 from zero ▸ i.isLt)).elim⟩
 
-variable [Countable X] [Countable Y]
+variable {α β : Ordinal.{0}}
 
-theorem Ready.forth (a : Ready h (ξ+1) p) (hs : ξ < s.height) (ht : ξ < t.height)
+theorem Ready.forth_of_height (a : Ready h (ξ+1) p) (left : s.IsHeight α) (right : t.IsHeight β)
+    (hs : ξ < α) (ht : ξ < β)
     (d : ↥(unused M) ≃ ↥(unused N)) (x : M) :
     ∃ q, Ready h ξ q ∧ p ≤ q ∧ ∃ y, q.full d x y := by
   by_cases hx : x ∈ unused M
   · exact ⟨p,a.restrict (lt_add_one _).le,le_rfl,_,Or.inr ⟨⟨x,hx⟩,rfl,rfl⟩⟩
   obtain ⟨U,go⟩ := h.forth p a.1 {x} (by simpa using hx)
-  obtain ⟨q,aq,le,sub⟩ := Copy.forth hs ht a.2 U
+  obtain ⟨q,aq,le,sub⟩ := Copy.forth_of_isHeight left right hs ht (lt_add_one _) a.2 U
   obtain ⟨r,hr,pr,rq,hit⟩ := go q le sub
   obtain ⟨y,hy⟩ := hit _ (mem_singleton_self _)
   exact ⟨r,⟨hr,fun i => aq.apply (rq ⟨i,rfl,rfl⟩)⟩,pr,y,Or.inl hy⟩
 
-theorem Ready.back (a : Ready h (ξ+1) p) (hs : ξ < s.height) (ht : ξ < t.height)
+theorem Ready.back_of_height (a : Ready h (ξ+1) p) (left : s.IsHeight α) (right : t.IsHeight β)
+    (hs : ξ < α) (ht : ξ < β)
     (d : ↥(unused M) ≃ ↥(unused N)) (y : N) :
     ∃ q, Ready h ξ q ∧ p ≤ q ∧ ∃ x, q.full d x y := by
   by_cases hy : y ∈ unused N
@@ -304,10 +306,22 @@ theorem Ready.back (a : Ready h (ξ+1) p) (hs : ξ < s.height) (ht : ξ < t.heig
     exact ⟨p,a.restrict (lt_add_one _).le,le_rfl,_,Or.inr
       ⟨d.symm v,rfl,congrArg Subtype.val (d.apply_symm_apply v)⟩⟩
   obtain ⟨U,go⟩ := h.back p a.1 {y} (by simpa using hy)
-  obtain ⟨q,aq,le,sub⟩ := Copy.back hs ht a.2 U
+  obtain ⟨q,aq,le,sub⟩ := Copy.back_of_isHeight left right hs ht (lt_add_one _) a.2 U
   obtain ⟨r,hr,pr,rq,hit⟩ := go q le sub
   obtain ⟨x,hx⟩ := hit _ (mem_singleton_self _)
   exact ⟨r,⟨hr,fun i => aq.apply (rq ⟨i,rfl,rfl⟩)⟩,pr,x,Or.inl hx⟩
+
+variable [Countable X] [Countable Y]
+
+theorem Ready.forth (a : Ready h (ξ+1) p) (hs : ξ < s.height) (ht : ξ < t.height)
+    (d : ↥(unused M) ≃ ↥(unused N)) (x : M) :
+    ∃ q, Ready h ξ q ∧ p ≤ q ∧ ∃ y, q.full d x y :=
+  a.forth_of_height s.height_spec t.height_spec hs ht d x
+
+theorem Ready.back (a : Ready h (ξ+1) p) (hs : ξ < s.height) (ht : ξ < t.height)
+    (d : ↥(unused M) ≃ ↥(unused N)) (y : N) :
+    ∃ q, Ready h ξ q ∧ p ≤ q ∧ ∃ x, q.full d x y :=
+  a.back_of_height s.height_spec t.height_spec hs ht d y
 
 end Auxiliary.CutLift
 
