@@ -97,7 +97,8 @@ Put $\rho=\omega+1+\alpha$, using ordinal addition in this order. The
 
 The proof compares [level-one representatives](VCSimpler/FO/SurvivorRank.lean)
 that depart in the same round at different times. Level $n$ in the paper
-has Lean index $n-1$. Conversely, for $\beta\le\alpha$, a graph comparison through depth $\omega+1+\beta$ [recovers the labels](VCSimpler/FO/ReadStage.lean)
+has Lean index $n-1$. Conversely, for $\beta\le\alpha$, a graph
+comparison through depth $\omega+1+\beta$ [recovers the labels](VCSimpler/FO/ReadStage.lean)
 before round $\beta$. One more move reads the row at that round.
 If deletion exhausts the system at a limit, the finitely many points
 needed for any one tuple [disappear earlier](VCSimpler/FO/ReadBound.lean).
@@ -132,9 +133,26 @@ the initial ordinal of $\min(\kappa,\mathfrak c)^+$. Thus the
 $\min(\kappa,\mathfrak c)^+$ on carriers of size $\kappa$, and at most
 $\mathfrak c^+$ across all carriers.
 
+### Finite blocks for the lower bound
+
+The [finite gluing argument](VCSimpler/FO/SupportRow.lean) starts with a
+family of pieces with compatible overlaps and previously completed roots.
+It assigns [grades](VCSimpler/FO/SupportGrade.lean) and rows on all finite
+ideals simultaneously. On a retained face these give the block laws,
+preserve the original pieces and respect the prescribed departure times.
+
+[Counting the singleton generators](VCSimpler/FO/FaceHeight.lean) suffices
+to bound each round's grade from below. In a coherent covering family
+of admissible labelled faces, suppose every point is labelled in a
+well-order and each round has arbitrarily many such generators on a
+single face. Then the deletion height is the order type of the labels
+and no points remain at the end.
+
 ## Lower bounds still to formalize
 
-The proposed construction uses distinct binary sequences as generators.
+It remains to construct the required families uniformly and realize
+them along a marked path. The proposed construction assigns distinct
+binary sequences to the generators.
 At each level, a finite prefix separates some of them. The aim is to
 represent the blocks compatibly on every choice of one generator per
 prefix, so each finite set of generators appears at a sufficiently late level.
