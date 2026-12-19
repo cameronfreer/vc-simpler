@@ -652,3 +652,7 @@ public import VCSimpler.FO.FaceShapeNames
 public import VCSimpler.FO.FaceShapeParent
 public import VCSimpler.FO.FaceShapeParts
 public import VCSimpler.FO.FaceShapeTrace
+public import VCSimpler.FO.FaceBoundarySize
+public import VCSimpler.FO.FaceBoundaryFamily
+public import VCSimpler.FO.FaceBoundaryFresh
+public import VCSimpler.FO.FaceBoundarySeeds

@@ -7,7 +7,7 @@ public import VCSimpler.FO.FaceCompletionParent
 `finish` starts with a labelled stage whose proper parts are admissible
 and a placement of its pieces. The stage itself need not be admissible.
 The output `c.block` uses the simultaneous grades and rows of §2.
-`uniform` and `finish_uniform` synchronize any finite family of such inputs.
+`finish_bounded` synchronizes any family of bounded input size.
 `Growth.parent` and `Built.fresh_parent` give the boundary trace statements.
 -/
 
@@ -43,6 +43,22 @@ theorem finish [Infinite X] (b : Layout P f T I) (large : 1 < P.n) :
 
 /-- A common size strictly above the previous bound. The designated point
 on each boundary supplies the label for every extra padding point. -/
+theorem finish_bounded [Infinite X] {Z : Type} (family : Z → Stage J)
+    (pos : ∀ z, Fin (family z).n ↪ X) (diagram : Z → Diagram ℕ X)
+    (cells : Z → Finset ℕ) (layout : ∀ z, Layout (family z) (pos z) (diagram z) (cells z))
+    (large : ∀ z, 1 < (family z).n) (x : ∀ z, Fin (family z).n)
+    {N : ℕ} (le : ∀ z, (family z).n ≤ N) (prev : ℕ) :
+    ∃ m > prev, ∀ z, ∃ Q, ∃ k : Keep (family z) Q, ∃ g : Fin Q.n ↪ X,
+      ∃ U : Diagram ℕ X, ∃ H, ∃ c : Layout Q g U H, Q.n = m ∧
+        Built k ∧ Growth (layout z) c k ∧ Admissible c.block ∧ Labelled c.block Q.l := by
+  obtain ⟨m,gt,done⟩ := uniform_bounded family large x le prev
+  refine ⟨m,gt,fun z => ?_⟩
+  obtain ⟨Q,k,hist,adm,sz⟩ := done z
+  obtain ⟨g,eq⟩ := extend_coordinates k (pos z)
+  obtain ⟨U,H,c,grow⟩ := hist.realize (layout z) eq
+  exact ⟨Q,k,g,U,H,c,sz,hist,grow,c.admissible adm,c.labelled⟩
+
+/-- In a finite family take the largest boundary size. -/
 theorem finish_uniform [Infinite X] {Z : Type} [Fintype Z] (family : Z → Stage J)
     (pos : ∀ z, Fin (family z).n ↪ X) (diagram : Z → Diagram ℕ X)
     (cells : Z → Finset ℕ) (layout : ∀ z, Layout (family z) (pos z) (diagram z) (cells z))
@@ -50,12 +66,9 @@ theorem finish_uniform [Infinite X] {Z : Type} [Fintype Z] (family : Z → Stage
     ∃ m > prev, ∀ z, ∃ Q, ∃ k : Keep (family z) Q, ∃ g : Fin Q.n ↪ X,
       ∃ U : Diagram ℕ X, ∃ H, ∃ c : Layout Q g U H, Q.n = m ∧
         Built k ∧ Growth (layout z) c k ∧ Admissible c.block ∧ Labelled c.block Q.l := by
-  obtain ⟨m,gt,done⟩ := uniform family large x prev
-  refine ⟨m,gt,fun z => ?_⟩
-  obtain ⟨Q,k,hist,adm,sz⟩ := done z
-  obtain ⟨g,eq⟩ := extend_coordinates k (pos z)
-  obtain ⟨U,H,c,grow⟩ := hist.realize (layout z) eq
-  exact ⟨Q,k,g,U,H,c,sz,hist,grow,c.admissible adm,c.labelled⟩
+  exact finish_bounded family pos diagram cells layout large x
+    (N := univ.sup fun z => (family z).n)
+    (fun z => le_sup (f := fun u => (family u).n) (mem_univ z)) prev
 
 end
 end VCSimpler.FO.Unsigned.FaceCompletion

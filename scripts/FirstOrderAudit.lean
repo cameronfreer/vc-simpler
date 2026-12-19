@@ -1966,6 +1966,23 @@ run_cmd do
     ``FacePool.Shape.growth_parent_placement,
     ``FacePool.Shape.growth_parent,
     ``FacePool.Shape.represent_exhausted,
+    ``Unsigned.FaceCompletion.request_bounded,
+    ``Unsigned.FaceCompletion.complete_bounded,
+    ``Unsigned.FaceCompletion.pad_bounded,
+    ``Unsigned.FaceCompletion.uniform_bounded,
+    ``Unsigned.FaceCompletion.finish_bounded,
+    ``Unsigned.FaceBoundary.faceSize_mono,
+    ``Unsigned.FaceBoundary.boundary_le,
+    ``Unsigned.FaceBoundary.Cover.finish_size,
+    ``Unsigned.FaceBoundary.Cover.finish_fresh,
+    ``Unsigned.FaceBoundary.extend_coordinates_fresh,
+    ``Unsigned.FaceBoundary.growth_seeds,
+    ``Unsigned.FaceBoundary.Cover.ambient,
+    ``Unsigned.FaceBoundary.family_inter,
+    ``Unsigned.FaceBoundary.family_boundary_eq,
+    ``Unsigned.FaceBoundary.family_agree_of_inc,
+    ``Unsigned.FaceBoundary.family_mark_eq,
+    ``Unsigned.FaceBoundary.familyLabels_read,
     ``Auxiliary.GenericGraphs.not_prime]
   unless (Std.HashSet.ofList targets).size == targets.length do
     throwError "duplicate declaration in the first-order audit"
