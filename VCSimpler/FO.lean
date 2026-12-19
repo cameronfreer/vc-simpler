@@ -576,3 +576,9 @@ public import VCSimpler.FO.SupportRowRestriction
 public import VCSimpler.FO.SupportRowRounds
 public import VCSimpler.FO.SupportRowTable
 public import VCSimpler.FO.SupportRowTrace
+public import VCSimpler.FO.FaceCarrier
+public import VCSimpler.FO.FaceGraph
+public import VCSimpler.FO.FaceGraphPresentation
+public import VCSimpler.FO.FaceGraphTransport
+public import VCSimpler.FO.FaceGraphUnused
+public import VCSimpler.FO.FaceMultiplicity
