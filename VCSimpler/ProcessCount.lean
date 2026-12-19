@@ -25,7 +25,7 @@ theorem processCode_eq {X : Model.{u}} (h : AtProcess X) {l : X.carrier → Stam
   exact le_antisymm ((levelLE_iff s r).mp (.of_potential same _))
     ((levelLE_iff r s).mp (.of_potential same.symm _))
 
-/-- A generic representative of a prescribed bound, including infinity. -/
+/-- Each bound, including infinity, has a representative on a copy of ω₁. -/
 structure Sample (ξ : Ordinal.{0}) (K : ℕ∞) where
   X : Model.{u}
   label : X.carrier → Stamp
@@ -33,7 +33,8 @@ structure Sample (ξ : Ordinal.{0}) (K : ℕ∞) where
   generic : ExactAbove label ∅ (boundedClass ξ K)
   grade : gradeBound ξ label = K
 
-noncomputable def sampleOfComplete {w : Level} {K : ℕ∞} {X : Type u} [Infinite X]
+/-- Any complete directed family gives a sample with the prescribed grade bound. -/
+noncomputable def sampleAtHeight {w : Height} {X : Type u} [Infinite X] {K : ℕ∞}
     {S : Set (Node w X K)} (U : Complete S) : Sample.{u} w.ξ K := by
   let := U.structureOn
   have sat : SentenceInf.Realize sentence X := by
@@ -58,6 +59,10 @@ noncomputable def sampleOfComplete {w : Level} {K : ℕ∞} {X : Type u} [Infini
   have bound := occ.bound
   rw [topPoint_grade] at bound
   exact bound
+
+noncomputable abbrev sampleOfComplete {w : Stage} {X : Type u} [Infinite X] {K : ℕ∞}
+    {S : Set (Node w X K)} (U : Complete S) : Sample.{u} w.ξ K :=
+  sampleAtHeight U
 
 theorem samples (w : Stage) (K : ℕ∞) : Nonempty (Sample.{u} w.ξ K) := by
   let X := ULift.{u} first.ToType

@@ -202,10 +202,10 @@ theorem realize_record (small : ξ < ω₁) (ok : Admissible ξ t) :
     obtain ⟨n,P,g,f⟩ := seed
     obtain ⟨S,p,r,o,m⟩ := Generic.seed_copy small P (pos.trans_eq g.symm)
     exact ⟨S,p,r,pos,⟨_,P,_,o⟩,m,g,f⟩
-  · let w : Level := ⟨ξ,small.trans (omega_lt_omega.mpr one_lt_two)⟩
+  · let w : Height := ⟨ξ,small.trans (omega_lt_omega.mpr one_lt_two)⟩
     obtain ⟨S,h⟩ := countable_complete_at w small K ok
     let := h.structureOn
-    exact ⟨h.structureOn,h.label,h.receiver,(Scott.sampleOfComplete h).grade,h.generic⟩
+    exact ⟨h.structureOn,h.label,h.receiver,(Scott.sampleAtHeight h).grade,h.generic⟩
 
 /-- Exact census with no choice of labels left implicit in the admissibility condition. -/
 theorem census_iff (small : ξ < ω₁) (t : Tag) :

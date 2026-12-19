@@ -12,7 +12,9 @@ variable {α : Type} [Fintype α] [DecidableEq α]
 
 namespace Uniform
 
-variable [Subsingleton α]
+section
+
+variable {splitParts : Bool} [policy : PartPolicy splitParts] [Subsingleton α]
 
 def tables (α : Type) [Fintype α] [DecidableEq α] [Subsingleton α] (d : ℕ+) : Tables α where
   closed _ := True
@@ -76,6 +78,8 @@ noncomputable def departing (α : Type) [DecidableEq α] [Fintype α] [Subsingle
     refine Or.inr (fun x hx => ?_)
     rw [grade d (⟨x, hx⟩)]
     by_cases h : β = γ <;> simp [Stamp.offset, h]
+
+end
 
 abbrev emptyChart : BaseChart 0 := ⟨tables (Fin 0) 1, legal 1⟩
 

@@ -39,6 +39,14 @@ run_cmd do
       ``VCSimpler.Reading.flat_question, ``VCSimpler.Reading.Receiver.only_flat_veto,
       ``VCSimpler.Reading.Receiver.bounded_list, ``VCSimpler.Generic.flat_bit_sharp,
       ``VCSimpler.Generic.exact_height]),
+    ("Scott processes and rigid models", [
+      ``VCSimpler.Scott.maximal_process_class, ``VCSimpler.Scott.maximal_rigid_process_class,
+      ``VCSimpler.Scott.maximal_aleph_one, ``VCSimpler.Scott.many_maximal_rigid_classes,
+      ``VCSimpler.Scott.process_rank_spectrum, ``VCSimpler.Scott.internal_rank_spectrum,
+      ``VCSimpler.Scott.rank_le_iff_projection_injective, ``VCSimpler.Scott.processThrough_eq_iff,
+      ``VCSimpler.Scott.count_processes, ``VCSimpler.Scott.maximal_process_family,
+      ``VCSimpler.Scott.maximal_rigid_at_uncountable_limit,
+      ``VCSimpler.Scott.maximal_every_class, ``VCSimpler.Scott.maximal_rigid_every_class]),
     ("remaining audited declarations", [
       ``VCSimpler.finite_profile_minimal,
       ``VCSimpler.not_vaughtConjecture,

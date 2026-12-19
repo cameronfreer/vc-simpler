@@ -62,6 +62,8 @@ def placeOver {splitParts : Bool} [PartPolicy splitParts] (f : Fin a ↪ Fin n) 
 abbrev indexedPlacement (f : Fin a ↪ Fin n) (k : ℕ) (left : k = 1) (right : a+1=n) (protect : Prop) :=
   placeOver (splitParts := true) f k (fun _ => ⟨left,right⟩) protect
 
+variable {splitParts : Bool} [policy : PartPolicy splitParts]
+
 noncomputable def encodeChart (ξ : Ordinal.{0}) (n : ℕ) :
     Chart (Fin n) ξ ↪ Tables (Fin n) × (Fin n → Option (Set.Iio ξ × ℕ+)) := by
   classical

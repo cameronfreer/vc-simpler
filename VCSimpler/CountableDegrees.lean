@@ -16,9 +16,18 @@ namespace VCSimpler.UncountableModel
 
 open Chart Ordinal Set
 
-variable {w : Level} {K : ℕ∞}
+variable {w : Height} {K : ℕ∞}
 
-private def Task (w : Level) (K : ℕ∞) :=
+/-- The exact side condition for adjoining a point. -/
+theorem small_point (seed : 0 < w.ξ ∨ 1 ≤ K) :
+    ∃ D : Chart (Fin 1) w.ξ, (D.topGrade : ℕ∞) ≤ K := by
+  rcases seed with pos|one
+  · let D := Uniform.departing (Fin 1) 1 pos
+    have grade : D.topGrade = 0 := D.tables.grade_eq_zero_iff.mpr (by ext; simp [D,Uniform.departing,finalTop])
+    exact ⟨D,by simp [grade]⟩
+  · exact ⟨topPoint w.ξ 1,by simpa using one⟩
+
+private def Task (w : Height) (K : ℕ∞) :=
   ℕ ⊕ (Σ A : Node w ℕ K, Chart (Fin (A.n + 1)) w.ξ)
 
 private def done : Task w K → Node w ℕ K → Prop
@@ -50,7 +59,7 @@ private theorem dense (seed : 0 < w.ξ ∨ 1 ≤ K) (t : Task w K) (B : Node w �
       exact (eq _).trans (Fin.append_left A.pt (fun _ : Fin 1 => x) i)
     · exact ⟨B,fun e b c => (ready ⟨e,b,c⟩).elim,le_rfl⟩
 
-theorem countable_complete_at (w : Level) (small : w.ξ < ω₁) (K : ℕ∞)
+theorem countable_complete_at (w : Height) (small : w.ξ < ω₁) (K : ℕ∞)
     (seed : 0 < w.ξ ∨ 1 ≤ K) :
     ∃ S : Set (Node w ℕ K), Complete S := by
   classical
@@ -72,14 +81,14 @@ theorem countable_complete_at (w : Level) (small : w.ξ < ω₁) (K : ℕ∞)
   · intro x
     obtain ⟨B,hx,hb⟩ := Order.cofinal_meets_idealOfCofinals z Q (.inl x)
     exact ⟨B,hb,hx⟩
-  · intro A ha D e b
+  · intro A ha D e _ b
     obtain ⟨B,h,hb⟩ := Order.cofinal_meets_idealOfCofinals z Q (.inr ⟨A,D⟩)
     obtain ⟨C,_,bc,ac⟩ := I.directed' B hb A ha
     exact ⟨B,hb,h e b ⟨C,bc,ac⟩⟩
 
 theorem countable_complete (w : Stage) (small : w.ξ < ω₁) (K : ℕ∞) :
-    ∃ S : Set (Node w.level ℕ K), Complete S :=
-  countable_complete_at w.level small K (.inl w.pos)
+    ∃ S : Set (Node w.toHeight ℕ K), Complete S :=
+  countable_complete_at w.toHeight small K (.inl w.pos)
 
 end VCSimpler.UncountableModel
 

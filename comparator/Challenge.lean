@@ -145,7 +145,7 @@ def NoPerfectAntichain (φ : (language R).Sentenceω) : Prop :=
     (∀ c ∈ P, Satisfies R φ c) ∧
       ∀ c ∈ P, ∀ d ∈ P, c ≠ d → ¬ Isomorphic R c d
 
-/-- Prototype challenge: a countable relational `L_{ω₁,ω}` sentence with exactly `ℵ₁`
+/-- There is a countable relational `L_{ω₁,ω}` sentence with exactly `ℵ₁`
 countably infinite isomorphism types, no finite models, and no nonempty perfect antichain.
 The sole authorized proof hole is here; this file does not establish the existence claim. -/
 theorem independent_challenge :
