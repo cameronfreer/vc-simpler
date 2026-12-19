@@ -108,7 +108,7 @@ Put $\rho=\omega+1+\alpha$, using ordinal addition in this order. The
 | No low entry, all other cases | $\rho$ | $\rho+1$ |
 | A low entry | $\rho+1$ | $\rho+2$ |
 
-The proof compares [level-one representatives](VCSimpler/FO/SurvivorRank.lean)
+The proof compares [level-one representatives](VCSimpler/FO/WideRank.lean)
 that depart in the same round at different times. Level $n$ in the paper
 has Lean index $n-1$. Conversely, for $\beta\le\alpha$, a graph
 comparison through depth $\omega+1+\beta$ [recovers the labels](VCSimpler/FO/ReadStage.lean)
@@ -161,17 +161,26 @@ well-order and each round has arbitrarily many such generators on a
 single face. Then the deletion height is the order type of the labels
 and no points remain at the end.
 
+The [prefix construction](VCSimpler/FO/FacePrefix.lean) separates every
+finite set of generators by sufficiently long binary prefixes, allowing
+an arbitrary finite cost at each depth. A choice of one generator per
+occupied prefix [extends to later levels](VCSimpler/FO/FaceTransversal.lean).
+For a fixed finite scheme of subblocks, [one set of positions](VCSimpler/FO/FacePool.lean)
+represents all compatible choices simultaneously.
+
+For a [one-vertex extension](VCSimpler/FO/FaceWeightRequest.lean) along
+the path, under the placement, birth and tag hypotheses, we can choose
+weights separately for the new pairs. This preserves both old diagrams
+and the inequalities on images without a common bound on all old weights.
+
 ## Lower bounds still to formalize
 
-It remains to construct the required families uniformly and realize
-them along a marked path. The proposed construction assigns distinct
-binary sequences to the generators.
-At each level, a finite prefix separates some of them. The aim is to
-represent the blocks compatibly on every choice of one generator per
-prefix, so each finite set of generators appears at a sufficiently late level.
-
-Realizing every permitted uncountable deletion height this way would
-make both process counts sharp. Exhaustion at any uncountable
+We still need to build the family of blocks, verify the representation
+hypotheses and extend the resulting path to a model of the theory.
+To attain the upper bound at every infinite size $\kappa$, it suffices
+to realize each allowed uncountable height on a carrier of size at most
+$\kappa$. [Changing the carrier](VCSimpler/FO/FaceCarrier.lean) then
+gives a realization on the prescribed set. Exhaustion at any uncountable
 initial ordinal $\theta$ with $|\theta|\le\mathfrak c$ would give both
 ranks equal to $\theta$. In particular an exhausted realization at
 $\omega_1$ would give exactly $\aleph_0$ processes of internal rank
