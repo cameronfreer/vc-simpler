@@ -61,6 +61,7 @@ The following results are proved in Lean.
 | Question | Answer |
 | --- | --- |
 | Which small ranks occur? | [No finite rank](VCSimpler/FO/GraphRank.lean). There are [exactly $\aleph_0$ processes at $r=\omega$](VCSimpler/FO/OmegaProcesses.lean), [one at $s=\omega$ and $\aleph_0$ at $s=\omega+1$](VCSimpler/FO/InternalProcessCount.lean). |
+| How many occur at each $\omega<\xi<\omega_1$? | [Exactly $\aleph_0$ for each rank convention](VCSimpler/FO/OrbitCounts.lean), counting processes across all carriers. |
 | How many have countable rank? | [Exactly $\aleph_1$](VCSimpler/FO/GraphProcesses.lean). Only countably many lie below any fixed countable bound. |
 | What distinguishes processes at $s=\omega_1$? | [The number of centers outside the named sorts](VCSimpler/FO/UncountableAgreement.lean), counting all infinite sizes alike. This gives an upper bound of $\aleph_0$. |
 | Does passing from the auxiliary structure to the graph change high ranks? | [Both ranks are preserved from $\omega^2$ onward](VCSimpler/FO/ExactRank.lean). |
@@ -77,6 +78,34 @@ tuple rank. Among countable path models with infinite systems there are
 [exactly $\aleph_0$ processes at each countable height](VCSimpler/FO/HeightProcesses.lean),
 even after fixing the number of centers outside the named sorts.
 
+For countable path models with infinitely many survivors,
+[four invariants classify the graphs](VCSimpler/FO/EqualTerminalGraphCountable.lean).
+They are the height $\alpha$, the number of centers outside the named
+sorts, the supremum $K$ of the terminal grades, and whether a remaining
+point has limiting entry strictly below $K$. Call such an entry **low**.
+Count all infinite numbers of unused centers alike.
+
+Put $\rho=\omega+1+\alpha$, using ordinal addition in this order. The
+[exact rank formulas](VCSimpler/FO/CountableRankFormula.lean) are
+
+| Terminal data | $r$ | $s$ |
+| --- | --- | --- |
+| $K=0$ and $\alpha$ a nonzero limit | $\rho$ | $\rho$ |
+| No low entry, all other cases | $\rho$ | $\rho+1$ |
+| A low entry | $\rho+1$ | $\rho+2$ |
+
+The proof compares [level-one representatives](VCSimpler/FO/SurvivorRank.lean)
+that depart in the same round at different times. Conversely, a graph
+comparison through depth $\omega+1+\beta$ [recovers the labels](VCSimpler/FO/ReadStage.lean)
+before round $\beta$. One more move reads the row at that round.
+If deletion exhausts the system at a limit, the finitely many points
+needed for any one tuple [disappear earlier](VCSimpler/FO/ReadBound.lean).
+
+The [lower bound](VCSimpler/FO/WideRank.lean) $r\ge\omega+1+\alpha$ holds
+at every positive height on arbitrary carriers. A low entry makes the
+inequality strict, and a positive terminal grade forces $s>\omega+1+\alpha$
+at positive height.
+
 Write $\mathfrak c=2^{\aleph_0}$. On a carrier of size $\kappa$,
 [Lean proves](VCSimpler/FO/SurvivorBound.lean) that the survivor system has
 size at most $\min(\kappa,\mathfrak c)$ and a unique stopping ordinal
@@ -91,7 +120,7 @@ Every continuing round removes a different point.
 The following are **hand-proof claims**. The Lean results above cover
 only parts of these calculations.
 
-* At each rank $\omega<\xi<\omega_2$ there are exactly $\aleph_0$
+* At each rank $\omega_1\le\xi<\omega_2$ there are exactly $\aleph_0$
   graph processes for either convention. In particular the two constructions
   give different answers at internal rank $\omega_1$.
 * Every ordinal satisfying the deletion height bound occurs. For an

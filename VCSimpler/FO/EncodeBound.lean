@@ -87,7 +87,7 @@ private noncomputable def completion (n : ℕ) : lang.Formula (Fin n ⊕ Fin (n 
 
 private def ownerPos (i : Fin n) : Fin (n + n + n) := (i.castAdd n).castAdd n
 
-private theorem exists_owners (l : Laws G) (x : Fin n → V) :
+theorem exists_owners (l : Laws G) (x : Fin n → V) :
     ∃ a : Fin n → Center G, ∀ i, x i = (a i).val ∨ G.Adj (a i).val (x i) := by
   apply Classical.axiomOfChoice (r := fun i (o : Center G) => x i = o.val ∨ G.Adj o.val (x i))
   intro i
@@ -187,6 +187,43 @@ theorem graph_bf_of_owner_upgrade (k : letI := model H; W ⊨ Auxiliary.graphThe
   rw [← ea, ← eb] at high
   have lifted := graph_bf_of_complete g k cl full.sameAtomicType ox oy high
   simpa only [Function.comp_def, Fin.append_right] using lifted.comp (Fin.natAdd (n + n))
+
+/-- Owners are uniformly definable. Taking them coordinatewise preserves the
+*full* graph depth above ω, before interpreting the auxiliary language. -/
+theorem graph_bf_owners (k : letI := model H; W ⊨ Auxiliary.graphTheory)
+    {x : Fin n → V} {y : Fin n → W} {a : Fin n → Center G} {b : Fin n → Center H}
+    (ha : ∀ i, x i = (a i).val ∨ G.Adj (a i).val (x i))
+    (hb : ∀ i, y i = (b i).val ∨ H.Adj (b i).val (y i))
+    (h : @BFEquiv lang _ V W (model G) (model H) (ω + δ) n x y) :
+    @BFEquiv lang _ V W (model G) (model H) (ω + δ) n (Subtype.val ∘ a) (Subtype.val ∘ b) := by
+  let := model G
+  let := model H
+  obtain ⟨_,hu,eu,_⟩ := complete_over (decode_model Auxiliary.theory G g).2.laws x a ha
+  obtain ⟨_,hv,ev,_⟩ := complete_over (decode_model Auxiliary.theory H k).2.laws y b hb
+  have centers := (graph_bf_prepend_defined hu hv h).comp (ownerPos (n := n))
+  rwa [eu,ev] at centers
+
+/-- To bound a graph tuple's rank it suffices to identify the orbit of its
+owners at that very depth in the graph. -/
+theorem graph_orbitRank_le_of_owner_match (x : Fin n → V) (a : Fin n → Center G)
+    (ha : ∀ i, x i = (a i).val ∨ G.Adj (a i).val (x i))
+    (extend : letI := T2.decode Auxiliary.lang G
+              ∀ b : Fin n → Center G, @BFEquiv lang _ V V (model G) (model G) (ω + δ) n
+                (Subtype.val ∘ a) (Subtype.val ∘ b) → ∃ e : Center G ≃[Auxiliary.lang] Center G,
+                  e ∘ a = b) :
+    letI := model G
+    orbitRank (L := lang) x ≤ ω + δ := by
+  let := model G
+  let := T2.decode Auxiliary.lang G
+  apply orbitRank_le
+  rw [mem_orbitStable_iff]
+  intro y h β
+  obtain ⟨b,hb⟩ := exists_owners (decode_model Auxiliary.theory G g).2.laws y
+  obtain ⟨e,eq⟩ := extend b (graph_bf_owners g g ha hb h)
+  apply graph_bf_of_owner_upgrade g g ha hb h
+  intro _
+  rw [← eq]
+  exact e.bfEquiv β a
 
 /-- A graph tuple costs at most an initial `ω` beyond the orbit rank of
 the tuple obtained by replacing each tip by its owner. -/

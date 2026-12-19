@@ -103,7 +103,7 @@ def strategy (l : Advance A B c d hp hq e) (r : Advance B A d c hq hp e.symm) :
     exact ⟨v.flip,(good_flip v.flip).mpr hv,fun _ _ a => wv a,BlockMatch.flip_mono vm,hit⟩
 
 def Continuation : Prop :=
-  ∀ {M N : Type} [Countable M] [Countable N] [lang.Structure M] [lang.Structure N]
+  ∀ {M N : Type} [lang.Structure M] [lang.Structure N]
     [DecidableEq M] [DecidableEq N] (A : Laws M) (B : Laws N)
     (c : A.order.Cofinal) (d : B.order.Cofinal) {p : ℕ → M} {q : ℕ → N}
     [DecidableEq (Point A p)] [DecidableEq (Point B q)]

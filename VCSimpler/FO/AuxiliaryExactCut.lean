@@ -23,8 +23,6 @@ variable {M N : Type} [lang.Structure M] [lang.Structure N] [DecidableEq M] [Dec
 
 open FiniteClosure
 
-variable [Countable M] [Countable N]
-
 /-- The source request is a closed block fixed before choosing its image.
 Any larger prescribed match can be lifted exactly, at arbitrarily late levels. -/
 theorem Cut.exact_forth (C : Cut A B c d hp hq e)
