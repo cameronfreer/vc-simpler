@@ -2,7 +2,7 @@
 
 The [infinitary sentence](VCSimpler/Spectrum.lean) and the
 [first-order graph theory](VCSimpler/FO/DecidableFirstOrderCounterexample.lean)
-each have exactly $\aleph_1$ countable models up to isomorphism.
+each have exactly ℵ₁ countable models up to isomorphism.
 Their behavior on uncountable carriers differs. The infinitary sentence
 bounds the size of the whole model. The graph theory bounds the size
 of the system recovered along a marked path.
@@ -16,16 +16,16 @@ depth. For countable models this is isomorphism. On an uncountable carrier
 a single process can have many nonisomorphic realizations.
 
 We use one element per move and atomic agreement at depth zero. Write
-$r_M(a)$ for the least depth at which agreement with the finite tuple $a$
-inside $M$ implies agreement at every depth. The **process rank** and
+r<sub>M</sub>(a) for the least depth at which agreement with the finite tuple a
+inside M implies agreement at every depth. The **process rank** and
 **internal Scott rank** are respectively
 
 $$
 r(M)=\sup_a r_M(a),\qquad s(M)=\sup_a(r_M(a)+1).
 $$
 
-Thus $r\le s\le r+1$. The upper value occurs exactly when some tuple
-attains the supremum defining $r$. See the
+Thus r ≤  s ≤  r + 1. The upper value occurs exactly when some tuple
+attains the supremum defining r. See the
 [infinitary definitions](VCSimpler/ScottClasses.lean),
 [process levels](VCSimpler/ProcessLevels.lean) and
 [graph processes](VCSimpler/FO/GraphProcesses.lean).
@@ -35,24 +35,24 @@ attains the supremum defining $r$. See the
 Lean proves the [exact rank counts](VCSimpler/RankSpectrum.lean)
 across all carriers. Each entry counts processes at the indicated rank.
 
-| Rank $\xi$ | $r=\xi$ | $s=\xi$ |
+| Rank ξ | r = ξ | s = ξ |
 | --- | ---: | ---: |
 | Finite | 0 | 0 |
-| $\omega$ | $\aleph_0$ | $\aleph_0$ |
-| Infinite successor below $\omega_2$ | $\aleph_0$ | $\aleph_0$ |
-| Limit strictly between $\omega$ and $\omega_2$ | $\aleph_0$ | 1 |
-| At least $\omega_2$ | 0 | 0 |
+| ω | ℵ₀ | ℵ₀ |
+| Infinite successor below ω₂ | ℵ₀ | ℵ₀ |
+| Limit strictly between ω and ω₂ | ℵ₀ | 1 |
+| At least ω₂ | 0 | 0 |
 
-For example, at process rank $\omega_1$ the
+For example, at process rank ω₁ the
 [terminal grade](VCSimpler/ProcessCount.lean) gives a bijection with
-$\mathbb N\cup\{\infty\}$. Only [grade zero](VCSimpler/InternalCount.lean)
-has internal rank $\omega_1$. All the other grades give $\omega_1+1$.
+ℕ ∪ {∞}. Only [grade zero](VCSimpler/InternalCount.lean)
+has internal rank ω₁. All the other grades give ω₁ + 1.
 
-There are [exactly $\aleph_2$ processes](VCSimpler/TotalCount.lean)
-and [exactly $\aleph_1$ initial segments of length $\omega_1$](VCSimpler/Segments.lean).
-[Every model](VCSimpler/Three.lean) has size at most $\aleph_1$.
-[Every process](VCSimpler/EveryClass.lean) has $2^{\aleph_1}$ pairwise
-nonisomorphic rigid realizations of size $\aleph_1$.
+There are [exactly ℵ₂ processes](VCSimpler/TotalCount.lean)
+and [exactly ℵ₁ initial segments of length ω₁](VCSimpler/Segments.lean).
+[Every model](VCSimpler/Three.lean) has size at most ℵ₁.
+[Every process](VCSimpler/EveryClass.lean) has 2<sup>ℵ₁</sup> pairwise
+nonisomorphic rigid realizations of size ℵ₁.
 
 ## First-order graph theory
 
@@ -60,18 +60,18 @@ The following results are proved in Lean.
 
 | Question | Answer |
 | --- | --- |
-| Which small ranks occur? | [No finite rank](VCSimpler/FO/GraphRank.lean). There are [exactly $\aleph_0$ processes at $r=\omega$](VCSimpler/FO/OmegaProcesses.lean), [one at $s=\omega$ and $\aleph_0$ at $s=\omega+1$](VCSimpler/FO/InternalProcessCount.lean). |
-| How many occur at each $\omega<\xi<\omega_1$? | [Exactly $\aleph_0$ for each rank convention](VCSimpler/FO/OrbitCounts.lean), counting processes across all carriers. |
-| How many have countable rank? | [Exactly $\aleph_1$](VCSimpler/FO/GraphProcesses.lean). Only countably many lie below any fixed countable bound. |
-| What distinguishes processes at $s=\omega_1$? | [The number of centers outside the named sorts](VCSimpler/FO/UncountableAgreement.lean), counting all infinite sizes alike. This gives an upper bound of $\aleph_0$. |
-| Does passing from the auxiliary structure to the graph change high ranks? | [Both ranks are preserved from $\omega^2$ onward](VCSimpler/FO/ExactRank.lean). |
-| How many models realize one process? | On every uncountable carrier of size $\kappa$ where it occurs, [exactly $2^\kappa$ up to isomorphism, even requiring rigidity](VCSimpler/FO/RigidSpectrum.lean). |
+| Which small ranks occur? | [No finite rank](VCSimpler/FO/GraphRank.lean). There are [exactly ℵ₀ processes at r = ω](VCSimpler/FO/OmegaProcesses.lean), [one at s = ω and ℵ₀ at s = ω + 1](VCSimpler/FO/InternalProcessCount.lean). |
+| How many occur at each ω < ξ < ω₁? | [Exactly ℵ₀ for each rank convention](VCSimpler/FO/OrbitCounts.lean), counting processes across all carriers. |
+| How many have countable rank? | [Exactly ℵ₁](VCSimpler/FO/GraphProcesses.lean). Only countably many lie below any fixed countable bound. |
+| What distinguishes processes at s = ω₁? | [The number of centers outside the named sorts](VCSimpler/FO/UncountableAgreement.lean), counting all infinite sizes alike. This gives an upper bound of ℵ₀. |
+| Does passing from the auxiliary structure to the graph change high ranks? | [Both ranks are preserved from ω² onward](VCSimpler/FO/ExactRank.lean). |
+| How many models realize one process? | On every uncountable carrier of size κ where it occurs, [exactly 2<sup>κ</sup> up to isomorphism, even requiring rigidity](VCSimpler/FO/RigidSpectrum.lean). |
 
 [Every infinite carrier](VCSimpler/FO/FaceCarrier.lean) realizes all the
 countable-rank processes. At **every realized rank** the multiplicity is
-[exactly $\aleph_0$](VCSimpler/FO/FaceMultiplicity.lean), even on the
+[exactly ℵ₀](VCSimpler/FO/FaceMultiplicity.lean), even on the
 particular carrier where it occurs, with the unique exception of internal
-rank $\omega$. This determines multiplicity without deciding which
+rank ω. This determines multiplicity without deciding which
 uncountable ranks occur.
 
 ### Deletion height
@@ -83,36 +83,36 @@ identify two when their images coincide. These **survivors** form a
 [deletion height](VCSimpler/FO/UnsignedSystems.lean) counts the rounds
 before the deletion process stops. It is a separate invariant from either
 tuple rank. Among countable path models with infinite systems there are
-[exactly $\aleph_0$ processes at each countable height](VCSimpler/FO/HeightProcesses.lean),
+[exactly ℵ₀ processes at each countable height](VCSimpler/FO/HeightProcesses.lean),
 even after fixing the number of centers outside the named sorts.
 
 For path models with infinitely many survivors, on carriers of any size,
 [four invariants classify the processes](VCSimpler/FO/WideClassification.lean).
-They are the height $\alpha$, the number of centers outside the named
-sorts, the supremum $K$ of the terminal grades, and whether a remaining
-point has limiting entry strictly below $K$. Call such an entry **low**.
+They are the height α, the number of centers outside the named
+sorts, the supremum K of the terminal grades, and whether a remaining
+point has limiting entry strictly below K. Call such an entry **low**.
 Count all infinite numbers of unused centers alike.
 
 We can [vary the unused count](VCSimpler/FO/FaceGraph.lean)
 on the same carrier while preserving the entire survivor system.
 For an infinite system this keeps both ranks fixed. Thus every such
-model witnesses exactly $\aleph_0$ processes on its carrier with its
-pair of ranks, and exactly $\aleph_0$ at its deletion height.
+model witnesses exactly ℵ₀ processes on its carrier with its
+pair of ranks, and exactly ℵ₀ at its deletion height.
 
-Put $\rho=\omega+1+\alpha$, using ordinal addition in this order. The
+Put ρ = ω + 1 + α, using ordinal addition in this order. The
 [exact rank formulas](VCSimpler/FO/WideRankFormula.lean) are
 
-| Terminal data | $r$ | $s$ |
+| Terminal data | r | s |
 | --- | --- | --- |
-| $K=0$ and $\alpha$ a nonzero limit | $\rho$ | $\rho$ |
-| No low entry, all other cases | $\rho$ | $\rho+1$ |
-| A low entry | $\rho+1$ | $\rho+2$ |
+| K = 0 and α a nonzero limit | ρ | ρ |
+| No low entry, all other cases | ρ | ρ + 1 |
+| A low entry | ρ + 1 | ρ + 2 |
 
 The proof compares [level-one representatives](VCSimpler/FO/WideRank.lean)
-that depart in the same round at different times. Level $n$ in the paper
-has Lean index $n-1$. Conversely, for $\beta\le\alpha$, a graph
-comparison through depth $\omega+1+\beta$ [recovers the labels](VCSimpler/FO/ReadStage.lean)
-before round $\beta$. One more move reads the row at that round.
+that depart in the same round at different times. Level n in the paper
+has Lean index n − 1. Conversely, for β ≤ α, a graph
+comparison through depth ω + 1 + β [recovers the labels](VCSimpler/FO/ReadStage.lean)
+before round β. One more move reads the row at that round.
 If deletion exhausts the system at a limit, the finitely many points
 needed for any one tuple [disappear earlier](VCSimpler/FO/ReadBound.lean).
 
@@ -123,16 +123,16 @@ The two dense orders can even have different cardinalities.
 
 ### Bounds on uncountable ranks
 
-Write $\mathfrak c=2^{\aleph_0}$. On a carrier of size $\kappa$,
+Write 𝔠 = 2<sup>ℵ₀</sup>. On a carrier of size κ,
 [Lean proves](VCSimpler/FO/SurvivorBound.lean) that the survivor system has
-size at most $\min(\kappa,\mathfrak c)$ and a unique stopping ordinal
-$\alpha$ with $\lvert\alpha\rvert\le\min(\kappa,\mathfrak c)$.
+size at most min(κ, 𝔠) and a unique stopping ordinal
+α with |α| ≤ min(κ, 𝔠).
 Color each pair of survivors by a level at which both edges are light
-together. A monochromatic set of color $n$ has at most $n$ elements.
+together. A monochromatic set of color n has at most n elements.
 The Erdős–Rado theorem bounds the number of survivors by the continuum.
 Every continuing round removes a different point.
 
-[At most $\aleph_0$ processes](VCSimpler/FO/WideMultiplicity.lean)
+[At most ℵ₀ processes](VCSimpler/FO/WideMultiplicity.lean)
 occur at any fixed ordinal rank, for either convention. Indeed, the
 rank formulas allow only finitely many heights at a given rank.
 At each height the four invariants have only countably many values.
@@ -141,10 +141,10 @@ including those with finite survivor systems, have countable representatives
 and together form a countable set.
 
 [Both ranks](VCSimpler/FO/WideMultiplicityBounds.lean) are strictly below
-the initial ordinal of $\min(\kappa,\mathfrak c)^+$. Thus the
+the initial ordinal of min(κ, 𝔠)⁺. Thus the
 [number of processes](VCSimpler/FO/WideCount.lean) is at most
-$\min(\kappa,\mathfrak c)^+$ on carriers of size $\kappa$, and at most
-$\mathfrak c^+$ across all carriers.
+min(κ, 𝔠)⁺ on carriers of size κ, and at most
+𝔠⁺ across all carriers.
 
 ### Finite blocks for the lower bound
 
@@ -185,15 +185,15 @@ to such a family with the indicated labels and singleton pieces.
 
 ### Representing the family on the marked path
 
-For at most $\mathfrak c$ generators, assign a different infinite binary
+For at most 𝔠 generators, assign a different infinite binary
 sequence to each generator. A **transversal** chooses one generator for
 each occupied prefix of a fixed length. Every finite set of generators
 [extends to a transversal](VCSimpler/FO/FaceTransversal.lean) once the
 prefixes are long enough to distinguish its members.
 
-Suppose a coherent family has strictly increasing face sizes $m_i$
-depending only on the number $i$ of generators, with $m_0=0$ and
-$m_1=1$. For a face with at least two generators, assume each proper
+Suppose a coherent family has strictly increasing face sizes mᵢ
+depending only on the number i of generators, with m₀ = 0 and
+m₁ = 1. For a face with at least two generators, assume each proper
 subblock meets the union of the smaller faces in a subblock of one
 of them. These [geometric conditions](VCSimpler/FO/FaceShapeTrace.lean)
 suffice for the representations.
@@ -226,11 +226,11 @@ We still need to assemble the finite completions into one coherent
 family for every allowed uncountable height, interpret the levels in
 the auxiliary language and carry out all extension requests while
 preserving the survivor system.
-To attain the upper bound at every infinite size $\kappa$, it suffices
+To attain the upper bound at every infinite size κ, it suffices
 to realize each allowed uncountable height on a carrier of size at most
-$\kappa$. [Changing the carrier](VCSimpler/FO/FaceCarrier.lean) then
+κ. [Changing the carrier](VCSimpler/FO/FaceCarrier.lean) then
 gives a realization on the prescribed set. Exhaustion at any uncountable
-initial ordinal $\theta$ with $|\theta|\le\mathfrak c$ would give both
-ranks equal to $\theta$. In particular an exhausted realization at
-$\omega_1$ would give exactly $\aleph_0$ processes of internal rank
-$\omega_1$, where the infinitary sentence has just one.
+initial ordinal θ with |θ| ≤ 𝔠 would give both
+ranks equal to θ. In particular an exhausted realization at
+ω₁ would give exactly ℵ₀ processes of internal rank
+ω₁, where the infinitary sentence has just one.
