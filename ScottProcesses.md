@@ -251,18 +251,32 @@ uniquely](VCSimpler/FO/FacePathUnique.lean), independently of the representative
 
 ### Extending the path to a model
 
+The [initial structure](VCSimpler/FO/FaceSeed.lean) satisfies S1–S4.
+It has the required cardinality, a cofinal sequence of thresholds and
+one marked node at each level.
+
 For a [one-vertex extension](VCSimpler/FO/FaceWeightFull.lean), assume
 the provisional placements and the hypotheses on the old structure,
 births, tags and sources of rows and maps. Choosing weights separately
 for the new pairs preserves the old and requested diagrams and gives
 all the unmarked finite laws, without a common bound on old weights.
 
+Give new vertices ordinals in order of introduction. Whenever a path
+edge uses a new vertex, the largest ordinal on the edge strictly
+decreases under the next defined map. This condition is preserved by
+[one-point extensions](VCSimpler/FO/FaceRouteDescent.lean) and
+[unions](VCSimpler/FO/FaceRouteLimit.lean). Thus every infinite run
+eventually reaches the initial structure. In an extension satisfying
+S5, every prescribed point has a level-one representative and the
+[entire survivor system](VCSimpler/FO/FaceRouteSystem.lean) is the
+one we started with.
+
 ## Lower bounds still to formalize
 
-We still need to interpret the levels in the auxiliary language and
-meet every finite extension request in S5. The new edges must supply
-level-one representatives of all the prescribed classes without
-introducing any additional surviving classes.
+It remains to meet all S5 requests by such extensions, keeping the
+order fixed and the size within the desired bound. Under these hypotheses
+Lean [constructs the graph and counts processes at the resulting pair of
+ranks](VCSimpler/FO/FaceRouteHeight.lean).
 To attain the upper bound at every infinite size κ, it suffices
 to realize each allowed uncountable height on a carrier of size at most
 κ. [Changing the carrier](VCSimpler/FO/FaceCarrier.lean) then
