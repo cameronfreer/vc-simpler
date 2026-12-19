@@ -65,7 +65,7 @@ def realizedProcesses (s : Set Ordinal.{0}) : Set Process :=
   {p | ∃ (V : Type) (G : SimpleGraph V), (letI := model G; V ⊨ Auxiliary.graphTheory) ∧
     processRank G ∈ s ∧ graphProcess G = p}
 
-private theorem process_eq_nat (M N : NatModel Auxiliary.graphTheory) :
+theorem process_eq_nat (M N : NatModel Auxiliary.graphTheory) :
     graphProcess M.graph = graphProcess N.graph ↔ M.isoClass = N.isoClass := by
   rw [graphProcess_eq_iff M.satisfies, NatModel.isoClass_eq, ← NatModel.model_equiv_iff]
   exact ⟨fun h => (@countable_potentialIso_iff_iso lang ℕ ℕ (model M.graph)

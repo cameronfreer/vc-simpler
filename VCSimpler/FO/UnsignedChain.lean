@@ -224,9 +224,10 @@ theorem build [Countable J] (ap : Amalgamation J) : ∃ S : ℕ → Stage J, Fai
   rw [← eq]
   exact hit _ (S _)
 
-theorem blank_ready (S : Stage J) (n : ℕ) : Ready S (blank J n) := by
+theorem sample_ready (S : Stage J) {w : Fin n → Mark J} (lab : Labelled (cardinalBlock n) w) :
+    Ready S ⟨n,cardinalBlock n,w,0,nilEmb n,nilPos⟩ := by
   have em (B : Finset (Fin 0)) : B = ∅ := eq_empty_iff_forall_notMem.mpr fun x => x.elim0
-  refine ⟨cardinalBlock.admissible n,cardinalBlock.blank J n,?_,
+  refine ⟨cardinalBlock.admissible n,lab,?_,
     ⟨nilEmb S.size,?_,?_,?_,fun _ x => x.elim0⟩,fun x => x.elim0,fun x => x.elim0⟩
   · rw [em univ,map_empty]
     exact (cardinalBlock.laws n).empty
@@ -242,6 +243,9 @@ theorem blank_ready (S : Stage J) (n : ℕ) : Ready S (blank J n) := by
     rw [em B,map_empty,S.data.empty]
     simp [Data.pullback,cardinalBlock]
 
+theorem blank_ready (S : Stage J) (n : ℕ) : Ready S (blank J n) :=
+  sample_ready S (cardinalBlock.blank J n)
+
 variable {S : ℕ → Stage J}
 
 theorem Fair.unbounded (h : Fair S) (n : ℕ) : ∃ i, n ≤ (S i).size := by
@@ -249,7 +253,13 @@ theorem Fair.unbounded (h : Fair S) (n : ℕ) : ∃ i, n ≤ (S i).size := by
   obtain ⟨_,⟨e,_⟩,_⟩ := go (blank_ready _ _)
   exact ⟨i+1,e.le⟩
 
-theorem Fair.cover (h : Fair S) (B : Finset ℕ) : ∃ i, B ⊆ univ.map (S i).pos := by
+/-- Taking the union only needs growth. An extension property may be
+imposed separately or follow from the block laws in the limit. -/
+structure Growing (S : ℕ → Stage J) : Prop where
+  mono : Monotone S
+  unbounded : ∀ n, ∃ i, n ≤ (S i).size
+
+theorem Growing.cover (h : Growing S) (B : Finset ℕ) : ∃ i, B ⊆ univ.map (S i).pos := by
   obtain ⟨i,hi⟩ := h.unbounded (B.sup id + 1)
   exact ⟨i,fun x hx => ((S i).mem_pos x).mpr
     (lt_of_lt_of_le (Nat.lt_succ_of_le (le_sup (f := id) hx)) hi)⟩
@@ -261,7 +271,7 @@ theorem Stage.Has.mono {R T : Stage J} {p : Data (Fin n)} {w : Fin n → Mark J}
   exact ⟨i.trans j,fun x => (c _).trans (a x),fun x => (d _).trans (b x)⟩
 
 /-- Charts are all subblocks of all stages, forgetting labels. -/
-def Fair.atlas (h : Fair S) : Atlas ℕ := Atlas.ofDirected
+def Growing.atlas (h : Growing S) : Atlas ℕ := Atlas.ofDirected
   (fun {_} f p => ∃ i w, (S i).Has p w f)
   (by
     rintro n f p ⟨i,w,e,_⟩
@@ -277,9 +287,9 @@ def Fair.atlas (h : Fair S) : Atlas ℕ := Atlas.ofDirected
     exact ⟨_,(S (max i j)).pos,_,a,b,Function.Embedding.ext ha,Function.Embedding.ext hb⟩)
 
 
-namespace Fair
+namespace Growing
 
-variable (h : Fair S)
+variable (h : Growing S)
 
 include h in
 theorem point (x : ℕ) : ∃ z : Mark J, ∀ i y, (S i).pos y = x → (S i).marks y = z := by
@@ -293,7 +303,7 @@ theorem point (x : ℕ) : ∃ z : Mark J, ∀ i y, (S i).pos y = x → (S i).mar
     (by rw [eg,ef,hw,eq])
   rw [← hg w,same,hf]
 
-noncomputable def marks (h : Fair S) (x : ℕ) : Mark J := (h.point x).choose
+noncomputable def marks (h : Growing S) (x : ℕ) : Mark J := (h.point x).choose
 
 theorem label (i : ℕ) (x : Fin (S i).size) :
     h.marks ((S i).pos x) = (S i).marks x :=
@@ -309,6 +319,43 @@ theorem realizes {i : ℕ} {p : Data (Fin n)} {w : Fin n → Mark J} {f : Fin n 
   obtain ⟨u,hu,eq⟩ := copy
   intro x
   rw [← eq,h.label,hu]
+
+theorem lawful (i : J) :
+    h.atlas.system.Lawful (start h.marks i) (fun x => time i (h.marks x)) := by
+  intro C hc
+  obtain ⟨j,sub⟩ := h.cover C
+  obtain ⟨B,_,rfl⟩ := subset_map_iff.mp sub
+  apply lawful_on_chart _ _ _ (h.atlas.closed (h.chart j)) _ i B hc
+  rw [h.atlas.enumerate_eq (h.chart j),
+    show h.marks ∘ (S j).pos = (S j).marks from funext (h.label j)]
+  exact (S j).legal
+
+end Growing
+
+namespace Fair
+
+variable (h : Fair S)
+
+theorem growing (h : Fair S) : Growing S := ⟨h.mono,h.unbounded⟩
+
+include h in
+theorem cover (B : Finset ℕ) : ∃ i, B ⊆ univ.map (S i).pos := h.growing.cover B
+
+def atlas (h : Fair S) := h.growing.atlas
+
+include h in
+theorem point (x : ℕ) : ∃ z : Mark J, ∀ i y, (S i).pos y = x → (S i).marks y = z :=
+  h.growing.point x
+
+noncomputable def marks (h : Fair S) (x : ℕ) : Mark J := h.growing.marks x
+
+theorem label (i : ℕ) (x : Fin (S i).size) :
+    h.marks ((S i).pos x) = (S i).marks x := h.growing.label i x
+
+theorem chart (i : ℕ) : h.atlas.chart (S i).pos (S i).data := h.growing.chart i
+
+theorem realizes {i : ℕ} {p : Data (Fin n)} {w : Fin n → Mark J} {f : Fin n ↪ ℕ}
+    (copy : (S i).Has p w f) : Realizes h.atlas.system h.marks p w f := h.growing.realizes copy
 
 /-- Every occurrence of a finite block in the limit already occurs at
 each stage containing its positions. -/
@@ -346,14 +393,7 @@ theorem extend {p : Data (Fin n)} {w : Fin n → Mark J}
 
 
 theorem lawful (i : J) :
-    h.atlas.system.Lawful (start h.marks i) (fun x => time i (h.marks x)) := by
-  intro C hc
-  obtain ⟨j,sub⟩ := h.cover C
-  obtain ⟨B,_,rfl⟩ := subset_map_iff.mp sub
-  apply lawful_on_chart _ _ _ (h.atlas.closed (h.chart j)) _ i B hc
-  rw [h.atlas.enumerate_eq (h.chart j),
-    show h.marks ∘ (S j).pos = (S j).marks from funext (h.label j)]
-  exact (S j).legal
+    h.atlas.system.Lawful (start h.marks i) (fun x => time i (h.marks x)) := h.growing.lawful i
 
 theorem generic : Generic h.atlas.system h.marks :=
   ⟨h.lawful,fun hp hw u hc f root => h.extend hp hw u hc f root⟩
