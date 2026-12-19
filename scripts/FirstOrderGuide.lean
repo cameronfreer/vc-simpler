@@ -190,8 +190,8 @@ open VCSimpler.FO
 #check Auxiliary.Rado.extension_T
 
 -- 3.9. Survival, preimages and realization
--- S5 gives a node at every level even when the marks are omitted. With
--- cofinal constants we can choose the marks to realize any countable system.
+-- In a countable unmarked structure satisfying ReductLaws with cofinal
+-- thresholds, we can choose the marks to realize any countable system.
 #check Auxiliary.Survival.system
 #check Auxiliary.Survival.system_reads
 #check Auxiliary.Preimages.onto

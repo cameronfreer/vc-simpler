@@ -1,112 +1,309 @@
 # Scott processes in the two constructions
 
-The [infinitary sentence](VCSimpler/Spectrum.lean) and the
-[first-order graph theory](VCSimpler/FO/DecidableFirstOrderCounterexample.lean)
-each have exactly ℵ₁ countable models up to isomorphism.
-Their behavior on uncountable carriers differs. The infinitary sentence
-bounds the size of the whole model. The graph theory bounds the size
-of the system recovered along a marked path.
+The [infinitary sentence σ](VCSimpler/Spectrum.lean) and the
+[first-order graph theory T](VCSimpler/FO/DecidableFirstOrderCounterexample.lean)
+each have exactly ℵ₁ many countable models up to isomorphism and no nonempty
+perfect family of pairwise nonisomorphic countable models. Their Scott
+processes differ even at the first infinite rank. The sentence σ uses
+$L_{\omega_1,\omega}$, allowing countable conjunctions and disjunctions.
+The axioms of T are finitary and use only graph adjacency.
+
+This guide counts **realized** processes. Every process counted here comes
+from a model of the indicated sentence or theory. Its underlying set
+is its **carrier**. The
+[Lean index](scripts/ScottGuide.lean) pairs the statements for the two
+constructions. After `lake build`, run
+`lake env lean scripts/ScottGuide.lean`.
+
+[Definitions](#what-is-counted) · [Counts by rank](#counts-at-a-specified-rank) ·
+[Initial segments](#initial-segments-and-their-extensions) · [Fixed cardinalities](#fixing-the-size-of-the-model) ·
+[Deletion](#from-deletion-to-ranks) · [Graph proofs](#how-the-graph-counts-are-proved)
 
 ## What is counted
 
-A **realized Scott process** records the back-and-forth types realized by
-finite tuples in a model. Two models give the same process exactly when
-they are potentially isomorphic, meaning they agree at every back-and-forth
-depth. For countable models this is isomorphism. On an uncountable carrier
-a single process can have many nonisomorphic realizations.
+Compare two finite tuples of the same length, possibly in different
+models of the same language. Write (M, a) ≡<sub>β</sub> (N, b) for agreement at
+**back-and-forth depth** β. We use one element per move.
 
-We use one element per move and atomic agreement at depth zero. Write
-r<sub>M</sub>(a) for the least depth at which agreement with the finite tuple a
-inside M implies agreement at every depth. The **process rank** and
-**internal Scott rank** are respectively
+* At depth zero the tuples agree on all atomic formulas, including equality.
+* At β + 1 they agree at depth zero, and every choice of one more element in
+  either model has a reply in the other giving agreement at depth β.
+* At a nonzero limit they agree at every smaller depth.
+
+The **depth-β type** of a tuple is its equivalence class under this
+relation. The **level** of M at β lists, for each finite arity including
+zero, the set of depth-β types realized in M. It suffices to list
+injective tuples, since the equality pattern restores repeated entries.
+See the [chart levels](VCSimpler/ProcessLevels.lean) and
+[graph levels](VCSimpler/FO/GraphLevels.lean).
+
+Two models are **potentially isomorphic** if there is a family of finite
+partial isomorphisms containing the empty map such that every map in the
+family extends within it over any one element on either side.
+Equivalently, the empty tuples agree at every ordinal depth. We count
+one **full Scott process** per potential-isomorphism class. On countable
+models this is exactly one per isomorphism class. On larger models a
+single process can have many nonisomorphic realizations.
+
+### Two ranks of one process
+
+Fix a model M. The **tuple rank** r<sub>M</sub>(a) is the least β such
+that every tuple b **in M** agreeing with a at β agrees with it at every
+depth. This definition uses back-and-forth equivalence even when M is
+uncountable, where such equivalence need not imply that an automorphism
+of M carries a to b.
+
+The **process rank** r and the **internal Scott rank** s are
 
 $$
-r(M)=\sup_a r_M(a),\qquad s(M)=\sup_a(r_M(a)+1).
+r(M)=\sup_a r_M(a),\qquad s(M)=\sup_a\bigl(r_M(a)+1\bigr).
 $$
 
-Thus r ≤ s ≤ r + 1. The upper value occurs exactly when some tuple
-attains the supremum defining r. See the
-[infinitary definitions](VCSimpler/ScottClasses.lean),
-[process levels](VCSimpler/ProcessLevels.lean) and
-[graph processes](VCSimpler/FO/GraphProcesses.lean).
+Here a ranges over all finite tuples. The rank r is the least β for which
+passing from β to β + 1 separates no further tuples within M.
+If some tuple attains the supremum r, then s = r + 1. Otherwise s = r
+and r is a limit. Both ranks depend only on the process.
 
-## Infinitary sentence
+Lean uses two equivalent ways to store the full information. For σ,
+[at fixed rank r](VCSimpler/ProcessLevels.lean) it stores levels through
+r + 1 inclusive. For T, [the graph process](VCSimpler/FO/GraphProcesses.lean)
+stores r and levels through r inclusive. In each case equality of the
+records is equivalent to potential isomorphism within the construction.
 
-Lean proves the [exact rank counts](VCSimpler/RankSpectrum.lean)
-across all carriers. Each entry counts processes at the indicated rank.
+## Counts across all model sizes
 
-| Rank ξ | r = ξ | s = ξ |
+Write ω, ω₁ and ω₂ for the first infinite ordinal and the first two
+uncountable initial ordinals. Their cardinalities are ℵ₀, ℵ₁ and ℵ₂.
+Write ℕ = {0, 1, …}, 𝔠 = 2<sup>ℵ₀</sup> for the continuum and μ⁺ for
+the successor cardinal of μ. No continuum hypothesis is assumed.
+
+| What is counted | Infinitary σ | First-order T |
 | --- | ---: | ---: |
-| Finite | 0 | 0 |
-| ω | ℵ₀ | ℵ₀ |
-| Infinite successor below ω₂ | ℵ₀ | ℵ₀ |
-| Limit strictly between ω and ω₂ | ℵ₀ | 1 |
-| At least ω₂ | 0 | 0 |
+| All full processes | [ℵ₂](VCSimpler/TotalCount.lean) | [𝔠⁺](VCSimpler/FO/FaceStageCountExact.lean) |
+| Full processes of countable rank | [ℵ₁](VCSimpler/CountableProcess.lean) | [ℵ₁](VCSimpler/FO/GraphProcesses.lean) |
+| Initial segments of length ω₁ | [ℵ₁](VCSimpler/Segments.lean) | [ℵ₁](VCSimpler/FO/GraphSegmentCount.lean) |
+| Such segments coming from processes with r ≥ ω₁ | [1](VCSimpler/SegmentFibres.lean) | [ℵ₀](VCSimpler/FO/GraphHighSegments.lean) |
+| Extensions of each segment in the preceding row | [ℵ₂](VCSimpler/SegmentFibres.lean) | [𝔠⁺](VCSimpler/FO/GraphSegmentFibres.lean) |
 
-For example, at process rank ω₁ the
-[terminal grade](VCSimpler/ProcessCount.lean) gives a bijection with
-ℕ ∪ {∞}. Only [grade zero](VCSimpler/InternalCount.lean)
-has internal rank ω₁. All the other grades give ω₁ + 1.
+### Counts at a specified rank
 
-There are [exactly ℵ₂ processes](VCSimpler/TotalCount.lean)
-and [exactly ℵ₁ initial segments of length ω₁](VCSimpler/Segments.lean).
-[Every model](VCSimpler/Three.lean) has size at most ℵ₁.
-[Every process](VCSimpler/EveryClass.lean) has 2<sup>ℵ₁</sup> pairwise
-nonisomorphic rigid realizations of size ℵ₁.
+For **σ** put μ = ℵ₁. For **T** put μ = 𝔠. Read each column with its
+own μ. In either convention the possible ranks are exactly the infinite
+ordinals of cardinality at most μ. In particular σ allows all ranks
+from ω up to, but excluding, ω₂.
 
-## First-order graph theory
+| Rank ξ | σ with r = ξ | T with r = ξ | σ with s = ξ | T with s = ξ |
+| --- | ---: | ---: | ---: | ---: |
+| ω | ℵ₀ | ℵ₀ | ℵ₀ | 1 |
+| Infinite successor in range | ℵ₀ | ℵ₀ | ℵ₀ | ℵ₀ |
+| Limit above ω in range | ℵ₀ | ℵ₀ | 1 | ℵ₀ |
+| Outside the indicated range | 0 | 0 | 0 | 0 |
 
-On an infinite vertex set of size κ, put μ = min(κ, 𝔠), where
-𝔠 = 2<sup>ℵ₀</sup>. For counts across all carriers take μ = 𝔠.
-Under either convention the [exact counts by rank](VCSimpler/FO/FaceTailMarginal.lean)
-are as follows.
+The [infinitary rank counts](VCSimpler/RankSpectrum.lean) and
+[graph rank counts](VCSimpler/FO/FaceTailMarginal.lean) count each rank
+separately. To impose **both** ranks, use the next table.
 
-| Rank ξ | r = ξ | s = ξ |
+| Pair (r, s), with r in range | Infinitary σ | First-order T |
 | --- | ---: | ---: |
-| Finite | 0 | 0 |
-| ω | ℵ₀ | 1 |
-| Above ω and of cardinality at most μ | ℵ₀ | ℵ₀ |
-| Of cardinality greater than μ | 0 | 0 |
+| (ω, ω) | ℵ₀ | 1 |
+| (r, r) for a limit r above ω | 1 | ℵ₀ |
+| (r, r + 1) | ℵ₀ | ℵ₀ |
+| Any other pair | 0 | 0 |
 
-Lean also computes the [joint counts](VCSimpler/FO/FaceTailSpectrum.lean).
-Use `joint_counts_on` for a fixed infinite vertex set and
-`joint_counts` for the total across carriers.
+See [`joint_rank_spectrum`](VCSimpler/JointRankSpectrum.lean) and
+[`joint_counts`](VCSimpler/FO/FaceTailSpectrum.lean).
+For example, at r = ω₁ both constructions have ℵ₀ processes. For σ,
+[the terminal grade](VCSimpler/ProcessCount.lean) indexes them by
+ℕ ∪ {∞}. Only [grade zero](VCSimpler/InternalCount.lean) has s = ω₁.
+For T there are already [ℵ₀ processes with s = ω₁](VCSimpler/FO/FaceStageSpectrum.lean)
+and another ℵ₀ with s = ω₁ + 1. At the other end of the spectrum the
+unique graph process with s = ω is the [prime model’s process](VCSimpler/FO/InternalProcessCount.lean).
 
-| Pair (r, s) | Number of processes |
-| --- | ---: |
-| (ω, ω) | [1, the process of the prime model](VCSimpler/FO/InternalProcessCount.lean) |
-| (r, r) for a limit r above ω of cardinality at most μ | ℵ₀ |
-| (r, r + 1) for infinite r of cardinality at most μ | ℵ₀ |
-| All other pairs | 0 |
+### Initial segments and their extensions
 
-For example, on a vertex set of size ℵ₁ there are ℵ₀ processes with
-ranks (ω₁, ω₁) and another ℵ₀ with ranks (ω₁, ω₁ + 1).
+An **initial segment of length ω₁** records all levels at depths
+β < ω₁. It omits the level at ω₁. A model that stabilizes earlier still
+contributes a segment, using its realized levels at every countable depth.
+A full process **extends** a segment when it has exactly those levels.
+Equivalently, two models have the same segment when their empty tuples
+agree at depth ω₁. To compare n-tuples at any countable depth β, start
+at β + n and play the n entries. The converse uses arity zero.
 
-### Counts of processes and models
+If one model has countable process rank, every model with the same
+segment has the same full process. The remaining segments, called
+**high segments**, come from processes with r ≥ ω₁.
 
-| Question | Answer |
-| --- | --- |
-| How many have countable rank? | [Exactly ℵ₁](VCSimpler/FO/GraphProcesses.lean). Only countably many lie below any fixed countable bound. |
-| How many processes have r = s = ω₁? | [Exactly ℵ₀](VCSimpler/FO/FaceStageSpectrum.lean), already on any carrier of size ℵ₁. The construction varies the [number of centers outside the named sorts](VCSimpler/FO/UncountableAgreement.lean), counting all infinite sizes alike. |
-| How many processes occur altogether? | [Exactly min(κ, 𝔠)⁺ on any infinite carrier of size κ, and 𝔠⁺ across all carriers](VCSimpler/FO/FaceStageCountExact.lean). |
-| Does passing from the auxiliary structure to the graph change high ranks? | [Both ranks are preserved from ω² onward](VCSimpler/FO/ExactRank.lean). |
-| How many models realize one process? | On every uncountable carrier of size κ where it occurs, [exactly 2<sup>κ</sup> up to isomorphism, even requiring rigidity](VCSimpler/FO/RigidSpectrum.lean). |
+* For σ, [all models reaching stage ω₁](VCSimpler/Segments.lean) have
+  the same segment. These are precisely the models of
+  [uncountable process rank](VCSimpler/ScottClasses.lean).
+* For T, a **center** is a graph vertex in at least two triangles.
+  The graph defines an auxiliary structure on the centers, with countably
+  many named sorts. A center in none of those sorts is **unused**.
+  Write u for their number, recording every infinite cardinality as ∞.
+  Among models of uncountable process rank, [segments agree exactly
+  when u agrees](VCSimpler/FO/GraphSegments.lean). Every value in
+  ℕ ∪ {∞} occurs on every uncountable carrier, and no high segment
+  occurs on a countable carrier.
 
-[Every infinite carrier](VCSimpler/FO/FaceCarrier.lean) realizes all the
-countable-rank processes. The [finite-rank exclusion](VCSimpler/FO/GraphRank.lean)
-follows from the lower bound ω on process rank.
+**Each high segment has exactly one extension with s = ω₁.**
+This is the least possible internal rank for an extension of that
+segment. For [σ](VCSimpler/SegmentMinimum.lean) this is the grade-zero
+process. For [T](VCSimpler/FO/GraphSegmentMinimum.lean) the unused
+count u determines both the segment and its unique extension at this
+internal rank. The same graph process occurs on every uncountable carrier.
 
-### Deletion height
+## Fixing the size of the model
 
-A **path model** has cofinal thresholds and an infinite path of marked
-nodes. Follow the hyperedges carried forever along this path and
-identify two when their images coincide. These **survivors** form a
-[system of finite blocks](VCSimpler/FO/AuxiliarySystem.lean). The
-[deletion height](VCSimpler/FO/UnsignedSystems.lean) counts the rounds
-before the deletion process stops. It is a separate invariant from either
-tuple rank. Among countable path models with infinite systems there are
+Each entry counts full processes represented on a carrier of size κ.
+
+| Infinite κ | Infinitary σ | First-order T |
+| --- | ---: | ---: |
+| ℵ₀ | ℵ₁ | ℵ₁ |
+| ℵ₁ | ℵ₂ | ℵ₂ |
+| Greater than ℵ₁ | 0 | min(κ, 𝔠)⁺ |
+
+For **both** constructions, a process has a countable representative
+exactly when r < ω₁, equivalently s < ω₁. See
+[`countable_representative_iff`](VCSimpler/CountableProcess.lean) and
+[`processRank_lt_iff`](VCSimpler/FO/GraphProcessCount.lean).
+Consequently every segment from a countable-rank process is realized
+on every infinite carrier that admits models, with just one full process
+extending it.
+
+* For σ, [all models have size at most ℵ₁](VCSimpler/Three.lean).
+  All processes occur on ℵ₁. On ℵ₀ use the rank tables with μ = ℵ₀.
+* For T, in both rank tables [use μ = min(κ, 𝔠)](VCSimpler/FO/FaceTailSpectrum.lean).
+  The [total is μ⁺](VCSimpler/FO/FaceStageCountExact.lean).
+  On any uncountable carrier, [each segment of uncountable-rank models
+  has μ⁺ extensions](VCSimpler/FO/GraphSegmentFibres.lean) there.
+
+### Isomorphism classes within a process
+
+A model is **rigid** if its only automorphism is the identity. On a
+countable carrier each represented process gives one isomorphism
+class. On an uncountable carrier of size κ, **each represented process
+gives exactly 2<sup>κ</sup> isomorphism classes**, even if we count only
+rigid models.
+
+* For σ, [every process has this many rigid realizations on ℵ₁](VCSimpler/EveryClass.lean).
+* For T, [the count is conditional on occurrence on the given carrier](VCSimpler/FO/RigidSpectrum.lean).
+  A process realized on κ [occurs on every larger carrier](VCSimpler/FO/FaceCarrier.lean).
+  If s ≤ ω₁ it [occurs on every uncountable carrier](VCSimpler/FO/SmallSpectrum.lean).
+  For higher ranks the rank tables count processes of a given rank on
+  each carrier. Equal counts on two carriers alone do not identify
+  which individual processes they have in common.
+
+## From deletion to ranks
+
+The two constructions use related deletion rules. For σ the points
+are the elements of the model. For T we apply the rule to an infinite
+system of surviving hyperedges, described below. Every finite set of
+points lies in a finite **chart** for σ or **block** for T. The **closed subsets**
+form a family containing the empty set, the whole set and all singletons,
+closed under intersection. Restriction to a closed subset gives a
+chart or block with the inherited data.
+
+Each subset B has a nonnegative integer **grade** and a **row** assigning
+a positive integer to each point of B. The empty set has grade zero.
+For a nonempty B the grade equals the largest row entry in σ and can be
+larger in T.
+
+Start with all points active. In each chart or block use the grade and
+row of its currently active subset. Let K be the supremum of these
+grades. For each active point x let b(x) be the supremum of its entries
+over all charts or blocks containing it. Both suprema take values in
+ℕ ∪ {∞}.
+
+* If K is finite or every b(x) is infinite, stop.
+* Otherwise remove all x with finite b(x), recording the round and
+  the time b(x) for each. At a limit take the intersection of the
+  earlier active sets.
+
+The **deletion height** α is the number of completed rounds. The height
+and terminal data constrain both r and s. See the
+[infinitary successor rule](VCSimpler/CanonicalReceiver.lean),
+[limits](VCSimpler/LastStage.lean) and
+[graph system rule](VCSimpler/FO/UnsignedSystems.lean).
+
+### Infinitary sentence σ
+
+In each [chart](VCSimpler/Profile.lean), a closed set of size at least
+two has exactly two maximal proper closed subsets, each obtained by
+removing one point. A chart also gives a partial order on all subsets.
+A **thinning** of B is a set W with W ≤ B in this order. It is
+**strict** if W ≠ B. A finite closed chart A is
+[**determining**](VCSimpler/Determining.lean) at a stage if, in every
+chart containing A, no strict thinning of the active set retains all
+active points of A.
+
+For countable models, the [complete code](VCSimpler/ModelCode.lean)
+consists of the countable height α and one of the following terminal
+records. The [census](VCSimpler/Census.lean) gives exactly one
+isomorphism class per allowed code.
+
+| Terminal case | Record | Allowed values |
+| --- | --- | --- |
+| Every finite labelled extension of final grade at most K occurs over its given closed base | K | ℕ ∪ {∞}, with 0 allowed only if α > 0 |
+| There is a determining chart of positive active grade | Its active grade j and whether the active row is constant | Positive integer j, with a nonconstant row allowed only if j ≥ 2 |
+
+A labelled extension must obey the chart laws and keep the base labels
+exactly, including both departure rounds and times and which points
+are still active. The final grade is the grade of the active subset.
+In the first case we call the model **generic** at that stage.
+
+At [finite deletion height](VCSimpler/RankSpectrum.lean),
+r = s = ω. For any infinite ordinal ξ that a model reaches,
+[r = ξ exactly when the model is generic at ξ](VCSimpler/InfiniteRanks.lean).
+Thus at infinite terminal height α the generic case gives r = α.
+With a determining chart of positive active grade,
+[the additional depth is finite](VCSimpler/FiniteOrbitBound.lean),
+so α < r < α + ω.
+
+There is also a [directed forest invariant](VCSimpler/ForestIso.lean)
+for countable models. Give each point its singleton grade. On closed
+pairs put an [arrow](VCSimpler/Arrows.lean) from y to x if the grade
+of y is one greater than that of x and no thinning retains y alone.
+Put a [link in both directions](VCSimpler/Links.lean) if the two
+singleton grades and the pair grade are equal and each singleton is an
+allowed thinning. The underlying undirected graph is [acyclic](VCSimpler/PaperII.lean). Two
+countable models are isomorphic exactly when these directed graphs
+are isomorphic.
+
+### First-order graph theory T
+
+The only symbol of T is adjacency. On the centers, the graph defines
+an auxiliary structure described by five groups of axioms.
+
+* **S1** gives a dense linear order with increasing thresholds t₀, t₁, …
+  and a tree with a marked ball of nodes at each level. Nodes in a ball
+  agree up to the specified similarity threshold. Parents of marked
+  nodes are marked.
+* **S2** assigns weights to distinct pairs of vertices in the hypergraph
+  at each level. A finite vertex set has [weight](VCSimpler/FO/AuxiliaryWeights.lean)
+  equal to the maximum pair weight, with default t₀. It is **light**
+  if its weight is t₀.
+* **S3** gives finite blocks of hyperedges on light vertex sets, with
+  grades and rows. A subfamily is closed when it contains every edge
+  on its vertex union. [Admissibility](VCSimpler/FO/UnsignedAdmission.lean) is recursive.
+  Proper subblocks must be admissible. If A ⊆ E are subblocks of F
+  with E proper, every admissible extension D of A with the same
+  grade as A and fewer points than E must embed into F fixing A.
+* **S4** gives each node above the first level a partial map from the
+  preceding level’s hyperedges to its own. These maps respect the
+  block data and cannot increase weights.
+* **S5** requires the permitted extensions of finite closed diagrams,
+  ignoring the marks.
+
+In a **path model** the thresholds are cofinal in the order and there
+is a unique infinite path of marked nodes. Follow its partial maps.
+Keep hyperedges whose images exist forever and identify two if their
+images eventually coincide. These **survivors** form a
+[system of finite blocks](VCSimpler/FO/AuxiliarySystem.lean).
+Passing from the auxiliary structure to the graph
+[preserves both ranks from ω² onward](VCSimpler/FO/ExactRank.lean).
+Among countable path models with infinite systems there are
 [exactly ℵ₀ processes at each countable height](VCSimpler/FO/HeightProcesses.lean),
-even after fixing the number of centers outside the named sorts.
+even after fixing the unused count u.
 
 For path models with infinitely many survivors, on carriers of any size,
 [four invariants classify the processes](VCSimpler/FO/WideClassification.lean).
@@ -132,9 +329,11 @@ Put ρ = ω + 1 + α, using ordinal addition in this order. The
 
 The proof compares [level-one representatives](VCSimpler/FO/WideRank.lean)
 that depart in the same round at different times. Level n in the paper
-has Lean index n − 1. Conversely, for β ≤ α, a graph
-comparison through depth ω + 1 + β [recovers the labels](VCSimpler/FO/ReadStage.lean)
-before round β. One more move reads the row at that round.
+has Lean index n − 1. Conversely, take tuples of centers that specify
+finite blocks of survivors at a common level. For β ≤ α, if the tuples
+agree to depth ω + 1 + β, the corresponding blocks can be matched
+[preserving the labels before round β](VCSimpler/FO/ReadStage.lean).
+One further move recovers the row at that round.
 If deletion exhausts the system at a limit, the finitely many points
 needed for any one tuple [disappear earlier](VCSimpler/FO/ReadBound.lean).
 
@@ -143,7 +342,9 @@ respects the final data extends to every back-and-forth depth. The
 [order correspondence](VCSimpler/FO/WideOrder.lean) grows with the match.
 The two dense orders can even have different cardinalities.
 
-### Counting processes on infinite carriers
+## How the graph counts are proved
+
+### The upper bound and the heights needed for equality
 
 On a carrier of size κ,
 [Lean proves](VCSimpler/FO/SurvivorBound.lean) that the survivor system has
@@ -176,6 +377,13 @@ A carrier of size 𝔠 therefore suffices for the global lower bound.
 
 ### Systems of prescribed deletion height
 
+The construction starts with points called **generators**, each assigned
+a round and time. The **face** on a finite set of generators is the
+finite block built from them. Its **boundary** is the union of the faces
+on proper subsets. The family is **coherent** when faces meet in the
+face on the common generators and the data there agree. A point’s
+**support** is the smallest set of generators whose face contains it.
+
 For **every infinite ordinal α**, [Lean constructs a system](VCSimpler/FO/FaceUnionHeight.lean)
 of size |α| in which deletion stops at α with no points left. If |α| ≤ 𝔠,
 [Lean also constructs a path of hypergraphs](VCSimpler/FO/FacePathHeight.lean)
@@ -188,28 +396,35 @@ where the infinitary sentence has one.
 
 For the other rank pair, append the reverse of the natural numbers to α.
 The [well-founded initial segment](VCSimpler/FO/FaceTailGenerators.lean)
-still has order type α. Points labelled in the appended part survive.
-Given such a point, [choose a round](VCSimpler/FO/FaceTailTrace.lean)
-in the tail earlier than all tail rounds in its finite support. Add
-arbitrarily many generators departing at time one in that earlier round.
-They [raise the grade](VCSimpler/FO/FaceTailGrade.lean), and their early
-departure forces the chosen point’s entry to attain that grade.
+still has order type α. The appended rounds supply provisional labels.
+Deletion never reaches them. To see why, take any point left after α
+rounds. [Choose a tail round](VCSimpler/FO/FaceTailTrace.lean) earlier
+than all tail rounds on its finite support. Add arbitrarily many
+generators labelled with time one in that round. Every round labelling
+a point of a face also labels a generator of that face. Hence the points
+present in this enlarged face at the beginning of the chosen round
+are exactly those left after α rounds. The added generators
+[raise the grade](VCSimpler/FO/FaceTailGrade.lean), and their prescribed
+time forces the chosen point’s entry to attain that grade.
 Thus [all remaining entries are unbounded](VCSimpler/FO/FaceTailHeight.lean).
 Deletion stops at α with points left. The [resulting graph](VCSimpler/FO/FaceTailModel.lean)
 has ranks (α, α + 1) for every uncountable α in range.
 
 The [finite gluing argument](VCSimpler/FO/SupportRow.lean) starts with a
 family of pieces with compatible overlaps and previously completed roots.
-It assigns [grades](VCSimpler/FO/SupportGrade.lean) and rows on all finite
-ideals simultaneously. On a retained face these give the block laws,
+The pieces are ordered by which earlier pieces they require. A finite
+**ideal** is a finite set of pieces containing all their predecessors.
+The construction assigns [grades](VCSimpler/FO/SupportGrade.lean)
+and rows on all such ideals simultaneously. On a retained face these give the block laws,
 preserve the original pieces and respect the prescribed departure times.
 
 [Counting the singleton generators](VCSimpler/FO/FaceHeight.lean) suffices
 to bound each round's grade from below. In a coherent covering family
 of admissible labelled faces, suppose every point is labelled in a
-well-order and each round has arbitrarily many such generators on a
-single face. Then the deletion height is the order type of the labels
-and no points remain at the end.
+well-order and, for each round i and each positive integer m, some face
+has at least m singleton pieces with label (i, 1) and no predecessors
+in the diagram computing its grade. Then the deletion height is the
+order type of the rounds and no points remain at the end.
 
 [Completion](VCSimpler/FO/FaceCompletion.lean) adds the required copies
 over a [provisional boundary](VCSimpler/FO/FaceBoundary.lean). The
@@ -269,8 +484,8 @@ position for each prefix by the chosen generator. This gives the
 [same hyperedge](VCSimpler/FO/FaceInstalled.lean) whenever two choices
 agree on its support. Every light set of vertices
 [sees exactly the induced edges](VCSimpler/FO/FaceCoordinates.lean)
-from a single transversal. The maps preserve the subblocks and cannot
-increase the weights of pairs. Every finite set of points is
+from a single transversal. The maps preserve subblocks. For each
+pair of edges, the weight of their vertex union cannot increase. Every finite set of points is
 [represented together at all sufficiently late levels](VCSimpler/FO/FaceSize.lean).
 
 ### Reading the system from the path

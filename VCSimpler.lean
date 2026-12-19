@@ -37,3 +37,7 @@ public import VCSimpler.MarkedDiagram
 public import VCSimpler.ListSandwich
 public import VCSimpler.BoundedCells
 public import VCSimpler.PaperII
+public import VCSimpler.JointRankSpectrum
+public import VCSimpler.CountableProcess
+public import VCSimpler.SegmentFibres
+public import VCSimpler.SegmentMinimum
