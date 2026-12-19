@@ -16,6 +16,7 @@ models up to isomorphism and no such perfect family. This shorter infinitary
 counterexample builds on the
 [Ackerman–Freer–Knight (AFK) paper on Hexagon](https://hexagonmath.org/2610.00188v1)
 and the [vaught-conjecture-counterexample Lean repository](https://github.com/cameronfreer/vaught-conjecture-counterexample).
+The countable models of this sentence are [classified by directed forests](VCSimpler/ForestIso.lean).
 
 The first-order counterexample uses this infinitary counterexample and also
 builds on ideas from the transfer argument in the

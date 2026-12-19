@@ -34,7 +34,7 @@ structure Sample (ξ : Ordinal.{0}) (K : ℕ∞) where
   grade : gradeBound ξ label = K
 
 /-- Any complete directed family gives a sample with the prescribed grade bound. -/
-noncomputable def sampleOfComplete {w : Stage} {X : Type u} [Infinite X] {K : ℕ∞}
+noncomputable def sampleAtHeight {w : Height} {X : Type u} [Infinite X] {K : ℕ∞}
     {S : Set (Node w X K)} (U : Complete S) : Sample.{u} w.ξ K := by
   let := U.structureOn
   have sat : SentenceInf.Realize sentence X := by
@@ -59,6 +59,10 @@ noncomputable def sampleOfComplete {w : Stage} {X : Type u} [Infinite X] {K : �
   have bound := occ.bound
   rw [topPoint_grade] at bound
   exact bound
+
+noncomputable abbrev sampleOfComplete {w : Stage} {X : Type u} [Infinite X] {K : ℕ∞}
+    {S : Set (Node w X K)} (U : Complete S) : Sample.{u} w.ξ K :=
+  sampleAtHeight U
 
 theorem samples (w : Stage) (K : ℕ∞) : Nonempty (Sample.{u} w.ξ K) := by
   let X := ULift.{u} first.ToType
