@@ -83,6 +83,22 @@ open VCSimpler.FO
 #check Auxiliary.graph_diameter_three
 #check TriangleGraph.henson_over_iso
 
+-- Further consequences of 3.1. The canonical graph map is a closed embedding.
+-- Reading the centers in increasing order recovers the original S-model exactly.
+-- Starting with a T-model gives an isomorphic graph after the two operations.
+#check Auxiliary.isClosedEmbedding_graphReduction
+#check Auxiliary.graphReduction_iso_iff
+#check Auxiliary.continuous_graphRecovery
+#check Auxiliary.graphRecovery_iso_iff
+#check Auxiliary.graphRecovery_graphReduction
+#check Auxiliary.graphReduction_graphRecovery_iso
+
+-- The same maps work uniformly for computable families on ℕ.
+#check Auxiliary.computable_enumerateCenters
+#check Auxiliary.computable_graphReduction_iff
+#check Auxiliary.computable_graphRecovery
+#check Auxiliary.computable_copy_iff
+
 -- 3.2. Deleting partner edges
 -- The model companion is the theory of the Henson triangle-free graph.
 #check TriangleGraph.Erasure.triangle_free
@@ -94,7 +110,9 @@ open VCSimpler.FO
 -- Both consequence sets are decidable. For S, EffectiveDiagram.presentation
 -- compiles S1–S5 into an equivalent list of universal-existential sentences.
 -- Membership in the exact range of its enumerator is primitive recursive.
--- For T, the decidable axiom set comprises all universal-existential consequences.
+-- For T there are two results. The specific T1–T3 compilation has primitive
+-- recursive membership. Separately, all universal-existential consequences
+-- form a decidable universal-existential axiomatization.
 #check Auxiliary.realizesOrder
 #check Auxiliary.FiniteIso.isomorphic
 #check Auxiliary.FiniteIso.extend_embedding
@@ -112,8 +130,27 @@ open VCSimpler.FO
 #check Auxiliary.EffectiveDiagram.primrec_range_presentationCode
 #check Auxiliary.EffectiveDiagram.primrec_presentation
 #check Auxiliary.theory_decidable_axiomatization
-#check Auxiliary.graphTheory_decidable_fragment
 #check TriangleGraph.EffectiveRequests.primrec_t3Theory
+#check TriangleGraph.EffectiveRequests.primrec_graphPresentation_presentation
+#check TriangleGraph.EffectiveRequests.model_graphPresentation_presentation_iff
+#check Auxiliary.graphTheory_decidable_fragment
+
+-- Further consequences of 3.3. In each language, one algorithm decides truth
+-- with parameters throughout any computable family. The two diagramCodes
+-- results also reject malformed inputs and formulas of the wrong arity.
+#check Auxiliary.PrimeEffective.elementaryDiagram_family
+#check Auxiliary.PrimeEffective.computable_diagramCodes
+#check Auxiliary.PrimeEffective.elementaryDiagram
+#check Auxiliary.EffectiveDecision.prim_translateCode
+#check Auxiliary.EffectiveDecision.translateCode_correct
+#check Auxiliary.elementaryDiagram_family
+#check Auxiliary.computable_diagramCodes
+#check Auxiliary.elementaryDiagram
+
+-- For each fixed formula and tuple, the truth set is clopen in the
+-- space of models with the topology of the atomic diagram.
+#check Auxiliary.isClopen_graph_realize
+#check Auxiliary.isClopen_auxiliary_realize
 
 -- 3.4. Effective positive elimination
 -- The elimination procedure is uniform in the number of free variables.
@@ -131,6 +168,7 @@ open VCSimpler.FO
 -- The prime graph has a computable elementary diagram. The proof uses isolating diagrams. The
 -- weak limit and failure of cofinal amalgamation refer to induced embeddings of finite graphs.
 #check Auxiliary.graphTheory_computable_prime
+#check Auxiliary.theory_computable_prime
 #check Auxiliary.PrimeModel.GraphCandidate.weak_limit
 #check Auxiliary.FiniteGraphAge.inAge_iff_described
 #check Auxiliary.graphTheory_decidable_age
