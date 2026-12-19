@@ -2,7 +2,7 @@ module
 
 public import VCSimpler.FO.FaceCompletionPair
 
-/-! # Padding by fresh grade-one pairs and synchronizing a finite family
+/-! # Padding by fresh grade-one pairs for families of bounded size
 -/
 
 @[expose] public section
@@ -142,15 +142,28 @@ theorem pad_to (h : Admissible P.p) (large : 1 < P.n) (x : Fin P.n) {m : ℕ} (l
     · exact (fresh (e.symm ▸ mem_map_of_mem (k.f.trans g.f) (mem_univ x))).elim
     rw [mem_singleton.mp e,lab,k.lab]
 
+/-- A common target for all boundaries with at most N points, independent
+of their number, their labels and the linear order of rounds. -/
+theorem pad_bounded (P : Stage J) (large : 1 < P.n) (x : Fin P.n) {N : ℕ} (le : P.n ≤ N)
+    {m : ℕ} (enough : budget N N ≤ m) :
+    ∃ Q, ∃ k : Keep P Q, Built k ∧ Admissible Q.p ∧ Q.n = m := by
+  have h : Above P N := fun _ _ lt ge => False.elim ((lt.trans_le le).not_ge ge)
+  obtain ⟨F,k,built,adm,sz⟩ := complete_bounded large le N h
+  obtain ⟨Q,g,b,a,e,_⟩ := pad_to adm (large.trans_le k.le) (k.f x) (sz.trans enough)
+  exact ⟨Q,k.trans g,built.trans b,a,e⟩
+
+theorem uniform_bounded {T : Type} (family : T → Stage J)
+    (large : ∀ t, 1 < (family t).n) (x : ∀ t, Fin (family t).n) {N : ℕ} (le : ∀ t, (family t).n ≤ N)
+    (prev : ℕ) :
+    ∃ m > prev, ∀ t, ∃ Q, ∃ k : Keep (family t) Q, Built k ∧ Admissible Q.p ∧ Q.n = m := by
+  exact ⟨max (prev+1) (budget N N),(Nat.lt_succ_self _).trans_le (le_max_left _ _),
+    fun t => pad_bounded _ (large t) (x t) (le t) (le_max_right _ _)⟩
+
 theorem uniform {T : Type} [Fintype T] (family : T → Stage J)
     (large : ∀ t, 1 < (family t).n) (x : ∀ t, Fin (family t).n) (prev : ℕ) :
     ∃ m > prev, ∀ t, ∃ Q, ∃ k : Keep (family t) Q, Built k ∧ Admissible Q.p ∧ Q.n = m := by
-  choose F k built adm using fun t => FaceCompletion.complete (family t) (large t)
-  let m := max (prev+1) (univ.sup fun t => (F t).n)
-  refine ⟨m,(Nat.lt_succ_self _).trans_le (le_max_left _ _),fun t => ?_⟩
-  have le : (F t).n ≤ m := (le_sup (f := fun t => (F t).n) (mem_univ t)).trans (le_max_right _ _)
-  obtain ⟨Q,g,b,h,e,_⟩ := pad_to (adm t) ((large t).trans_le (k t).le) ((k t).f (x t)) le
-  exact ⟨Q,(k t).trans g,(built t).trans b,h,e⟩
+  exact uniform_bounded family large x (N := univ.sup fun t => (family t).n)
+    (fun t => le_sup (f := fun u => (family u).n) (mem_univ t)) prev
 
 end
 end VCSimpler.FO.Unsigned.FaceCompletion

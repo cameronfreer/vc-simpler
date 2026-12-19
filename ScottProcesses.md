@@ -162,9 +162,20 @@ single face. Then the deletion height is the order type of the labels
 and no points remain at the end.
 
 [Completion](VCSimpler/FO/FaceCompletion.lean) adds the required copies
-over a [provisional boundary](VCSimpler/FO/FaceBoundary.lean) and pads
-finitely many cases to a common size. Each new proper subblock
+over a [provisional boundary](VCSimpler/FO/FaceBoundary.lean). The
+[number of requests](VCSimpler/FO/FaceCompletionRequests.lean) at each
+part size is bounded in terms of the current carrier size alone. Thus
+we can [prescribe the size of a completed face](VCSimpler/FO/FaceBoundarySize.lean)
+as a function of its number of generators, even for infinitely many
+boundaries with different labels. Each new proper subblock
 [meets the boundary in an old subblock](VCSimpler/FO/FaceCompletionParent.lean).
+[Naming each new point](VCSimpler/FO/FaceBoundaryFresh.lean) by its
+generating set and index keeps new points of different faces distinct.
+[Singleton generators](VCSimpler/FO/FaceBoundarySeeds.lean) keep their
+positions throughout completion. With compatible placements, [two
+faces intersect](VCSimpler/FO/FaceBoundaryFamily.lean) in exactly the
+face on their common generators and the labels agree there.
+
 [Reindexing the pieces](VCSimpler/FO/FaceTransportCompare.lean) preserves
 the grades and rows when it preserves the finite diagram and the relative
 order of the rounds. Given [a coherent family indexed by finite sets of

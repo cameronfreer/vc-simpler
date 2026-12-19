@@ -104,10 +104,10 @@ theorem exact_overlap {k : Keep P Q} (s : Step k) (v : Embedding D Q.p)
   rw [card_map,card_map,card_univ,Fintype.card_fin]
   omega
 
-theorem request (large : 1 < P.n) (E : Finset (Fin P.n)) (lt : E.card < P.n)
+theorem request_bounded (large : 1 < P.n) (E : Finset (Fin P.n)) (lt : E.card < P.n)
     (i : Embedding A P.p) (sm : d < E.card) (hd : Admissible D)
     (j : Embedding A D) (same : D.grade univ = A.grade univ) :
-    ∃ Q, ∃ k : Keep P Q, Built k ∧ k.Old E.card ∧
+    ∃ Q, ∃ k : Keep P Q, Built k ∧ k.Old E.card ∧ Q.n ≤ P.n + d ∧
       ∃ v : Embedding D Q.p, ∀ x, v (j x) = k.f (i x) := by
   have ai := j.le.trans_lt (sm.trans lt)
   rcases j.le.eq_or_lt with eq | ad
@@ -116,10 +116,18 @@ theorem request (large : 1 < P.n) (E : Finset (Fin P.n)) (lt : E.card < P.n)
       exact Finite.injective_iff_surjective.mp j.toEmbedding.injective
     obtain ⟨inv,back⟩ := j.inverse onto (P.proper _ ai _ i).laws
     exact ⟨P,Keep.refl P,.refl _,fun B hb lb _ => ⟨B,hb,lb,by simp [Keep.refl]⟩,
-      inv.trans i,fun x => congrArg i.toEmbedding (back x)⟩
-  obtain ⟨Q,k,s,v,eq,_,hit⟩ := attach large i ai hd j ad same
+      Nat.le_add_right _ _,inv.trans i,fun x => congrArg i.toEmbedding (back x)⟩
+  obtain ⟨Q,k,s,v,eq,sz,hit⟩ := attach large i ai hd j ad same
   exact ⟨Q,k,Built.step (k := Keep.refl P) (.refl _) s,
-    s.old (by rw [← eq,v.card_range]; exact sm),v,hit⟩
+    s.old (by rw [← eq,v.card_range]; exact sm),by omega,v,hit⟩
+
+theorem request (large : 1 < P.n) (E : Finset (Fin P.n)) (lt : E.card < P.n)
+    (i : Embedding A P.p) (sm : d < E.card) (hd : Admissible D)
+    (j : Embedding A D) (same : D.grade univ = A.grade univ) :
+    ∃ Q, ∃ k : Keep P Q, Built k ∧ k.Old E.card ∧
+      ∃ v : Embedding D Q.p, ∀ x, v (j x) = k.f (i x) := by
+  obtain ⟨Q,k,b,o,_,hit⟩ := request_bounded large E lt i sm hd j same
+  exact ⟨Q,k,b,o,hit⟩
 
 end
 end VCSimpler.FO.Unsigned.FaceCompletion
