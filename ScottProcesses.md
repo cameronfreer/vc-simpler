@@ -24,7 +24,7 @@ $$
 r(M)=\sup_a r_M(a),\qquad s(M)=\sup_a(r_M(a)+1).
 $$
 
-Thus r ≤  s ≤  r + 1. The upper value occurs exactly when some tuple
+Thus r ≤ s ≤ r + 1. The upper value occurs exactly when some tuple
 attains the supremum defining r. See the
 [infinitary definitions](VCSimpler/ScottClasses.lean),
 [process levels](VCSimpler/ProcessLevels.lean) and
@@ -150,9 +150,11 @@ min(κ, 𝔠)⁺ on carriers of size κ, and at most
 
 For **every infinite ordinal α**, [Lean constructs a system](VCSimpler/FO/FaceUnionHeight.lean)
 of size |α| in which deletion stops at α with no points left. If |α| ≤ 𝔠,
-the system also has simultaneous presentations on a sequence of
-hypergraph levels. Taking α = ω₁ gives such a sequence in ZFC.
-Realizing it in a first-order model is a separate step.
+[Lean also constructs a path of hypergraphs](VCSimpler/FO/FacePathHeight.lean)
+whose surviving edges and finite tables recover a unique system of
+that size and height.
+This includes α = ω₁ in ZFC. Realizing the path in a first-order
+model is a separate step.
 
 The [finite gluing argument](VCSimpler/FO/SupportRow.lean) starts with a
 family of pieces with compatible overlaps and previously completed roots.
@@ -229,6 +231,26 @@ from a single transversal. The maps preserve the subblocks and cannot
 increase the weights of pairs. Every finite set of points is
 [represented together at all sufficiently late levels](VCSimpler/FO/FaceSize.lean).
 
+### Reading the system from the path
+
+On this path alone, the [finite tables](VCSimpler/FO/FacePathTables.lean)
+satisfy the light-set test of S3. Transport in S4 must account for
+more than the edges we list. On a light union, [every edge supported
+on the listed vertices](VCSimpler/FO/FacePathTransport.lean) maps to
+one supported on the output vertices, and every such output edge has a
+unique preimage there. The maps also preserve the grades and rows.
+
+A run starts with an edge at any level and follows the maps forever.
+[Identifying runs that eventually agree](VCSimpler/FO/FacePathLimit.lean)
+gives exactly the prescribed points. For each finite set of classes,
+choose representative runs. At all sufficiently late levels the set is
+[closed precisely when](VCSimpler/FO/FacePathReadout.lean) its edges
+include every edge on their vertex union. Listing any chosen edge first
+reads its row entry and the grade. [These tests determine the system
+uniquely](VCSimpler/FO/FacePathUnique.lean), independently of the representatives.
+
+### Extending the path to a model
+
 For a [one-vertex extension](VCSimpler/FO/FaceWeightFull.lean), assume
 the provisional placements and the hypotheses on the old structure,
 births, tags and sources of rows and maps. Choosing weights separately
@@ -237,9 +259,10 @@ all the unmarked finite laws, without a common bound on old weights.
 
 ## Lower bounds still to formalize
 
-We still need to interpret these levels in the auxiliary language,
-satisfy every finite extension request and show that exactly the
-prescribed points survive on the marked path.
+We still need to interpret the levels in the auxiliary language and
+meet every finite extension request in S5. The new edges must supply
+level-one representatives of all the prescribed classes without
+introducing any additional surviving classes.
 To attain the upper bound at every infinite size κ, it suffices
 to realize each allowed uncountable height on a carrier of size at most
 κ. [Changing the carrier](VCSimpler/FO/FaceCarrier.lean) then
