@@ -469,3 +469,7 @@ public import VCSimpler.FO.EncodeBound
 public import VCSimpler.FO.ExactRank
 public import VCSimpler.FO.ClubAgreement
 public import VCSimpler.FO.ClubProcesses
+public import VCSimpler.FO.NodeStep
+public import VCSimpler.FO.NodeTrace
+public import VCSimpler.FO.RoundComparison
+public import VCSimpler.FO.AttainingRow
