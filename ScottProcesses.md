@@ -146,7 +146,13 @@ the initial ordinal of min(κ, 𝔠)⁺. Thus the
 min(κ, 𝔠)⁺ on carriers of size κ, and at most
 𝔠⁺ across all carriers.
 
-### Finite blocks for the lower bound
+### Systems of prescribed deletion height
+
+For **every infinite ordinal α**, [Lean constructs a system](VCSimpler/FO/FaceUnionHeight.lean)
+of size |α| in which deletion stops at α with no points left. If |α| ≤ 𝔠,
+the system also has simultaneous presentations on a sequence of
+hypergraph levels. Taking α = ω₁ gives such a sequence in ZFC.
+Realizing it in a first-order model is a separate step.
 
 The [finite gluing argument](VCSimpler/FO/SupportRow.lean) starts with a
 family of pieces with compatible overlaps and previously completed roots.
@@ -183,7 +189,16 @@ generators](VCSimpler/FO/FaceFamilyAtlas.lean), the union forms a system.
 The [height computation](VCSimpler/FO/FaceFamily.lean) applies directly
 to such a family with the indicated labels and singleton pieces.
 
-### Representing the family on the marked path
+To [construct the coherent family](VCSimpler/FO/FaceUnionExistence.lean),
+take countably many generators for each round. Build the face on a finite
+set of generators after building all its proper subfaces. Compare two
+such subfaces on their intersection. Their common pieces can have
+different local numbers. [Giving each piece a common code](VCSimpler/FO/FaceUnionCodes.lean)
+allows us to [combine the subfaces](VCSimpler/FO/FaceUnionCover.lean)
+into a boundary. [Completing it](VCSimpler/FO/FaceUnionGrow.lean)
+preserves every proper subface and assigns full support to the new points.
+
+### Representing the family on successive levels
 
 For at most 𝔠 generators, assign a different infinite binary
 sequence to each generator. A **transversal** chooses one generator for
@@ -222,10 +237,9 @@ all the unmarked finite laws, without a common bound on old weights.
 
 ## Lower bounds still to formalize
 
-We still need to assemble the finite completions into one coherent
-family for every allowed uncountable height, interpret the levels in
-the auxiliary language and carry out all extension requests while
-preserving the survivor system.
+We still need to interpret these levels in the auxiliary language,
+satisfy every finite extension request and show that exactly the
+prescribed points survive on the marked path.
 To attain the upper bound at every infinite size κ, it suffices
 to realize each allowed uncountable height on a carrier of size at most
 κ. [Changing the carrier](VCSimpler/FO/FaceCarrier.lean) then
