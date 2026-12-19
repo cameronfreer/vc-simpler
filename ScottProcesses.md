@@ -180,9 +180,21 @@ each occupied prefix of a fixed length. Every finite set of generators
 [extends to a transversal](VCSimpler/FO/FaceTransversal.lean) once the
 prefixes are long enough to distinguish its members.
 
-Given [compatible finite patterns](VCSimpler/FO/FacePattern.lean) at each
-prefix length, [one sequence of levels](VCSimpler/FO/FaceLevels.lean)
-represents all transversals. At each level replace a distinguished
+Suppose a coherent family has strictly increasing face sizes $m_i$
+depending only on the number $i$ of generators, with $m_0=0$ and
+$m_1=1$. For a face with at least two generators, assume each proper
+subblock meets the union of the smaller faces in a subblock of one
+of them. These [geometric conditions](VCSimpler/FO/FaceShapeTrace.lean)
+suffice for the representations.
+[Name each point](VCSimpler/FO/FaceShapeNames.lean) by its support in
+prefix coordinates and its index in the smallest face containing it.
+The [list of closed subsets](VCSimpler/FO/FaceShapeKey.lean) on that
+support is independent of the remaining choices of generators. These
+lists [supply the finite patterns](VCSimpler/FO/FaceShapeLevels.lean)
+for all prefix lengths.
+
+[One sequence of levels](VCSimpler/FO/FaceLevels.lean) represents
+all transversals. At each sufficiently late level replace a distinguished
 position for each prefix by the chosen generator. This gives the
 [same hyperedge](VCSimpler/FO/FaceInstalled.lean) whenever two choices
 agree on its support. Every light set of vertices
@@ -199,9 +211,10 @@ all the unmarked finite laws, without a common bound on old weights.
 
 ## Lower bounds still to formalize
 
-We still need to construct the coherent family with the required
-patterns, interpret the levels in the auxiliary language and carry out
-all extension requests while preserving the survivor system.
+We still need to assemble the finite completions into one coherent
+family for every allowed uncountable height, interpret the levels in
+the auxiliary language and carry out all extension requests while
+preserving the survivor system.
 To attain the upper bound at every infinite size $\kappa$, it suffices
 to realize each allowed uncountable height on a carrier of size at most
 $\kappa$. [Changing the carrier](VCSimpler/FO/FaceCarrier.lean) then
