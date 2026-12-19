@@ -33,6 +33,9 @@ abbrev Family (ι X : Type) := Finset ι → Finset X → Seq X
 
 variable {J : Type} {L : Records X J} {R : Family ι X}
 
+def Early (D : Diagram ι X) (L : Records X J) (I : Finset ι) (B : Finset X) (z : J) : Prop :=
+  L.mask z ∩ D.carrier I = B ∧ L.cut z (D.grade I B) ∩ D.carrier I ≠ B
+
 def Records.OnCells (L : Records X J) (D : Diagram ι X) : Prop :=
   ∀ i j, Legal D.data.part D.data.grade D.data.cuts
     (L.mask i ∩ D.cell j) (restrictTo (D.cell j) (L.cut i))

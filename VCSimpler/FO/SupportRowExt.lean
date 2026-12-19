@@ -109,20 +109,68 @@ theorem Agree.good (h : Agree D E L M I) {S : Family ι X}
     rw [← h.grade]
     exact h.follows mx.1 (g.policy _ dj e)
 
+theorem Agree.tests (h : Agree D E L M I) : D.tests I = E.tests I := by
+  have carry {F G : Diagram ι X} {N : Type} {O : Records X N} {Z : Type} {T : Records X Z}
+      (a : Agree F G O T I) {V : Finset X} (v : F.tests I V) : G.tests I V := by
+    obtain ⟨p,j,hj,b⟩ := v
+    exact ⟨((a.common _ hj).same.part V b).mp p,j,hj,by rwa [← a.cell j hj]⟩
+  exact funext fun _ => propext ⟨carry h,carry h.symm⟩
+
+theorem Agree.core (h : Agree D E L M I) (B : Finset X) : D.core I B = E.core I B := by
+  have active : D.active I B = E.active I B := by
+    ext j
+    simp only [Diagram.mem_active]
+    exact and_congr_right fun hj => by rw [h.a hj,h.d hj]
+  rw [Diagram.core,Diagram.core,← active]
+  refine biUnion_congr rfl fun j hj => ?_
+  rw [Diagram.principal,Diagram.principal,h.pred j (D.mem_active.mp hj).1]
+
+/-- Every input of the predecessor lift is determined on the old ideal,
+even before any root agreement is known on the larger diagram. -/
+theorem Agree.across (h : Agree D E L M I) {S : Family ι X}
+    (old : ∀ Q, D.Ideal Q → Q ⊂ I → R Q = S Q) (hj : j ∈ I) (B : Finset X) :
+    FaceTransport.across D R j B = FaceTransport.across E S j B := by
+  have sub := h.ideal hj
+  have prev := h.sub (D.ideal_pred j) sub
+  unfold FaceTransport.across
+  rw [prev.tests,funext prev.grade,old _ (D.ideal_pred j) ⟨sub,fun rev => D.irrefl j (rev hj)⟩,
+    h.carrier sub,h.pred j hj,h.root hj,(h.common j hj).cuts inter_subset_right,h.cell j hj]
+
+theorem Agree.base (h : Agree D E L M I) {S : Family ι X}
+    (old : ∀ Q, D.Ideal Q → Q ⊂ I → R Q = S Q)
+    (g : FaceTransport.Base D L R I B r) : FaceTransport.Base E M S I B r := by
+  intro full none
+  have no : ¬ ∃ z, Early D L I B z := by
+    rintro ⟨z,mask,loss⟩
+    obtain ⟨y,m,u⟩ := h.forward z ⟨D.grade I B,by rwa [mask]⟩
+    refine none ⟨y,?_,?_⟩
+    · rw [← h.carrier (Subset.refl _),← m,mask]
+    rw [← h.carrier (Subset.refl _),← h.grade]
+    exact fun e => loss ((congrFun u _).trans e)
+  have base := g ((h.core B).trans full) no
+  constructor
+  · intro small
+    rw [← h.grade]
+    exact base.1 fun j hj => by rw [h.d hj,h.grade]; exact small j hj
+  intro j hj tie
+  rw [← h.d hj,← h.grade] at tie
+  rw [← h.pred j hj,← h.carrier (h.ideal hj),← h.grade,← h.across old hj]
+  exact base.2 j hj tie
+
 /-- Fixed coordinates suffice to compare the choices even before
 checking the compatibility of completed roots with the inherited data. -/
 theorem plan_ext (h : Agree D E L M I) : plan D L I = plan E M I := by
   induction I using Finset.strongInductionOn with
   | _ I ih =>
     funext B
-    rw [plan_eq D L,plan_eq E M]
-    congr 1
+    rw [plan_eq D L I B h.ideal,plan_eq E M I B h.symm.ideal]
+    apply congrArg (@Classical.epsilon (Seq X) _)
     funext r
     apply propext
-    constructor
-    · exact h.good fun Q hq lt => ih Q lt (h.sub hq lt.1)
-    · exact h.symm.good fun Q hq lt =>
-        (ih Q lt (h.sub ((h.ideal_iff lt.1).mpr hq) lt.1)).symm
+    have old := fun Q hq lt => ih Q lt (h.sub hq lt.1)
+    have rev := fun Q hq lt => (old Q ((h.ideal_iff lt.1).mpr hq) lt).symm
+    exact ⟨fun g => ⟨h.good old g.1,h.base old g.2⟩,
+      fun g => ⟨h.symm.good rev g.1,h.symm.base rev g.2⟩⟩
 
 theorem row_ext (h : Agree D E L M I) : row D L I = row E M I := by
   funext B
