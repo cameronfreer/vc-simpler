@@ -91,12 +91,12 @@ theorem unused_equiv [Finite α] (m : Match p q i a b)
 
 namespace Induces
 
-/-- The cut uses exactly the original diagram at height `i`, with the
-prescribed block on the nose, even for empty or repeated-edge families. -/
-theorem cut_exact (h : m.Induces d) (s : Suitable A p i a F) (t : Suitable B q i b G)
-    (exc : Exceptional.Match A B e i (generated p i a) m.map) :
-    ∃ C : Cut A B co co' hp hq e, C.view.block = d ∧ C.height = i ∧
-      C.dom = generated p i a ∧ ∀ x y, C.view.rel x y ↔
+/-- The induced block determines all of the cut data apart from the matching
+predicate. The exact domain and graph let each specialization recover its view. -/
+theorem core_exact (h : m.Induces d) (s : Suitable A p i a F) (t : Suitable B q i b G)
+    (R : ℕ → (P : Set M) → (P → N) → Prop) (matched : R i (generated p i a) m.map) :
+    ∃ C : Core A B co co' hp hq R, C.block = d ∧ C.height = i ∧
+      C.dom = generated p i a ∧ ∀ x y, (∃ hx : x ∈ C.dom, C.map ⟨x,hx⟩ = y) ↔
         ∃ hx : x ∈ generated p i a, m.map ⟨x,hx⟩ = y := by
   have left : univ.map d.left = F.image (point A) := h.leftBlock s t
   have right : univ.map d.right = G.image (point B) := h.rightBlock s t
@@ -118,12 +118,12 @@ theorem cut_exact (h : m.Induces d) (s : Suitable A p i a F) (t : Suitable B q i
     · exact funext fun W => propext (d.part W).symm
     · exact funext d.grade
     · exact funext fun W => funext (d.row W)
-  let C : Cut A B co co' hp hq e := {
+  let C : Core A B co co' hp hq R := {
     block := d, r := r, t := z, hr := hr, ht := hz
     height := i, dom := generated p i a, map := m.map
     left := sr.cut
     right := by rw [m.range]; exact tz.cut
-    matched := exc
+    matched := matched
     stable := by
       intro j hj
       have L := (sr.later hj).realized co hp hr d.closed
@@ -133,6 +133,15 @@ theorem cut_exact (h : m.Induces d) (s : Suitable A p i a F) (t : Suitable B q i
     leftStep := sr.step, rightStep := tz.step
     top := f, carries := carries, agrees := agrees }
   exact ⟨C,rfl,rfl,rfl,fun _ _ => Iff.rfl⟩
+
+/-- The cut uses exactly the original diagram at height `i`, with the
+prescribed block on the nose, even for empty or repeated-edge families. -/
+theorem cut_exact (h : m.Induces d) (s : Suitable A p i a F) (t : Suitable B q i b G)
+    (exc : Exceptional.Match A B e i (generated p i a) m.map) :
+    ∃ C : Cut A B co co' hp hq e, C.view.block = d ∧ C.height = i ∧
+      C.dom = generated p i a ∧ ∀ x y, C.view.rel x y ↔
+        ∃ hx : x ∈ generated p i a, m.map ⟨x,hx⟩ = y := by
+  exact h.core_exact s t (Exceptional.Match A B e) exc
 
 /-- The view of the concrete cut preserves all named coordinates. -/
 theorem cut (h : m.Induces d) (s : Suitable A p i a F) (t : Suitable B q i b G)

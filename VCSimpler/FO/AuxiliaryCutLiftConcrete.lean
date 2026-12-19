@@ -24,9 +24,10 @@ variable {M N : Type} [lang.Structure M] [lang.Structure N] [DecidableEq M] [Dec
 
 /-- A matched cut with a fixed enumeration of the survivors on the last level.
 Those same runs realize the matched table at every subsequent level. -/
-structure Cut (A : Laws M) (B : Laws N) (c : A.order.Cofinal) (d : B.order.Cofinal)
+structure Core (A : Laws M) (B : Laws N) (c : A.order.Cofinal) (d : B.order.Cofinal)
     {p : ℕ → M} {q : ℕ → N} [DecidableEq (Point A p)] [DecidableEq (Point B q)]
-    (hp : MarkedPath p) (hq : MarkedPath q) (e : ThresholdIso A.order B.order) where
+    (hp : MarkedPath p) (hq : MarkedPath q)
+    (R : ℕ → (P : Set M) → (P → N) → Prop) where
   block : BlockMatch (system (l := A) c hp) (system (l := B) d hq)
   r : Fin block.size → Run p
   t : Fin block.size → Run q
@@ -37,7 +38,7 @@ structure Cut (A : Laws M) (B : Laws N) (c : A.order.Cofinal) (d : B.order.Cofin
   map : dom → N
   left : FullCut p (univ.image r) height dom
   right : FullCut q (univ.image t) height (Set.range map)
-  matched : Exceptional.Match A B e height dom map
+  matched : R height dom map
   stable : ∀ i ≥ height, ∃ P : UnsignedCode.Data (Fin block.size),
     Realized A (i+1) P (edges r i) (places r i) ∧
     Realized B (i+1) P (edges t i) (places t i)
@@ -48,6 +49,12 @@ structure Cut (A : Laws M) (B : Laws N) (c : A.order.Cofinal) (d : B.order.Cofin
   top : ↥(places r height) ≃ ↥(places t height)
   carries : Carries (edges r height) (edges t height) top
   agrees : ∀ x : dom, ∀ hx : x.val ∈ places r height, map x = (top ⟨x.val,hx⟩).val
+
+/-- Specialize to a single isomorphism of the threshold orders. -/
+abbrev Cut (A : Laws M) (B : Laws N) (c : A.order.Cofinal) (d : B.order.Cofinal)
+    {p : ℕ → M} {q : ℕ → N} [DecidableEq (Point A p)] [DecidableEq (Point B q)]
+    (hp : MarkedPath p) (hq : MarkedPath q) (e : ThresholdIso A.order B.order) :=
+  Core A B c d hp hq (Exceptional.Match A B e)
 
 /-- The only diagram to match before filling the rest of the request by S5. -/
 structure Advanced (C : Cut A B c d hp hq e) {k : ℕ} (r : Fin k → Run p) (t : Fin k → Run q)

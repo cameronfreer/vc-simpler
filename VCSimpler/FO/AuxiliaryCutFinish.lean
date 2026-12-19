@@ -69,7 +69,7 @@ theorem Cut.finish {k i : ℕ} (r : Fin k → Run p) (t : Fin k → Run q)
     (fun j hj le => (vert j hj le).1) (fun j hj le => (vert j hj le).2)
     (by rw [start]; rfl) (by rw [start]; rfl) fh cover
   have base := C.base fin m inj inc keep orders high
-  have mt := Cut.last mid hi l b top old sub sub' al base
+  have mt := Core.last mid hi l b top old sub sub' al base
   have aux : ∀ W Z (g : ↥(W : Finset M) ≃ ↥(Z : Finset N)), places r i = W →
       places t i = Z → Carries (edges r i) (edges t i) g →
       (∀ x : D, ∀ hx : x.val ∈ W, m x = (g ⟨x.val,hx⟩).val) →

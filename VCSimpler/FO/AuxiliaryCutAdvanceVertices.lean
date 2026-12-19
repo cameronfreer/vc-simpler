@@ -13,7 +13,7 @@ Thus any incidence match of the enlarged families works on the old edges.
 
 @[expose] public section
 
-namespace VCSimpler.FO.Auxiliary.CutLift.Concrete.Cut
+namespace VCSimpler.FO.Auxiliary.CutLift.Concrete.Core
 
 open FirstOrder FirstOrder.Language Finset
 open scoped Classical
@@ -23,8 +23,8 @@ variable {M N : Type} [lang.Structure M] [lang.Structure N] [DecidableEq M] [Dec
   {A : Laws M} {B : Laws N} {p : ℕ → M} {q : ℕ → N}
   [DecidableEq (Point A p)] [DecidableEq (Point B q)]
   {c : A.order.Cofinal} {d : B.order.Cofinal} {hp : MarkedPath p} {hq : MarkedPath q}
-  {e : ThresholdIso A.order B.order}
-  (C : Cut A B c d hp hq e)
+  {e : ℕ → (P : Set M) → (P → N) → Prop}
+  (C : Core A B c d hp hq e)
   (m : BlockMatch (system (l := A) c hp) (system (l := B) d hq))
   (le : C.block ≤ m) (r : Fin m.size → Run p) (t : Fin m.size → Run q)
   (hr : ∀ x, point A (r x) = m.left x) (ht : ∀ x, point B (t x) = m.right x)
@@ -126,4 +126,4 @@ theorem advance_vertices_step :
   · exact fun x => (subset_biUnion_of_mem (edges C.t (i+1)) (mem_univ x)).trans
       (coe_subset.mp sr)
 
-end VCSimpler.FO.Auxiliary.CutLift.Concrete.Cut
+end VCSimpler.FO.Auxiliary.CutLift.Concrete.Core

@@ -21,11 +21,11 @@ variable {M N : Type} [lang.Structure M] [lang.Structure N] [DecidableEq M] [Dec
   {A : Laws M} {B : Laws N} {p : ℕ → M} {q : ℕ → N}
   [DecidableEq (Point A p)] [DecidableEq (Point B q)]
   {c : A.order.Cofinal} {d : B.order.Cofinal} {hp : MarkedPath p} {hq : MarkedPath q}
-  {e : ThresholdIso A.order B.order}
+  {e : ℕ → (P : Set M) → (P → N) → Prop}
 
 /-- Every element of a continuation belongs to the old cut, the order,
 the continued path, or the indicated block at its own level. -/
-theorem Cut.cover (C : Cut A B c d hp hq e) {k : ℕ} (r : Fin k → Run p) {i : ℕ}
+theorem Core.cover (C : Core A B c d hp hq e) {k : ℕ} (r : Fin k → Run p) {i : ℕ}
     (hi : C.height < i) (sub : (places C.r i : Set M) ⊆ places r i) :
     ∀ x ∈ continuation C.dom p (univ.image r) i, x ∈ C.dom ∨ InOrder x ∨
       ∃ j, C.height < j ∧ j ≤ i ∧

@@ -5,7 +5,7 @@ public import VCSimpler.FO.HeightProcesses
 
 /-! # The interval between two agreement limits
 
-At its left endpoint there is at most one process of that internal
+For countable presentations with infinite survivor systems, at the left endpoint there is at most one process of that internal
 rank for each unused count. All other processes of that deletion
 height have internal rank strictly between the two limits.
 -/

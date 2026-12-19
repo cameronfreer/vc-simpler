@@ -26,9 +26,9 @@ variable {M N : Type} [lang.Structure M] [lang.Structure N] [DecidableEq M] [Dec
   {A : Laws M} {B : Laws N} {p : ℕ → M} {q : ℕ → N}
   [DecidableEq (Point A p)] [DecidableEq (Point B q)]
   {c : A.order.Cofinal} {d : B.order.Cofinal} {hp : MarkedPath p} {hq : MarkedPath q}
-  {e : ThresholdIso A.order B.order} (C : Cut A B c d hp hq e)
+  {e : ℕ → (P : Set M) → (P → N) → Prop} (C : Core A B c d hp hq e)
 
-namespace Cut
+namespace Core
 
 def At (j : ℕ) (w : Level M N) : Prop :=
   ∃ P : Data (Fin C.block.size),
@@ -103,5 +103,5 @@ theorem last {i k : ℕ} {r : Fin k → Run p} {t : Fin k → Run q}
       exact st.matches_succ am prev
     · exact next (mid j hj lt) (mid (j+1) (Nat.le_succ_of_le hj) h) am prev
 
-end Cut
+end Core
 end VCSimpler.FO.Auxiliary.CutLift.Concrete
