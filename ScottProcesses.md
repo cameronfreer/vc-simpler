@@ -172,22 +172,36 @@ generators](VCSimpler/FO/FaceFamilyAtlas.lean), the union forms a system.
 The [height computation](VCSimpler/FO/FaceFamily.lean) applies directly
 to such a family with the indicated labels and singleton pieces.
 
-For at most $\mathfrak c$ generators the [prefix construction](VCSimpler/FO/FacePrefix.lean) separates every
-finite set of generators by sufficiently long binary prefixes, allowing
-an arbitrary finite cost at each depth. A choice of one generator per
-occupied prefix [extends to later levels](VCSimpler/FO/FaceTransversal.lean).
-For a fixed finite scheme of subblocks, [one set of positions](VCSimpler/FO/FacePool.lean)
-represents all compatible choices simultaneously at every sufficiently large level.
+### Representing the family on the marked path
 
-For a [one-vertex extension](VCSimpler/FO/FaceWeightRequest.lean) along
-the path, under the placement, birth and tag hypotheses, we can choose
-weights separately for the new pairs. This preserves the old diagram and the requested diagram
-and the inequalities on images without a common bound on all old weights.
+For at most $\mathfrak c$ generators, assign a different infinite binary
+sequence to each generator. A **transversal** chooses one generator for
+each occupied prefix of a fixed length. Every finite set of generators
+[extends to a transversal](VCSimpler/FO/FaceTransversal.lean) once the
+prefixes are long enough to distinguish its members.
+
+Given [compatible finite patterns](VCSimpler/FO/FacePattern.lean) at each
+prefix length, [one sequence of levels](VCSimpler/FO/FaceLevels.lean)
+represents all transversals. At each level replace a distinguished
+position for each prefix by the chosen generator. This gives the
+[same hyperedge](VCSimpler/FO/FaceInstalled.lean) whenever two choices
+agree on its support. Every light set of vertices
+[sees exactly the induced edges](VCSimpler/FO/FaceCoordinates.lean)
+from a single transversal. The maps preserve the subblocks and cannot
+increase the weights of pairs. Every finite set of points is
+[represented together at all sufficiently late levels](VCSimpler/FO/FaceSize.lean).
+
+For a [one-vertex extension](VCSimpler/FO/FaceWeightFull.lean), assume
+the provisional placements and the hypotheses on the old structure,
+births, tags and sources of rows and maps. Choosing weights separately
+for the new pairs preserves the old and requested diagrams and gives
+all the unmarked finite laws, without a common bound on old weights.
 
 ## Lower bounds still to formalize
 
-We still need to build the family of blocks, verify the representation
-hypotheses and extend the resulting path to a model of the theory.
+We still need to construct the coherent family with the required
+patterns, interpret the levels in the auxiliary language and carry out
+all extension requests while preserving the survivor system.
 To attain the upper bound at every infinite size $\kappa$, it suffices
 to realize each allowed uncountable height on a carrier of size at most
 $\kappa$. [Changing the carrier](VCSimpler/FO/FaceCarrier.lean) then

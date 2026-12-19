@@ -632,3 +632,13 @@ public import VCSimpler.FO.FaceTransportRun
 public import VCSimpler.FO.FaceTransportStep
 public import VCSimpler.FO.FaceBoundaryCover
 public import VCSimpler.FO.FaceTransportRoots
+public import VCSimpler.FO.FaceClone
+public import VCSimpler.FO.FaceCoordinates
+public import VCSimpler.FO.FaceInstalled
+public import VCSimpler.FO.FaceLevels
+public import VCSimpler.FO.FaceLight
+public import VCSimpler.FO.FacePattern
+public import VCSimpler.FO.FacePatternData
+public import VCSimpler.FO.FacePatternEnum
+public import VCSimpler.FO.FaceSize
+public import VCSimpler.FO.FaceWeightFull
