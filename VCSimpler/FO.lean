@@ -685,3 +685,15 @@ public import VCSimpler.FO.FaceUnionStore
 public import VCSimpler.FO.FaceUnionSub
 public import VCSimpler.FO.FaceUnionSystem
 public import VCSimpler.FO.FaceUnionTrace
+public import VCSimpler.FO.FacePathData
+public import VCSimpler.FO.FacePathEntry
+public import VCSimpler.FO.FacePathHeight
+public import VCSimpler.FO.FacePathLimit
+public import VCSimpler.FO.FacePathLink
+public import VCSimpler.FO.FacePathReadout
+public import VCSimpler.FO.FacePathSpan
+public import VCSimpler.FO.FacePathSystem
+public import VCSimpler.FO.FacePathTables
+public import VCSimpler.FO.FacePathTransport
+public import VCSimpler.FO.FacePathUnique
+public import VCSimpler.FO.FacePathWeights
