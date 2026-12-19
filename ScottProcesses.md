@@ -151,7 +151,8 @@ min(κ, 𝔠)⁺ on carriers of size κ, and at most
 For **every infinite ordinal α**, [Lean constructs a system](VCSimpler/FO/FaceUnionHeight.lean)
 of size |α| in which deletion stops at α with no points left. If |α| ≤ 𝔠,
 [Lean also constructs a path of hypergraphs](VCSimpler/FO/FacePathHeight.lean)
-whose surviving edges recover a unique system of that size and height.
+whose surviving edges and finite tables recover a unique system of
+that size and height.
 This includes α = ω₁ in ZFC. Realizing the path in a first-order
 model is a separate step.
 
