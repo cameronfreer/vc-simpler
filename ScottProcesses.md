@@ -255,11 +255,12 @@ The [initial structure](VCSimpler/FO/FaceSeed.lean) satisfies S1–S4.
 It has the required cardinality, a cofinal sequence of thresholds and
 one marked node at each level.
 
-For a [one-vertex extension](VCSimpler/FO/FaceWeightFull.lean), assume
-the provisional placements and the hypotheses on the old structure,
-births, tags and sources of rows and maps. Choosing weights separately
-for the new pairs preserves the old and requested diagrams and gives
-all the unmarked finite laws, without a common bound on old weights.
+[Every single S5 request](VCSimpler/FO/FaceStepFull.lean) over a
+stage with the prescribed finite supports and tags can be met by
+adding one point. For a node, compute the [mixed similarities](VCSimpler/FO/FaceStepSimilarityBest.lean)
+using the finitely many common nodes. For a vertex,
+[choose the mixed weights](VCSimpler/FO/FaceWeightFull.lean) separately.
+The order stays fixed and the same finite laws hold at every height.
 
 Give new vertices ordinals in order of introduction. Whenever a path
 edge uses a new vertex, the largest ordinal on the edge strictly
@@ -273,7 +274,7 @@ one we started with.
 
 ## Lower bounds still to formalize
 
-It remains to meet all S5 requests by such extensions, keeping the
+It remains to meet all S5 requests simultaneously, keeping the
 order fixed and the size within the desired bound. Under these hypotheses
 Lean [constructs the graph and counts processes at the resulting pair of
 ranks](VCSimpler/FO/FaceRouteHeight.lean).
