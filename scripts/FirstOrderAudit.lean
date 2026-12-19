@@ -1952,6 +1952,20 @@ run_cmd do
     ``Unsigned.FaceFamily.card_le,
     ``Unsigned.FaceFamily.card_eq,
     ``Auxiliary.FaceWeight.one_vertex_full,
+    ``FacePool.Shape.Names.parent,
+    ``FacePool.Shape.Names.padded,
+    ``FacePool.Shape.Names.inter,
+    ``FacePool.Shape.Names.key_eq,
+    ``FacePool.Shape.Names.enum_parts,
+    ``FacePool.Shape.Names.localKey_eq,
+    ``FacePool.Shape.Names.read,
+    ``FacePool.Shape.hasPatterns,
+    ``FacePool.Shape.levels,
+    ``FacePool.Shape.represent,
+    ``FacePool.Shape.boundary_eq,
+    ``FacePool.Shape.growth_parent_placement,
+    ``FacePool.Shape.growth_parent,
+    ``FacePool.Shape.represent_exhausted,
     ``Auxiliary.GenericGraphs.not_prime]
   unless (Std.HashSet.ofList targets).size == targets.length do
     throwError "duplicate declaration in the first-order audit"

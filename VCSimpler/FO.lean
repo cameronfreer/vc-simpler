@@ -642,3 +642,13 @@ public import VCSimpler.FO.FacePatternData
 public import VCSimpler.FO.FacePatternEnum
 public import VCSimpler.FO.FaceSize
 public import VCSimpler.FO.FaceWeightFull
+public import VCSimpler.FO.FaceShape
+public import VCSimpler.FO.FaceShapeEnum
+public import VCSimpler.FO.FaceShapeFaces
+public import VCSimpler.FO.FaceShapeGrowth
+public import VCSimpler.FO.FaceShapeKey
+public import VCSimpler.FO.FaceShapeLevels
+public import VCSimpler.FO.FaceShapeNames
+public import VCSimpler.FO.FaceShapeParent
+public import VCSimpler.FO.FaceShapeParts
+public import VCSimpler.FO.FaceShapeTrace
