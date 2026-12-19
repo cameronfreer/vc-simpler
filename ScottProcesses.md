@@ -67,6 +67,13 @@ The following results are proved in Lean.
 | Does passing from the auxiliary structure to the graph change high ranks? | [Both ranks are preserved from $\omega^2$ onward](VCSimpler/FO/ExactRank.lean). |
 | How many models realize one process? | On every uncountable carrier of size $\kappa$ where it occurs, [exactly $2^\kappa$ up to isomorphism, even requiring rigidity](VCSimpler/FO/RigidSpectrum.lean). |
 
+[Every infinite carrier](VCSimpler/FO/FaceCarrier.lean) realizes all the
+countable-rank processes. At **every realized rank** the multiplicity is
+[exactly $\aleph_0$](VCSimpler/FO/FaceMultiplicity.lean), even on the
+particular carrier where it occurs, with the unique exception of internal
+rank $\omega$. This determines multiplicity without deciding which
+uncountable ranks occur.
+
 ### Deletion height
 
 A **path model** has cofinal thresholds and an infinite path of marked
@@ -85,6 +92,12 @@ They are the height $\alpha$, the number of centers outside the named
 sorts, the supremum $K$ of the terminal grades, and whether a remaining
 point has limiting entry strictly below $K$. Call such an entry **low**.
 Count all infinite numbers of unused centers alike.
+
+We can [vary the unused count](VCSimpler/FO/FaceGraph.lean)
+on the same carrier while preserving the entire survivor system.
+For an infinite system this keeps both ranks fixed. Thus every such
+model witnesses exactly $\aleph_0$ processes on its carrier with its
+pair of ranks, and exactly $\aleph_0$ at its deletion height.
 
 Put $\rho=\omega+1+\alpha$, using ordinal addition in this order. The
 [exact rank formulas](VCSimpler/FO/WideRankFormula.lean) are
@@ -158,8 +171,8 @@ represent the blocks compatibly on every choice of one generator per
 prefix, so each finite set of generators appears at a sufficiently late level.
 
 Realizing every permitted uncountable deletion height this way would
-make both process counts sharp. The proposed lower bound at each
-uncountable initial ordinal $\theta$ with $|\theta|\le\mathfrak c$ is
-$\aleph_0$ processes for each rank convention. In particular it would
-give exactly $\aleph_0$ at internal rank $\omega_1$, where the infinitary
-sentence has just one.
+make both process counts sharp. Exhaustion at any uncountable
+initial ordinal $\theta$ with $|\theta|\le\mathfrak c$ would give both
+ranks equal to $\theta$. In particular an exhausted realization at
+$\omega_1$ would give exactly $\aleph_0$ processes of internal rank
+$\omega_1$, where the infinitary sentence has just one.
