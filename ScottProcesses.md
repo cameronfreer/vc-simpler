@@ -121,36 +121,51 @@ unique graph process with s = ω is the [prime model’s process](VCSimpler/FO/I
 
 ### Initial segments and their extensions
 
-An **initial segment of length ω₁** records all levels at depths
-β < ω₁. It omits the level at ω₁. A model that stabilizes earlier still
-contributes a segment, using its realized levels at every countable depth.
-A full process **extends** a segment when it has exactly those levels.
-Equivalently, two models have the same segment when their empty tuples
-agree at depth ω₁. To compare n-tuples at any countable depth β, start
-at β + n and play the n entries. The converse uses arity zero.
+An **initial segment of length δ** records the levels at all depths
+β < δ. A full process **extends** it if it has those levels, even if
+it stabilized before δ. Here δ is any **nonzero limit ordinal**.
+Two models have the same segment exactly when their empty tuples agree
+at depth δ. To compare n-tuples at depth β, start at β + n < δ and play
+the n entries. The converse uses arity zero.
 
-If one model has countable process rank, every model with the same
-segment has the same full process. The remaining segments, called
-**high segments**, come from processes with r ≥ ω₁.
+Call a segment **high** if at least two full processes extend it.
+Every other realized segment has exactly one extension.
 
-* For σ, [all models reaching stage ω₁](VCSimpler/Segments.lean) have
-  the same segment. These are precisely the models of
-  [uncountable process rank](VCSimpler/ScottClasses.lean).
-* For T, a **center** is a graph vertex in at least two triangles.
-  The graph defines an auxiliary structure on the centers, with countably
-  many named sorts. A center in none of those sorts is **unused**.
-  Write u for their number, recording every infinite cardinality as ∞.
-  Among models of uncountable process rank, [segments agree exactly
-  when u agrees](VCSimpler/FO/GraphSegments.lean). Every value in
-  ℕ ∪ {∞} occurs on every uncountable carrier, and no high segment
-  occurs on a countable carrier.
+* For σ, a segment is high exactly when deletion reaches δ. All such
+  models have the [same segment](VCSimpler/Segments.lean).
+  For δ > ω this is equivalent to r ≥ δ. At δ = ω, models that
+  stop after finitely many rounds have r = ω but their segments
+  already determine their full processes.
+* For T, a segment is high exactly when r ≥ δ. At δ = ω all models
+  have the same segment by completeness. Above ω, two high segments
+  [agree exactly when their unused counts agree](VCSimpler/FO/GraphLimitAgreement.lean).
+  A **center** is a graph vertex in at least two triangles. The graph
+  defines an auxiliary structure on the centers with countably many
+  named sorts. A center outside all these sorts is **unused**. The
+  **unused count** u records their number, with ∞ for any infinite number.
 
-**Each high segment has exactly one extension with s = ω₁.**
-This is the least possible internal rank for an extension of that
-segment. For [σ](VCSimpler/SegmentMinimum.lean) this is the grade-zero
-process. For [T](VCSimpler/FO/GraphSegmentMinimum.lean) the unused
-count u determines both the segment and its unique extension at this
-internal rank. The same graph process occurs on every uncountable carrier.
+In the table, d is the cardinality of δ. The counts include all carriers.
+
+| At length δ | Infinitary σ | First-order T |
+| --- | ---: | ---: |
+| All segments at δ = ω | ℵ₀ | 1 |
+| All segments at δ > ω | min(d, ℵ₂) | min(d, 𝔠⁺) |
+| High segments at δ = ω | 1 | 1 |
+| High segments at δ > ω | 1 if d ≤ ℵ₁, else 0 | ℵ₀ if d ≤ 𝔠, else 0 |
+| Full extensions of each high segment | ℵ₂ | 𝔠⁺ |
+
+See the [infinitary counts](VCSimpler/LimitSegments.lean),
+[realized levels](VCSimpler/LimitSegmentsLevels.lean),
+[graph counts](VCSimpler/FO/GraphLimitSpectrum.lean) and
+[graph extension counts](VCSimpler/FO/GraphLimitCounts.lean).
+
+**Each high segment has exactly one extension of least internal
+rank, and that rank is δ.** For [σ](VCSimpler/LimitSegmentMinimum.lean)
+this extension exhausts the model in δ rounds. For
+[T](VCSimpler/FO/GraphLimitMinimum.lean) it is the prime model’s process
+at ω. At later limits the unused count selects the extension.
+For example, at δ = ω₁, σ has one high segment and T has ℵ₀. Each
+of these graph segments has 𝔠⁺ extensions, just one with s = ω₁.
 
 ## Fixing the size of the model
 
@@ -162,20 +177,26 @@ Each entry counts full processes represented on a carrier of size κ.
 | ℵ₁ | ℵ₂ | ℵ₂ |
 | Greater than ℵ₁ | 0 | min(κ, 𝔠)⁺ |
 
-For **both** constructions, a process has a countable representative
-exactly when r < ω₁, equivalently s < ω₁. See
-[`countable_representative_iff`](VCSimpler/CountableProcess.lean) and
-[`processRank_lt_iff`](VCSimpler/FO/GraphProcessCount.lean).
-Consequently every segment from a countable-rank process is realized
-on every infinite carrier that admits models, with just one full process
-extending it.
+**The least size of a model realizing a given full process is |r|.**
+The least size realizing its segment of nonzero limit length δ is
+**min(|r|, |δ|)**. Every larger size is possible up to ℵ₁ for
+[σ](VCSimpler/LimitSegmentCarrier.lean), and without an upper bound for
+[T](VCSimpler/FO/MinimumCarrier.lean). Thus a process has a countable
+representative exactly when r < ω₁, equivalently s < ω₁.
 
-* For σ, [all models have size at most ℵ₁](VCSimpler/Three.lean).
-  All processes occur on ℵ₁. On ℵ₀ use the rank tables with μ = ℵ₀.
-* For T, in both rank tables [use μ = min(κ, 𝔠)](VCSimpler/FO/FaceTailSpectrum.lean).
-  The [total is μ⁺](VCSimpler/FO/FaceStageCountExact.lean).
-  On any uncountable carrier, [each segment of uncountable-rank models
-  has μ⁺ extensions](VCSimpler/FO/GraphSegmentFibres.lean) there.
+For T one can choose a [minimum-size induced subgraph](VCSimpler/FO/MinimumCarrier.lean)
+inside the given model and include any prescribed set of at most |r|
+vertices. At stabilization there are at most |r| classes of tuples
+in each finite arity. The proof [codes tuples of centers](VCSimpler/FO/CenterTupleBound.lean)
+by finite diagrams and deletion records, then
+[adds the triangles](VCSimpler/FO/GraphTupleBound.lean) needed for graph
+tuples. Closing under witnesses for these classes gives the
+[smaller model](VCSimpler/FO/CarrierReduction.lean).
+
+For σ on ℵ₀, use μ = ℵ₀ in both rank tables. On ℵ₁ all processes
+occur. For T use [μ = min(κ, 𝔠)](VCSimpler/FO/FaceTailSpectrum.lean).
+Every high graph segment realized on this carrier has
+[μ⁺ extensions there](VCSimpler/FO/GraphLimitCounts.lean).
 
 ### Isomorphism classes within a process
 
@@ -186,12 +207,7 @@ gives exactly 2<sup>κ</sup> isomorphism classes**, even if we count only
 rigid models.
 
 * For σ, [every process has this many rigid realizations on ℵ₁](VCSimpler/EveryClass.lean).
-* For T, [the count is conditional on occurrence on the given carrier](VCSimpler/FO/RigidSpectrum.lean).
-  A process realized on κ [occurs on every larger carrier](VCSimpler/FO/FaceCarrier.lean).
-  If s ≤ ω₁ it [occurs on every uncountable carrier](VCSimpler/FO/SmallSpectrum.lean).
-  For higher ranks the rank tables count processes of a given rank on
-  each carrier. Equal counts on two carriers alone do not identify
-  which individual processes they have in common.
+* For T, [the count is 2<sup>κ</sup> when |r| ≤ κ and zero otherwise](VCSimpler/FO/MinimumCarrier.lean).
 
 ## From deletion to ranks
 
@@ -251,13 +267,19 @@ exactly, including both departure rounds and times and which points
 are still active. The final grade is the grade of the active subset.
 In the first case we call the model **generic** at that stage.
 
-At [finite deletion height](VCSimpler/RankSpectrum.lean),
-r = s = ω. For any infinite ordinal ξ that a model reaches,
-[r = ξ exactly when the model is generic at ξ](VCSimpler/InfiniteRanks.lean).
-Thus at infinite terminal height α the generic case gives r = α.
-With a determining chart of positive active grade,
-[the additional depth is finite](VCSimpler/FiniteOrbitBound.lean),
-so α < r < α + ω.
+At [finite deletion height](VCSimpler/RankSpectrum.lean), r = s = ω.
+At infinite height α the [terminal record gives both ranks](VCSimpler/DeterminingOffset.lean).
+
+| Terminal data at infinite α | r | s |
+| --- | --- | --- |
+| Generic with K = 0 at a limit α | α | α |
+| Generic in every other case | α | α + 1 |
+| Positive determining grade | α + 1 | α + 2 |
+
+In the last row, one move beyond α detects the limiting entries on
+a closed tuple and whether the tuple is determining. These data suffice
+to match two determining covers over the tuple. The extra depth is
+independent of the grade and of whether the row is constant.
 
 There is also a [directed forest invariant](VCSimpler/ForestIso.lean)
 for countable models. Give each point its singleton grade. On closed
@@ -327,6 +349,10 @@ Put ρ = ω + 1 + α, using ordinal addition in this order. The
 | No low entry, all other cases | ρ | ρ + 1 |
 | A low entry | ρ + 1 | ρ + 2 |
 
+At a limit δ > ω the [criterion for reaching process rank δ](VCSimpler/FO/GraphLimitAgreementShift.lean)
+is ω + 1 + α ≥ δ. For example, at δ = ω + ω this requires α ≥ ω.
+At uncountable limits it requires α ≥ δ.
+
 The proof compares [level-one representatives](VCSimpler/FO/WideRank.lean)
 that depart in the same round at different times. Level n in the paper
 has Lean index n − 1. Conversely, take tuples of centers that specify
@@ -361,7 +387,13 @@ rank formulas allow only finitely many heights at a given rank.
 At each height the four invariants have only countably many values.
 [All the exceptional processes](VCSimpler/FO/WideCountExceptional.lean),
 including those with finite survivor systems, have countable representatives
-and together form a countable set.
+and together form a countable set. In fact,
+[every exceptional rank r is below ω + ω](VCSimpler/FO/GraphLimitAgreement.lean).
+For a countable representative with n survivors on a marked path,
+[n extra moves](VCSimpler/FO/FiniteSurvivorBound.lean) give r ≤ ω + 1 + n.
+In the [remaining cases](VCSimpler/FO/ExceptionalAnchor.lean) a finite tuple
+suffices to specify the relevant marked nodes and the least upper bound
+of the thresholds if it exists.
 
 [Both ranks](VCSimpler/FO/WideMultiplicityBounds.lean) are strictly below
 the initial ordinal of min(κ, 𝔠)⁺. Thus the
