@@ -41,3 +41,6 @@ public import VCSimpler.JointRankSpectrum
 public import VCSimpler.CountableProcess
 public import VCSimpler.SegmentFibres
 public import VCSimpler.SegmentMinimum
+public import VCSimpler.DeterminingOffset
+public import VCSimpler.LimitSegmentCarrier
+public import VCSimpler.LimitSegmentMinimum

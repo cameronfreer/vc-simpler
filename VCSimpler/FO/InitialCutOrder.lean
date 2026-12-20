@@ -19,18 +19,18 @@ open FirstOrder FirstOrder.Language Survival Restriction FiniteClosure
 variable {M α : Type} [lang.Structure M] {A : Laws M} {p q : ℕ → M}
   {i : ℕ} {a b : α → M} (m : Match p q i a b)
 
-include m
-
 /-- Extend the equality pattern of the unused coordinates to a permutation. -/
-theorem unusedEquiv [Finite α] :
+theorem extendUnused [Finite α]
+    (unused : ∀ x, a x ∈ Exceptional.unused M ↔ b x ∈ Exceptional.unused M)
+    (pair : ∀ x y, a x = a y ↔ b x = b y) :
     ∃ u : Equiv.Perm ↥(Exceptional.unused M),
       ∀ x (hx : a x ∈ Exceptional.unused M), (u ⟨a x,hx⟩).val = b x := by
   let I := {x // a x ∈ Exceptional.unused M}
   let f : I → ↥(Exceptional.unused M) := fun x => ⟨a x.val,x.property⟩
-  let g : I → ↥(Exceptional.unused M) := fun x => ⟨b x.val,(m.unused x.val).mp x.property⟩
+  let g : I → ↥(Exceptional.unused M) := fun x => ⟨b x.val,(unused x.val).mp x.property⟩
   have same (x y : I) : f x = f y ↔ g x = g y :=
-    ⟨fun h => Subtype.ext ((m.pair x.val y.val).mp (congrArg Subtype.val h)),
-     fun h => Subtype.ext ((m.pair x.val y.val).mpr (congrArg Subtype.val h))⟩
+    ⟨fun h => Subtype.ext ((pair x.val y.val).mp (congrArg Subtype.val h)),
+     fun h => Subtype.ext ((pair x.val y.val).mpr (congrArg Subtype.val h))⟩
   choose t ht using fun z : Set.range f => z.property
   have inj : Function.Injective (g ∘ t) := by
     intro z w h
@@ -42,6 +42,13 @@ theorem unusedEquiv [Finite α] :
   let y : I := ⟨x,hx⟩
   let z : Set.range f := ⟨f y,Set.mem_range_self y⟩
   exact congrArg Subtype.val ((hu z).trans ((same _ y).mp (ht z)))
+
+include m
+
+theorem unusedEquiv [Finite α] :
+    ∃ u : Equiv.Perm ↥(Exceptional.unused M),
+      ∀ x (hx : a x ∈ Exceptional.unused M), (u ⟨a x,hx⟩).val = b x :=
+  extendUnused m.unused m.pair
 
 variable [DecidableEq M] {F : Finset (Run p)}
 

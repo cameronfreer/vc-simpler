@@ -783,3 +783,4 @@ public import VCSimpler.FO.GraphHighSegments
 public import VCSimpler.FO.GraphSegmentCount
 public import VCSimpler.FO.GraphSegmentFibres
 public import VCSimpler.FO.GraphSegmentMinimum
+public import VCSimpler.FO.GraphLimitMinimum

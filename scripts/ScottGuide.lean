@@ -31,6 +31,29 @@ open VCSimpler VCSimpler.FO.TriangleGraph
 #check Scott.countable_rank_processes_card
 #check Wide.countable_rank_processes_card
 
+-- Minimum size of a full process or a segment of nonzero limit length
+#check Scott.process_realized_size_iff
+#check Wide.graphProcess_mem_size_iff
+#check Wide.minimum_induced
+#check Scott.LimitSegments.realized_size_iff
+#check Wide.graphSegmentAt_mem_on_iff
+
+-- Comparison and counts at any nonzero limit
+#check Scott.initial_iff
+#check Wide.graphSegmentAt_eq_iff_of_limit
+#check Scott.LimitSegments.levels_count
+#check Wide.graphSegmentsAt_card
+#check Wide.segmentsAtOn_card
+#check Scott.LimitSegments.large_fibres_count
+#check Wide.highSegmentsAtEquiv
+#check Wide.highSegmentsAt_count
+#check Wide.highSegmentsAt_empty
+#check Scott.LimitSegments.levels_fibre_count
+#check Wide.extensionsAt_count_of_limit
+#check Wide.extensionsAtOn_count_of_limit
+#check Scott.LimitSegments.minimum_count
+#check Wide.extensionsAt_internal_limit
+
 -- Segments through all countable depths
 #check Scott.segments_count
 #check Wide.graphSegments_count
@@ -65,6 +88,8 @@ open VCSimpler VCSimpler.FO.TriangleGraph
 #check Scott.maximal_rigid_every_class
 #check FO.Auxiliary.maximal_rigid_of_represented
 #check FO.Auxiliary.rigid_scott_spectrum
+#check Wide.graphTypes_card
+#check Wide.rigidTypes_card
 #check Wide.maximal_rigid_of_internal_le_omega_one
 
 -- Classification in terms of each construction
@@ -72,4 +97,7 @@ open VCSimpler VCSimpler.FO.TriangleGraph
 #check Reading.code_bijective
 #check Reading.forest_classifies
 #check Wide.process_eq_iff_terminal
+#check Scott.ranks_of_generic
+#check Scott.ranks_of_determining
+#check Wide.exceptional_rank_lt
 #check Wide.ranks_of_system
